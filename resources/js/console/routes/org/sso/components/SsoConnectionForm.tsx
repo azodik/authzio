@@ -70,6 +70,7 @@ export function SsoConnectionForm({
                     >
                         <span className="mb-1 block text-ink-soft/70">{field.label}</span>
                         <input
+                            name={field.key}
                             required={field.required}
                             type={field.type}
                             value={String(draft[field.key])}
@@ -83,6 +84,7 @@ export function SsoConnectionForm({
             </div>
             <label className="flex items-center gap-2 text-sm">
                 <input
+                    name="enabled"
                     type="checkbox"
                     checked={draft.enabled}
                     onChange={(event) => setDraft({ ...draft, enabled: event.target.checked })}

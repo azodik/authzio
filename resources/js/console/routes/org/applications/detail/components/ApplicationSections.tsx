@@ -75,6 +75,7 @@ export function LoginSection({
                         <label className="cursor-pointer rounded-lg border border-mist px-3 py-2 transition-colors hover:bg-fog">
                             {uploading ? 'Uploading…' : 'Upload image'}
                             <input
+                                name="logoFile"
                                 type="file"
                                 accept="image/png,image/jpeg,image/gif,image/webp"
                                 className="sr-only"
@@ -96,6 +97,7 @@ export function LoginSection({
                         )}
                     </div>
                     <input
+                        name="logoUrl"
                         value={draft.logoUrl}
                         onChange={(event) => setDraft({ ...draft, logoUrl: event.target.value })}
                         className={`${inputClass} mt-2`}
@@ -104,6 +106,7 @@ export function LoginSection({
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Primary color">
                         <input
+                            name="primaryColor"
                             type="color"
                             value={draft.primaryColor}
                             onChange={(event) =>
@@ -114,6 +117,7 @@ export function LoginSection({
                     </Field>
                     <Field label="Background color">
                         <input
+                            name="backgroundColor"
                             type="color"
                             value={draft.backgroundColor}
                             onChange={(event) =>
@@ -214,6 +218,7 @@ export function LoginSection({
                         </button>
                     </div>
                     <textarea
+                        name="tokens"
                         value={tokenText}
                         onChange={(event) => onTokenTextChange(event.target.value)}
                         spellCheck={false}
@@ -241,6 +246,7 @@ export function LoginSection({
                 </Field>
                 <Field label="Headline">
                     <input
+                        name="headline"
                         value={draft.headline}
                         onChange={(event) => setDraft({ ...draft, headline: event.target.value })}
                         className={inputClass}
@@ -248,6 +254,7 @@ export function LoginSection({
                 </Field>
                 <Field label="Supporting text">
                     <textarea
+                        name="loginDescription"
                         value={draft.loginDescription}
                         onChange={(event) =>
                             setDraft({ ...draft, loginDescription: event.target.value })
@@ -257,6 +264,7 @@ export function LoginSection({
                 </Field>
                 <Field label="Button label">
                     <input
+                        name="buttonLabel"
                         value={draft.buttonLabel}
                         onChange={(event) =>
                             setDraft({ ...draft, buttonLabel: event.target.value })
@@ -266,6 +274,7 @@ export function LoginSection({
                 </Field>
                 <label className="flex gap-2 text-sm">
                     <input
+                        name="showSignupLink"
                         type="checkbox"
                         checked={draft.showSignupLink}
                         onChange={(event) =>
@@ -276,6 +285,7 @@ export function LoginSection({
                 </label>
                 <label className="flex gap-2 text-sm">
                     <input
+                        name="showForgotPasswordLink"
                         type="checkbox"
                         checked={draft.showForgotPasswordLink}
                         onChange={(event) =>
@@ -286,6 +296,7 @@ export function LoginSection({
                 </label>
                 <Field label="Default locale">
                     <select
+                        name="defaultLocale"
                         value={draft.defaultLocale}
                         onChange={(event) =>
                             setDraft({ ...draft, defaultLocale: event.target.value })
@@ -299,6 +310,7 @@ export function LoginSection({
                 </Field>
                 <label className="flex gap-2 text-sm">
                     <input
+                        name="allowLocaleSwitch"
                         type="checkbox"
                         checked={draft.allowLocaleSwitch}
                         onChange={(event) =>

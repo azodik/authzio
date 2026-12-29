@@ -12,7 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('MFA', description: 'TOTP multi-factor authentication setup, login challenges, and recovery codes.', weight: 20)]
 class MfaController extends Controller
 {
     public function __construct(
@@ -21,6 +23,11 @@ class MfaController extends Controller
         private readonly UsageTracker $usageTracker,
     ) {}
 
+    /**
+     * Get MFA status.
+     *
+     * Returns whether TOTP MFA is enabled and how many recovery codes remain.
+     */
     public function status(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -36,6 +43,11 @@ class MfaController extends Controller
         ]);
     }
 
+    /**
+     * Begin MFA setup.
+     *
+     * Generates a TOTP secret and provisioning URI for the authenticated user.
+     */
     public function beginSetup(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -56,6 +68,11 @@ class MfaController extends Controller
         ]);
     }
 
+    /**
+     * Confirm MFA setup.
+     *
+     * Verifies a TOTP code, enables MFA, and returns recovery codes.
+     */
     public function confirmSetup(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -81,6 +98,11 @@ class MfaController extends Controller
         ]);
     }
 
+    /**
+     * Disable MFA.
+     *
+     * Turns off TOTP MFA after verifying the current password or code.
+     */
     public function disable(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -98,6 +120,11 @@ class MfaController extends Controller
         ]);
     }
 
+    /**
+     * Regenerate recovery codes.
+     *
+     * Replaces the existing MFA recovery codes with a fresh set.
+     */
     public function regenerateRecoveryCodes(Request $request): JsonResponse
     {
         /** @var User $user */

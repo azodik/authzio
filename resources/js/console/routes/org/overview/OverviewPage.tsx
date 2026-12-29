@@ -43,7 +43,7 @@ export function OverviewPage() {
             : ['org', 'overview', 'analytics', 'disabled'],
         enabled: Boolean(organization),
         queryFn: () =>
-            apiGet<{ data: OverviewAnalytics }>(orgApiPath(organization!.id, 'overview/analytics')),
+            apiGet<{ data: OverviewAnalytics }>(orgApiPath(organization!.id, 'metrics/sign-ins')),
     });
     const analytics = data?.data ?? null;
 

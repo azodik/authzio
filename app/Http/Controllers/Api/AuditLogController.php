@@ -9,13 +9,21 @@ use App\Models\AuditLog;
 use App\Models\Organization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Audit logs', description: 'Immutable audit trail of authentication and administration events.', weight: 190)]
 class AuditLogController extends Controller
 {
     use AuthorizesOrganization;
 
-    public function index(Request $request, Organization $organization): JsonResponse
+    /**
+     * List audit logs.
+     *
+     * Returns paginated audit events for the organization, newest first.
+     */
+    public function index(Request $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         $this->authorizeOrg($request, $organization, OrgPermission::AuditLogsRead);
 
         $logs = AuditLog::query()

@@ -82,6 +82,7 @@ export function UsersPage() {
                         {t('console.common.search')}
                     </span>
                     <input
+                        name="q"
                         value={q}
                         onChange={(event) => setQ(event.target.value)}
                         placeholder={t('console.page.users.search_placeholder')}
@@ -93,6 +94,7 @@ export function UsersPage() {
                         {t('console.common.application')}
                     </span>
                     <select
+                        name="applicationId"
                         value={applicationId}
                         onChange={(event) => setApplicationId(event.target.value)}
                         className={`${inputClass} w-full px-3 py-2.5`}
@@ -110,6 +112,7 @@ export function UsersPage() {
                         {t('console.common.verified')}
                     </span>
                     <select
+                        name="verified"
                         value={verified}
                         onChange={(event) =>
                             setVerified(event.target.value as 'all' | 'true' | 'false')

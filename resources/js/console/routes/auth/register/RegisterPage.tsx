@@ -117,6 +117,7 @@ export function RegisterPage() {
                         {t('console.common.name')}
                     </span>
                     <input
+                        name="name"
                         type="text"
                         autoComplete="name"
                         required
@@ -131,6 +132,7 @@ export function RegisterPage() {
                         {t('console.common.email')}
                     </span>
                     <input
+                        name="email"
                         type="email"
                         autoComplete="email"
                         required
@@ -194,6 +196,7 @@ export function RegisterPage() {
 
                 <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink-soft/80">
                     <input
+                        name="acceptedTerms"
                         type="checkbox"
                         checked={acceptedTerms}
                         onChange={(event) => setAcceptedTerms(event.target.checked)}

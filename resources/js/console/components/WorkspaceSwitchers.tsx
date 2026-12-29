@@ -176,6 +176,7 @@ function CreateOrgPanel({
         >
             <p className="text-xs font-semibold text-ink">{t('console.page.organizations.new')}</p>
             <input
+                name="orgName"
                 ref={nameRef}
                 required
                 value={name}
@@ -185,6 +186,7 @@ function CreateOrgPanel({
             />
             <div>
                 <input
+                    name="orgSlug"
                     required
                     value={slug}
                     onChange={(event) => {
@@ -322,6 +324,7 @@ function CreateAppPanel({
         >
             <p className="text-xs font-semibold text-ink">{t('console.page.applications.new')}</p>
             <input
+                name="appName"
                 ref={nameRef}
                 required
                 value={name}

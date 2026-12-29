@@ -706,5 +706,6 @@
   "permission.group.settings": "Paramètres",
   "permission.group.social": "Connexion sociale",
   "permission.group.users": "Utilisateurs finaux",
-  "your email": "votre e-mail"
+  "your email": "votre e-mail",
+  "console.nav.api_keys": "Clés API"
 }

@@ -57,6 +57,7 @@ function AuthControls() {
                 <Globe className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 <span className="sr-only">{t('console.auth.select_language')}</span>
                 <select
+                    name="locale"
                     value={locale}
                     onChange={(event) => setLocale(event.target.value)}
                     className="cursor-pointer appearance-none bg-transparent pr-4 text-xs font-medium text-ink outline-none"

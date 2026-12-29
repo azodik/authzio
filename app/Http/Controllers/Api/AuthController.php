@@ -34,7 +34,9 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Auth', description: 'Sign up, sign in, sessions, email verification, password reset, profile, and linked social accounts.', weight: 10)]
 class AuthController extends Controller
 {
     public function __construct(
@@ -46,6 +48,11 @@ class AuthController extends Controller
         private readonly ConsoleSocialAuthService $consoleSocial,
     ) {}
 
+    /**
+     * Register a new account.
+     *
+     * Creates a user, sends an email verification message when enabled, and starts a console session.
+     */
     public function register(RegisterRequest $request): JsonResponse
     {
         $user = User::create($request->safe()->only(['name', 'email', 'password']));
@@ -68,6 +75,11 @@ class AuthController extends Controller
         ], 201);
     }
 
+    /**
+     * Sign in with email and password.
+     *
+     * Validates credentials and starts a console session. Returns `mfa_required` when MFA is enabled; finish with `POST /api/v1/auth/mfa/challenge`.
+     */
     public function login(LoginRequest $request): JsonResponse
     {
         $credentials = $request->safe()->only(['email', 'password']);
@@ -107,6 +119,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * List enabled social login providers.
+     *
+     * Returns the social providers available for console sign-in.
+     */
     public function socialProviders(): JsonResponse
     {
         return response()->json([
@@ -114,6 +131,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * List linked social accounts.
+     *
+     * Returns enabled providers and the social accounts connected to the authenticated user.
+     */
     public function linkedAccounts(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -125,6 +147,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Unlink a social account.
+     *
+     * Disconnects Google or GitHub from the authenticated user.
+     */
     public function unlinkAccount(Request $request, string $provider): JsonResponse
     {
         $consoleProvider = ConsoleSocialProvider::tryFrom($provider);
@@ -141,6 +168,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Request a password reset link.
+     *
+     * Sends a password reset link when the supplied email belongs to an account.
+     */
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
         $email = $request->string('email')->toString();
@@ -177,6 +209,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Reset a password.
+     *
+     * Sets a new password using a valid reset token.
+     */
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
     {
         $status = Password::broker()->reset(
@@ -210,6 +247,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Sign out.
+     *
+     * Ends the console session and expires the session cookies.
+     */
     public function logout(Request $request): JsonResponse
     {
         /** @var User|null $user */
@@ -281,6 +323,11 @@ class AuthController extends Controller
         }
     }
 
+    /**
+     * Get the authenticated user.
+     *
+     * Returns the current user with organizations and preferences.
+     */
     public function me(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -307,6 +354,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Update console preferences.
+     *
+     * Updates theme, locale, and notification preferences for the authenticated user.
+     */
     public function updatePreferences(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -326,6 +378,11 @@ class AuthController extends Controller
         return response()->json(['user' => $user->fresh()]);
     }
 
+    /**
+     * Upload a profile avatar.
+     *
+     * Stores a new avatar image and returns the updated user.
+     */
     public function uploadAvatar(UploadAvatarRequest $request): JsonResponse
     {
         /** @var User $user */
@@ -345,6 +402,11 @@ class AuthController extends Controller
         return response()->json(['user' => $user->fresh()->load('organizations')]);
     }
 
+    /**
+     * Delete a profile avatar.
+     *
+     * Removes the avatar image from the authenticated user profile.
+     */
     public function destroyAvatar(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -356,6 +418,11 @@ class AuthController extends Controller
         return response()->json(['user' => $user->fresh()->load('organizations')]);
     }
 
+    /**
+     * Resend email verification.
+     *
+     * Sends a fresh email verification message to the authenticated user address.
+     */
     public function resendConfirmation(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -370,6 +437,11 @@ class AuthController extends Controller
         return response()->json(['message' => __('Confirmation email sent.')]);
     }
 
+    /**
+     * Verify an email address.
+     *
+     * Confirms an email address using the verification token.
+     */
     public function verifyEmail(Request $request): JsonResponse
     {
         if ($request->filled('token')) {

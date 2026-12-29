@@ -104,7 +104,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
             className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed"
             style={{ color: muted }}
         >
-            <input type="checkbox" checked readOnly className="mt-0.5" />
+            <input name="acceptLegal" type="checkbox" checked readOnly className="mt-0.5" />
             <span>
                 I agree to the{' '}
                 {props.termsUrl !== '' ? (
@@ -268,6 +268,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                                 <label className="block text-[12px] font-semibold">
                                     Email
                                     <input
+                                        name="email"
                                         readOnly
                                         value="alex@example.com"
                                         className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
@@ -277,6 +278,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                                 <label className="block text-[12px] font-semibold">
                                     Password
                                     <input
+                                        name="password"
                                         readOnly
                                         type="password"
                                         value="passwordpassword"
@@ -292,6 +294,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                                 <label className="block text-[12px] font-semibold">
                                     Email
                                     <input
+                                        name="email"
                                         readOnly
                                         value="alex@example.com"
                                         className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
@@ -366,6 +369,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                             <label className="block text-[12px] font-semibold">
                                 Name
                                 <input
+                                    name="name"
                                     readOnly
                                     value="Alex Rivera"
                                     className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
@@ -375,6 +379,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                             <label className="block text-[12px] font-semibold">
                                 Email
                                 <input
+                                    name="email"
                                     readOnly
                                     value="alex@example.com"
                                     className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
@@ -384,6 +389,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                             <label className="block text-[12px] font-semibold">
                                 Password
                                 <input
+                                    name="password"
                                     readOnly
                                     type="password"
                                     value="passwordpassword"
@@ -450,6 +456,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                                 <label className="block text-[12px] font-semibold">
                                     Email
                                     <input
+                                        name="email"
                                         readOnly
                                         value="alex@example.com"
                                         className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"

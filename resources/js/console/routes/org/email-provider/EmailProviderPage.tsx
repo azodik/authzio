@@ -224,6 +224,7 @@ export function EmailProviderPage() {
                                 {t('console.page.email_provider.driver')}
                             </span>
                             <select
+                                name="driver"
                                 value={driver}
                                 onChange={(event) => {
                                     setDriver(event.target.value as EmailProviderDriver);
@@ -244,6 +245,7 @@ export function EmailProviderPage() {
                             </span>
                             <label className="inline-flex h-[42px] cursor-pointer select-none items-center gap-2.5 text-ink">
                                 <input
+                                    name="isActive"
                                     type="checkbox"
                                     checked={isActive}
                                     onChange={(event) => setIsActive(event.target.checked)}
@@ -276,6 +278,7 @@ export function EmailProviderPage() {
                                 {t('console.page.email_provider.from_address')}
                             </span>
                             <input
+                                name="fromAddress"
                                 type="email"
                                 required
                                 value={fromAddress}
@@ -288,6 +291,7 @@ export function EmailProviderPage() {
                                 {t('console.page.email_provider.from_name')}
                             </span>
                             <input
+                                name="fromName"
                                 value={fromName}
                                 onChange={(event) => setFromName(event.target.value)}
                                 className={cx(inputClass, 'w-full px-3 py-2.5')}
@@ -305,6 +309,7 @@ export function EmailProviderPage() {
                                         : ''}
                                 </span>
                                 <input
+                                    name={field.key}
                                     type={field.type ?? 'text'}
                                     value={credentials[field.key] ?? ''}
                                     onChange={(event) =>

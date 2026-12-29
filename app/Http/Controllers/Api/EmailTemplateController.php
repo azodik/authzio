@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\AuditAction;
+use App\Enums\OrgPermission;
 use App\Enums\EmailTemplateSlug;
-use App\Http\Controllers\Concerns\EnsuresOrganizationMembership;
+use App\Http\Controllers\Concerns\AuthorizesOrganization;
 use App\Http\Controllers\Concerns\HandlesDemoSoftMutations;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateEmailTemplateRequest;
@@ -17,10 +18,12 @@ use App\Services\Demo\DemoOverlay;
 use App\Services\EmailTemplateRenderer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Email templates', description: 'Preview and customize transactional email templates.', weight: 160)]
 class EmailTemplateController extends Controller
 {
-    use EnsuresOrganizationMembership;
+    use AuthorizesOrganization;
     use HandlesDemoSoftMutations;
 
     public function __construct(
@@ -30,9 +33,14 @@ class EmailTemplateController extends Controller
         private readonly DemoOverlay $demoOverlay,
     ) {}
 
+    /**
+     * List email templates.
+     *
+     * Returns customizable email templates with their subjects and default content.
+     */
     public function index(Request $request): JsonResponse
     {
-        $organization = $this->resolveOrganization($request);
+        $organization = $this->resolveOrganizationWithPermission($request, OrgPermission::EmailTemplatesRead);
         $customizableSlugs = array_map(
             static fn (EmailTemplateSlug $slug): string => $slug->value,
             EmailTemplateSlug::organizationCustomizable(),
@@ -67,12 +75,19 @@ class EmailTemplateController extends Controller
         ]);
     }
 
+    /**
+     * Preview an email template.
+     *
+     * Renders the email template with the supplied variables without saving it.
+     */
     public function preview(
         Request $request,
-        Organization $organization,
-        EmailTemplate $emailTemplate,
+        Organization $org_id,
+        EmailTemplate $template_id,
     ): JsonResponse {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $emailTemplate = $template_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::EmailTemplatesRead);
         abort_unless($emailTemplate->organization_id === $organization->id, 404);
         $slug = EmailTemplateSlug::tryFrom($emailTemplate->slug);
         abort_if($slug === null || ! $slug->isOrganizationCustomizable(), 404);
@@ -95,12 +110,19 @@ class EmailTemplateController extends Controller
         ]);
     }
 
+    /**
+     * Update an email template.
+     *
+     * Saves a custom subject and body for a customizable email template.
+     */
     public function update(
         UpdateEmailTemplateRequest $request,
-        Organization $organization,
-        EmailTemplate $emailTemplate,
+        Organization $org_id,
+        EmailTemplate $template_id,
     ): JsonResponse {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $emailTemplate = $template_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::EmailTemplatesWrite);
         abort_unless($emailTemplate->organization_id === $organization->id, 404);
         $slug = EmailTemplateSlug::tryFrom($emailTemplate->slug);
         abort_if($slug === null || ! $slug->isOrganizationCustomizable(), 404);

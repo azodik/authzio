@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ApiError, apiGet, apiPost } from '../lib/api';
+import { ApiError, apiGet, apiPatch } from '../lib/api';
 import { orgPath } from '../lib/paths';
 import { btnPrimaryClass, cx } from '../lib/ui';
 import type { OrganizationInvitation } from '../types';
@@ -23,7 +23,9 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
     const [acceptingId, setAcceptingId] = useState<string | null>(null);
 
     const load = useCallback(async (): Promise<void> => {
-        const response = await apiGet<{ data: OrganizationInvitation[] }>('/api/v1/invitations');
+        const response = await apiGet<{ data: OrganizationInvitation[] }>(
+            '/api/v1/users/me/invitations',
+        );
         setInvites(response.data);
     }, []);
 
@@ -43,8 +45,9 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
         setError(null);
 
         try {
-            const response = await apiPost<{ organization_id: string }>(
-                `/api/v1/invitations/${invite.token}/accept`,
+            const response = await apiPatch<{ organization_id: string }>(
+                `/api/v1/invitations/${invite.token}`,
+                { status: 'accepted' },
             );
             setOrganizationId(response.organization_id);
             await refresh();

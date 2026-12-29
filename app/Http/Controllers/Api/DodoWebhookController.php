@@ -7,13 +7,20 @@ use App\Jobs\ProcessDodoWebhookJob;
 use App\Services\Billing\DodoWebhookProcessor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Webhooks', description: 'Incoming billing provider webhooks.', weight: 220)]
 class DodoWebhookController extends Controller
 {
     public function __construct(
         private readonly DodoWebhookProcessor $processor,
     ) {}
 
+    /**
+     * Handle a Dodo Payments webhook.
+     *
+     * Receives billing lifecycle events from Dodo Payments and updates subscriptions.
+     */
     public function __invoke(Request $request): JsonResponse
     {
         $payload = $request->getContent();

@@ -31,13 +31,13 @@ class SecurityHeaders
         }
 
         if (! $response->headers->has('Content-Security-Policy')) {
-            $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
+            $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy($request));
         }
 
         return $response;
     }
 
-    private function contentSecurityPolicy(): string
+    private function contentSecurityPolicy(Request $request): string
     {
         $scriptSrc = ["'self'"];
         $styleSrc = ["'self'", "'unsafe-inline'"];
@@ -66,6 +66,14 @@ class SecurityHeaders
         }
 
         $frameSrc = ["'none'"];
+
+        if ($request->routeIs('scramble.docs.ui')) {
+            $scriptSrc[] = 'https://cdn.jsdelivr.net';
+            $scriptSrc[] = "'unsafe-inline'";
+            $styleSrc[] = 'https://cdn.jsdelivr.net';
+            $connectSrc[] = 'https://proxy.scalar.com';
+            $fontSrc[] = 'https://fonts.scalar.com';
+        }
 
         if ($this->marketingTrackingEnabled()) {
             // Inline bootstraps for GTM / Meta / Reddit (IDs come from env, not user input).

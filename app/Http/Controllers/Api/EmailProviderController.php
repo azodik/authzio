@@ -18,7 +18,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Email provider', description: 'Configure custom email delivery for an organization.', weight: 170)]
 class EmailProviderController extends Controller
 {
     use AuthorizesOrganization;
@@ -30,8 +32,14 @@ class EmailProviderController extends Controller
         private readonly TransactionalMailer $mailer,
     ) {}
 
-    public function show(Request $request, Organization $organization): JsonResponse
+    /**
+     * Get email provider.
+     *
+     * Returns the organization email sender configuration.
+     */
+    public function show(Request $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         $this->authorizeOrg($request, $organization, OrgPermission::EmailProviderRead);
 
         $provider = $organization->emailProvider;
@@ -60,8 +68,14 @@ class EmailProviderController extends Controller
         ]);
     }
 
-    public function upsert(Request $request, Organization $organization): JsonResponse
+    /**
+     * Configure email provider.
+     *
+     * Creates or updates the provider used to send organization emails.
+     */
+    public function upsert(Request $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         // demo-soft:DemoCapability::EmailProviderMutate
         if ($response = $this->demoSoftAck($request, DemoCapability::EmailProviderMutate)) {
             return $response;
@@ -93,8 +107,14 @@ class EmailProviderController extends Controller
         return response()->json(['message' => __('Email provider saved.'), 'id' => $provider->id]);
     }
 
-    public function test(Request $request, Organization $organization): JsonResponse
+    /**
+     * Send a test email.
+     *
+     * Sends a test message using the configured email provider.
+     */
+    public function test(Request $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         if ($response = $this->demoSoftAck($request, DemoCapability::EmailProviderMutate, [
             'message' => 'Saved for this demo session.',
         ])) {

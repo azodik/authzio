@@ -4,7 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\ApplicationType;
 use App\Enums\AuditAction;
-use App\Http\Controllers\Concerns\EnsuresOrganizationMembership;
+use App\Enums\OrgPermission;
+use App\Http\Controllers\Concerns\AuthorizesOrganization;
 use App\Http\Controllers\Concerns\HandlesDemoSoftMutations;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOAuthClientRequest;
@@ -25,10 +26,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Applications', description: 'Manage OAuth 2.1/OIDC applications, redirect URIs, and branding.', weight: 110)]
 class OAuthClientController extends Controller
 {
-    use EnsuresOrganizationMembership;
+    use AuthorizesOrganization;
     use HandlesDemoSoftMutations;
 
     public function __construct(
@@ -40,9 +43,15 @@ class OAuthClientController extends Controller
         private readonly DemoOverlay $demoOverlay,
     ) {}
 
-    public function index(Request $request, Organization $organization): JsonResponse
+    /**
+     * List applications.
+     *
+     * Returns OAuth 2.1/OIDC applications configured for the organization.
+     */
+    public function index(Request $request, Organization $org_id): JsonResponse
     {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::ApplicationsRead);
 
         $clients = OAuthClient::query()
             ->where('organization_id', $organization->id)
@@ -66,9 +75,16 @@ class OAuthClientController extends Controller
         ]);
     }
 
-    public function show(Request $request, Organization $organization, OAuthClient $oauthClient): JsonResponse
+    /**
+     * Get an application.
+     *
+     * Returns an application configuration, client ID, redirect URIs, and login settings.
+     */
+    public function show(Request $request, Organization $org_id, OAuthClient $app_id): JsonResponse
     {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $oauthClient = $app_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::ApplicationsRead);
         $this->assertClientInOrganization($oauthClient, $organization);
         abort_if($oauthClient->isRevoked(), 404);
 
@@ -102,9 +118,15 @@ class OAuthClientController extends Controller
         ]);
     }
 
-    public function store(StoreOAuthClientRequest $request, Organization $organization): JsonResponse
+    /**
+     * Create an application.
+     *
+     * Creates an OAuth 2.1/OIDC application and returns its client credentials.
+     */
+    public function store(StoreOAuthClientRequest $request, Organization $org_id): JsonResponse
     {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::ApplicationsWrite);
 
         if ($this->isDemoSoft($request, DemoCapability::ApplicationCreate)) {
             return $this->demoSoftResponse([
@@ -186,12 +208,19 @@ class OAuthClientController extends Controller
         ], 201);
     }
 
+    /**
+     * Update an application.
+     *
+     * Updates an application name, redirect URIs, branding, and authentication settings.
+     */
     public function update(
         UpdateOAuthClientRequest $request,
-        Organization $organization,
-        OAuthClient $oauthClient,
+        Organization $org_id,
+        OAuthClient $app_id,
     ): JsonResponse {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $oauthClient = $app_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::ApplicationsWrite);
         $this->assertClientInOrganization($oauthClient, $organization);
         abort_if($oauthClient->isRevoked(), 404);
 
@@ -251,12 +280,19 @@ class OAuthClientController extends Controller
         ]);
     }
 
+    /**
+     * Upload application logo.
+     *
+     * Uploads a logo used on the hosted login screen for the application.
+     */
     public function uploadLogo(
         UploadApplicationLogoRequest $request,
-        Organization $organization,
-        OAuthClient $oauthClient,
+        Organization $org_id,
+        OAuthClient $app_id,
     ): JsonResponse {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $oauthClient = $app_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::ApplicationsWrite);
         $this->assertClientInOrganization($oauthClient, $organization);
         abort_if($oauthClient->isRevoked(), 404);
 
@@ -301,12 +337,19 @@ class OAuthClientController extends Controller
         ]);
     }
 
+    /**
+     * Delete application logo.
+     *
+     * Removes the uploaded logo from the application.
+     */
     public function destroyLogo(
         Request $request,
-        Organization $organization,
-        OAuthClient $oauthClient,
+        Organization $org_id,
+        OAuthClient $app_id,
     ): JsonResponse {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $oauthClient = $app_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::ApplicationsWrite);
         $this->assertClientInOrganization($oauthClient, $organization);
         abort_if($oauthClient->isRevoked(), 404);
 
@@ -341,9 +384,16 @@ class OAuthClientController extends Controller
         ]);
     }
 
-    public function destroy(Request $request, Organization $organization, OAuthClient $oauthClient): JsonResponse
+    /**
+     * Delete an application.
+     *
+     * Revokes and deletes an application so it can no longer sign users in.
+     */
+    public function destroy(Request $request, Organization $org_id, OAuthClient $app_id): JsonResponse
     {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $oauthClient = $app_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::ApplicationsDelete);
         $this->assertClientInOrganization($oauthClient, $organization);
 
         $oauthClient->update([

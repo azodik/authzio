@@ -22,6 +22,7 @@ class MarketingController extends Controller
             ['slug' => 'oauth-oidc', 'title' => 'OAuth & OIDC', 'group' => 'Product'],
             ['slug' => 'organizations', 'title' => 'Organizations', 'group' => 'Product'],
             ['slug' => 'billing', 'title' => 'Billing & MAU', 'group' => 'Product'],
+            ['slug' => 'api', 'title' => 'API reference', 'group' => 'Developers'],
             ['slug' => 'faq', 'title' => 'FAQ', 'group' => 'Community'],
             ['slug' => 'support', 'title' => 'Issues & support', 'group' => 'Community'],
         ];
@@ -70,6 +71,10 @@ class MarketingController extends Controller
             'billing' => [
                 'title' => 'Authzio Cloud billing & MAU',
                 'description' => 'Authzio Cloud MAU plans from Free through Scale, upgrades, Free at period end, invoices, and alerts.',
+            ],
+            'api' => [
+                'title' => 'Authzio REST API reference',
+                'description' => 'Interactive OpenAPI reference for the Authzio REST API: authentication, organizations, applications, members, roles, and OAuth/OIDC endpoints.',
             ],
             'faq' => [
                 'title' => 'Authzio FAQ — billing, MAU, SSO, invitations, self-hosting',

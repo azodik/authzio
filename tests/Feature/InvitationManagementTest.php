@@ -173,7 +173,7 @@ class InvitationManagementTest extends TestCase
         ]);
 
         $list = $this->actingAs($invitee)
-            ->getJson('/api/v1/invitations')
+            ->getJson('/api/v1/users/me/invitations')
             ->assertOk();
 
         $this->assertCount(1, $list->json('data'));
@@ -183,7 +183,7 @@ class InvitationManagementTest extends TestCase
         $this->assertSame($organization->id, $list->json('data.0.organization.id'));
 
         $this->actingAs($invitee)
-            ->postJson("/api/v1/invitations/{$invitation->token}/accept")
+            ->patchJson("/api/v1/invitations/{$invitation->token}", ['status' => 'accepted'])
             ->assertOk()
             ->assertJsonPath('organization_id', $organization->id);
 
@@ -192,7 +192,7 @@ class InvitationManagementTest extends TestCase
         );
 
         $this->actingAs($invitee)
-            ->getJson('/api/v1/invitations')
+            ->getJson('/api/v1/users/me/invitations')
             ->assertOk()
             ->assertJsonCount(0, 'data');
 
@@ -228,7 +228,7 @@ class InvitationManagementTest extends TestCase
         ]);
 
         $this->actingAs($invitee)
-            ->getJson('/api/v1/invitations')
+            ->getJson('/api/v1/users/me/invitations')
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $live->id)
@@ -237,7 +237,7 @@ class InvitationManagementTest extends TestCase
         $live->update(['expires_at' => now()->subDay()]);
 
         $this->actingAs($invitee)
-            ->getJson('/api/v1/invitations')
+            ->getJson('/api/v1/users/me/invitations')
             ->assertOk()
             ->assertJsonCount(0, 'data');
     }
@@ -267,11 +267,11 @@ class InvitationManagementTest extends TestCase
         $wrongUser = User::factory()->create(['email' => 'wrong@example.com']);
 
         $this->actingAs($wrongUser)
-            ->postJson("/api/v1/invitations/{$token}/accept")
+            ->patchJson("/api/v1/invitations/{$token}", ['status' => 'accepted'])
             ->assertStatus(422);
 
         $this->actingAs($wrongUser)
-            ->getJson('/api/v1/invitations')
+            ->getJson('/api/v1/users/me/invitations')
             ->assertOk()
             ->assertJsonCount(0, 'data');
     }
@@ -295,7 +295,7 @@ class InvitationManagementTest extends TestCase
         ]);
 
         $this->actingAs($invitee)
-            ->postJson("/api/v1/invitations/{$revokedToken}/accept")
+            ->patchJson("/api/v1/invitations/{$revokedToken}", ['status' => 'accepted'])
             ->assertStatus(422);
     }
 
@@ -319,7 +319,7 @@ class InvitationManagementTest extends TestCase
         app(OrganizationService::class)->acceptInvitation($invitation, $invitee);
 
         $this->actingAs($invitee)
-            ->postJson("/api/v1/invitations/{$acceptedToken}/accept")
+            ->patchJson("/api/v1/invitations/{$acceptedToken}", ['status' => 'accepted'])
             ->assertStatus(422);
     }
 }

@@ -87,6 +87,7 @@ export function OnboardingPage() {
                         {t('console.page.organizations.name_label')}
                     </span>
                     <input
+                        name="name"
                         ref={nameRef}
                         required
                         value={name}
@@ -99,6 +100,7 @@ export function OnboardingPage() {
                 <label className="block">
                     <span className="text-sm font-medium text-ink">{t('console.common.slug')}</span>
                     <input
+                        name="slug"
                         required
                         value={slug}
                         onChange={(event) => {

@@ -19,7 +19,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Roles', description: 'Role-based access control for organizations.', weight: 80)]
 class RoleController extends Controller
 {
     use AuthorizesOrganization;
@@ -30,8 +32,14 @@ class RoleController extends Controller
         private readonly PermissionChecker $permissionChecker,
     ) {}
 
-    public function index(Request $request, Organization $organization): JsonResponse
+    /**
+     * List roles.
+     *
+     * Returns organization roles, including system roles and their permissions.
+     */
+    public function index(Request $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         $this->authorizeOrg($request, $organization, OrgPermission::RolesRead);
         $this->organizationService->syncPermissionCatalog();
 
@@ -50,8 +58,14 @@ class RoleController extends Controller
         ]);
     }
 
-    public function store(StoreRoleRequest $request, Organization $organization): JsonResponse
+    /**
+     * Create a role.
+     *
+     * Creates a custom role with the given permissions.
+     */
+    public function store(StoreRoleRequest $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         // demo-soft:DemoCapability::RoleMutate
         if ($response = $this->demoSoftAck($request, DemoCapability::RoleMutate)) {
             return $response;
@@ -88,11 +102,18 @@ class RoleController extends Controller
         return response()->json(['data' => $role->load('permissions')], 201);
     }
 
+    /**
+     * Update a role.
+     *
+     * Renames a custom role or changes its permissions. System roles cannot be modified.
+     */
     public function update(
         UpdateRoleRequest $request,
-        Organization $organization,
-        Role $role,
+        Organization $org_id,
+        Role $role_id,
     ): JsonResponse {
+        $organization = $org_id;
+        $role = $role_id;
         $this->authorizeOrg($request, $organization, OrgPermission::RolesWrite);
         abort_unless($role->organization_id === $organization->id, 404);
 
@@ -127,8 +148,15 @@ class RoleController extends Controller
         return response()->json(['data' => $role->fresh('permissions')]);
     }
 
-    public function destroy(Request $request, Organization $organization, Role $role): JsonResponse
+    /**
+     * Delete a role.
+     *
+     * Deletes a custom role that is not assigned to members.
+     */
+    public function destroy(Request $request, Organization $org_id, Role $role_id): JsonResponse
     {
+        $organization = $org_id;
+        $role = $role_id;
         $this->authorizeOrg($request, $organization, OrgPermission::RolesWrite);
         abort_unless($role->organization_id === $organization->id, 404);
 

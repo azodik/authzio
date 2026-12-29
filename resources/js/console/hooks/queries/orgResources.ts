@@ -77,8 +77,8 @@ export function useOrgMutation(
 export function useOverviewQuery(orgId: string | undefined) {
     return useOrgResourceQuery<{ data: Record<string, unknown> }>(
         orgId,
-        orgId ? queryKeys.org(orgId).overview() : ['org', 'overview', 'disabled'],
-        'overview/stats',
+        orgId ? queryKeys.org(orgId).overview() : ['org', 'metrics', 'disabled'],
+        'metrics',
     );
 }
 
@@ -118,7 +118,7 @@ export function useSsoQuery(orgId: string | undefined) {
     return useOrgResourceQuery<{ data: unknown[] }>(
         orgId,
         orgId ? queryKeys.org(orgId).sso() : ['org', 'sso', 'disabled'],
-        'sso',
+        'sso-connections',
     );
 }
 
@@ -136,6 +136,6 @@ export function useUsersQuery(orgId: string | undefined, params: Record<string, 
     return useOrgResourceQuery<{ data: unknown[] }>(
         orgId,
         orgId ? queryKeys.org(orgId).users(params) : ['org', 'users', 'disabled'],
-        search !== '' ? `users?${search}` : 'users',
+        search !== '' ? `end-users?${search}` : 'end-users',
     );
 }

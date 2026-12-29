@@ -51,7 +51,7 @@
                         <input type="hidden" name="view" value="forgot">
                         <input type="hidden" name="sent" value="1">
                         <label class="field">{{ __('Email') }}
-                            <input type="email" value="alex@example.com" autocomplete="username">
+                            <input name="email" type="email" value="alex@example.com" autocomplete="username">
                         </label>
                         <button class="primary" type="submit">{{ __('Send reset link') }}</button>
                     </form>
@@ -65,16 +65,16 @@
 
                 <form onsubmit="event.preventDefault()">
                     <label class="field">{{ __('Name') }}
-                        <input type="text" value="Alex Rivera" autocomplete="name">
+                        <input name="name" type="text" value="Alex Rivera" autocomplete="name">
                     </label>
                     <label class="field">{{ __('Email') }}
-                        <input type="email" value="alex@example.com" autocomplete="email">
+                        <input name="email" type="email" value="alex@example.com" autocomplete="email">
                     </label>
                     <label class="field">{{ __('Password') }}
-                        <input type="password" value="••••••••••••" autocomplete="new-password">
+                        <input name="password" type="password" value="••••••••••••" autocomplete="new-password">
                     </label>
                     <label class="field">{{ __('Confirm password') }}
-                        <input type="password" value="••••••••••••" autocomplete="new-password">
+                        <input name="password_confirmation" type="password" value="••••••••••••" autocomplete="new-password">
                     </label>
                     @include('auth.partials.legal', ['client' => $client])
                     <button class="primary" type="submit">{{ __('Create account') }}</button>
@@ -116,10 +116,10 @@
                     <div class="step {{ $defaultPanel === 'password' ? 'active' : '' }}" data-panel="password">
                         <form onsubmit="event.preventDefault()">
                             <label class="field">{{ __('Email') }}
-                                <input type="email" value="alex@example.com" autocomplete="username">
+                                <input name="email" type="email" value="alex@example.com" autocomplete="username">
                             </label>
                             <label class="field">{{ __('Password') }}
-                                <input type="password" value="••••••••••••" autocomplete="current-password">
+                                <input name="password" type="password" value="••••••••••••" autocomplete="current-password">
                             </label>
                             @if ($client->show_forgot_password_link ?? true)
                                 <div class="row-links"><a href="{{ $forgotUrl }}">{{ __('Forgot password?') }}</a></div>
@@ -134,7 +134,7 @@
                     <div class="step {{ $defaultPanel === 'otp' ? 'active' : '' }}" data-panel="otp">
                         <form onsubmit="event.preventDefault()">
                             <label class="field">{{ __('Email') }}
-                                <input type="email" value="alex@example.com" autocomplete="username">
+                                <input name="email" type="email" value="alex@example.com" autocomplete="username">
                             </label>
                             <p class="hint">{{ __('We’ll email you a one-time code. No password needed.') }}</p>
                             @include('auth.partials.legal', ['client' => $client])

@@ -29,6 +29,7 @@ export const ORG_ROUTE_SEGMENTS = new Set([
     'billing',
     'users',
     'audit-logs',
+    'api-keys',
 ]);
 
 /** Top-level account routes (Global mode). */

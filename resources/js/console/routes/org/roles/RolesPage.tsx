@@ -221,6 +221,7 @@ export function RolesPage() {
                                 {t('console.common.name')}
                             </span>
                             <input
+                                name="name"
                                 required
                                 value={name}
                                 onChange={(event) => setName(event.target.value)}
@@ -232,6 +233,7 @@ export function RolesPage() {
                                 {t('console.common.description')}
                             </span>
                             <input
+                                name="description"
                                 value={description}
                                 onChange={(event) => setDescription(event.target.value)}
                                 className={cx(inputClass, 'w-full px-3 py-2.5')}
@@ -252,6 +254,7 @@ export function RolesPage() {
                                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-mist bg-fog/60 px-3 py-2.5">
                                         <label className="flex items-center gap-2 text-sm font-semibold text-ink">
                                             <input
+                                                name="selectAllPermissions"
                                                 type="checkbox"
                                                 checked={state === 'all'}
                                                 ref={(element) => {
@@ -292,6 +295,7 @@ export function RolesPage() {
                                                 className="flex items-start gap-2 rounded-lg border border-mist bg-paper-elevated px-3 py-2.5 text-sm transition-colors hover:bg-fog/60"
                                             >
                                                 <input
+                                                    name={permission.slug}
                                                     type="checkbox"
                                                     className="mt-0.5"
                                                     checked={selectedPermissions.includes(

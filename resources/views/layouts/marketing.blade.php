@@ -160,6 +160,7 @@
                 <a href="{{ route('demo') }}" class="transition-colors hover:text-ink">Demo</a>
                 <a href="{{ route('home') }}#deploy" class="transition-colors hover:text-ink">Deploy</a>
                 <a href="{{ route('docs') }}" class="transition-colors hover:text-ink">Docs</a>
+                <a href="{{ route('docs', ['page' => 'api']) }}" class="transition-colors hover:text-ink">API docs</a>
                 <a href="{{ route('pricing') }}" class="transition-colors hover:text-ink">Pricing</a>
             </nav>
 
@@ -207,6 +208,7 @@
                 <a href="{{ route('demo') }}" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">Demo</a>
                 <a href="{{ route('home') }}#deploy" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">Deploy</a>
                 <a href="{{ route('docs') }}" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">Docs</a>
+                <a href="{{ route('docs', ['page' => 'api']) }}" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">API docs</a>
                 <a href="{{ route('pricing') }}" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">Pricing</a>
                 <a href="{{ route('console') }}" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">Sign in</a>
                 <div class="mt-2 flex items-center gap-4 border-t border-mist px-2 pt-4">
@@ -254,6 +256,7 @@
                 <p class="text-sm font-semibold text-ink">Developers</p>
                 <ul class="mt-4 space-y-2.5 text-sm text-ink-soft/70">
                     <li><a href="{{ route('docs') }}" class="transition-colors hover:text-ink">Documentation</a></li>
+                    <li><a href="{{ route('docs', ['page' => 'api']) }}" class="transition-colors hover:text-ink">API reference</a></li>
                     <li><a href="{{ route('home') }}#deploy" class="transition-colors hover:text-ink">Self-hosting</a></li>
                     <li><a href="{{ route('sitemap') }}" class="transition-colors hover:text-ink">Sitemap</a></li>
                     <li><a href="https://github.com/azodik/authzio/issues/new/choose" class="transition-colors hover:text-ink" rel="noopener">Raise an issue</a></li>

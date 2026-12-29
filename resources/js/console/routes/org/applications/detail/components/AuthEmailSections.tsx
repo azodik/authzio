@@ -53,6 +53,7 @@ export function AuthSection({
             ].map(([key, label]) => (
                 <label key={key} className="flex gap-2 text-sm">
                     <input
+                        name={key}
                         type="checkbox"
                         checked={draft.loginMethods[key]}
                         onChange={(event) =>
@@ -71,6 +72,7 @@ export function AuthSection({
             {profile.map((key) => (
                 <label key={key} className="flex gap-2 text-sm">
                     <input
+                        name={key}
                         type="checkbox"
                         checked={draft.loginMethods[key]}
                         onChange={(event) =>

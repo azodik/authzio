@@ -32,7 +32,7 @@ class OverviewAnalyticsTest extends TestCase
 
     private function analyticsUrl(Organization $organization): string
     {
-        return "/api/v1/organizations/{$organization->id}/overview/analytics";
+        return "/api/v1/organizations/{$organization->id}/metrics/sign-ins";
     }
 
     private function seedSignIn(

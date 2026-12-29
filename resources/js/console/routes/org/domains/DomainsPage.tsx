@@ -10,7 +10,7 @@ import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useDemoPolicy } from '@/hooks/useDemoPolicy';
 import { useI18n } from '@/hooks/useI18n';
 import { useWorkspacePaths } from '@/hooks/useWorkspacePaths';
-import { apiDelete, apiGet, apiPost, apiPut, type JsonValue } from '@/lib/api';
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut, type JsonValue } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
@@ -52,13 +52,14 @@ export function DomainsPage() {
             path,
             body,
         }: {
-            method: 'post' | 'put' | 'delete';
+            method: 'post' | 'put' | 'patch' | 'delete';
             path: string;
             body?: JsonValue;
         }) => {
             const url = orgApiPath(orgId!, path);
             if (method === 'post') return apiPost(url, body);
             if (method === 'put') return apiPut(url, body);
+            if (method === 'patch') return apiPatch(url, body);
             return apiDelete(url);
         },
         onSuccess: () => {
@@ -74,9 +75,9 @@ export function DomainsPage() {
     function saveSubdomain(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
         mutation.mutate({
-            method: 'put',
-            path: 'domains/subdomain',
-            body: { organization_id: orgId!, subdomain: currentSubdomain.trim() },
+            method: 'patch',
+            path: '',
+            body: { subdomain: currentSubdomain.trim() },
         });
     }
     function addCustom(event: FormEvent<HTMLFormElement>): void {
@@ -157,6 +158,7 @@ export function DomainsPage() {
                             </span>
                             <div className="flex overflow-hidden rounded-lg border border-mist bg-paper transition-colors focus-within:border-teal focus-within:ring-2 focus-within:ring-teal/30">
                                 <input
+                                    name="subdomain"
                                     required
                                     value={currentSubdomain}
                                     onChange={(event) => setSubdomain(event.target.value)}
@@ -189,6 +191,7 @@ export function DomainsPage() {
                     {canCustom ? (
                         <form onSubmit={addCustom} className="mt-5 flex gap-3">
                             <input
+                                name="customHost"
                                 required
                                 value={customHost}
                                 onChange={(event) => setCustomHost(event.target.value)}

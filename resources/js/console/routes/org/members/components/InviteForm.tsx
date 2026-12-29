@@ -31,6 +31,7 @@ export function InviteForm({ roles, pending, onInvite }: Props) {
                     {t('console.common.email')}
                 </span>
                 <input
+                    name="email"
                     type="email"
                     required
                     value={email}
@@ -43,6 +44,7 @@ export function InviteForm({ roles, pending, onInvite }: Props) {
                     {t('console.common.role')}
                 </span>
                 <select
+                    name="roleId"
                     required
                     value={roleId}
                     onChange={(event) => setRoleId(event.target.value)}

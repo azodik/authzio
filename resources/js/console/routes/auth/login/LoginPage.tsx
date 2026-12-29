@@ -178,6 +178,7 @@ export function LoginPage() {
                         {t('console.common.email')}
                     </span>
                     <input
+                        name="email"
                         type="email"
                         autoComplete="username"
                         required

@@ -269,6 +269,7 @@ export function ApplicationsPage() {
                                 {t('console.common.name')}
                             </span>
                             <input
+                                name="name"
                                 required
                                 value={name}
                                 onChange={(event) => setName(event.target.value)}
@@ -280,6 +281,7 @@ export function ApplicationsPage() {
                         <label className="text-sm">
                             <span className="mb-1.5 block font-medium text-ink">Description</span>
                             <input
+                                name="description"
                                 value={description}
                                 onChange={(event) => setDescription(event.target.value)}
                                 placeholder="Optional"
@@ -293,6 +295,7 @@ export function ApplicationsPage() {
                                     Redirect URIs
                                 </span>
                                 <textarea
+                                    name="redirectUris"
                                     required
                                     rows={3}
                                     value={redirectUris}

@@ -14,6 +14,7 @@ import { RegisterPage } from '@/routes/auth/register/RegisterPage';
 import { ResetPasswordPage } from '@/routes/auth/reset-password/ResetPasswordPage';
 import { VerifyEmailPage } from '@/routes/auth/verify-email/VerifyEmailPage';
 import { NotFoundPage } from '@/routes/NotFoundPage';
+import { ApiKeysPage } from '@/routes/org/api-keys/ApiKeysPage';
 import { ApplicationsPage } from '@/routes/org/applications/ApplicationsPage';
 import { ApplicationDetailPage } from '@/routes/org/applications/detail/ApplicationDetailPage';
 import { OidcPage } from '@/routes/org/applications/oidc/OidcPage';
@@ -71,6 +72,7 @@ export function App() {
                             <Route path="billing" element={<BillingPage />} />
                             <Route path="users" element={<UsersPage />} />
                             <Route path="audit-logs" element={<AuditLogsPage />} />
+                            <Route path="api-keys" element={<ApiKeysPage />} />
                             <Route path="*" element={<NotFoundPage />} />
                         </Route>
                     </Route>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ApiKeyController;
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BillingController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SocialProviderController;
 use App\Http\Controllers\Api\SsoConnectionController;
 use App\Http\Controllers\Api\WorkspaceController;
+use App\Http\Middleware\EnsureApiKeyScope;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -41,10 +43,10 @@ Route::prefix('v1')->group(function (): void {
         Route::post('auth/email/verify', [AuthController::class, 'verifyEmail']);
         Route::post('auth/mfa/challenge', [MfaController::class, 'challenge']);
         Route::get('auth/social-providers', [AuthController::class, 'socialProviders']);
-        Route::get('invitations/{token}', [InvitationController::class, 'show']);
+        Route::get('invitations/{invitation_id}', [InvitationController::class, 'show']);
     });
 
-    Route::middleware(['web', 'auth:sanctum', 'throttle:api'])->group(function (): void {
+    Route::middleware(['web', 'auth:sanctum', EnsureApiKeyScope::class, 'throttle:api'])->group(function (): void {
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::get('auth/mfa', [MfaController::class, 'status']);
         Route::get('auth/linked-accounts', [AuthController::class, 'linkedAccounts']);
@@ -57,7 +59,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout']);
     });
 
-    Route::middleware(['web', 'auth:sanctum', 'demo.policy', 'throttle:api'])->group(function (): void {
+    Route::middleware(['web', 'auth:sanctum', EnsureApiKeyScope::class, 'demo.policy', 'throttle:api'])->group(function (): void {
         Route::patch('auth/preferences', [AuthController::class, 'updatePreferences']);
         Route::post('auth/avatar', [AuthController::class, 'uploadAvatar']);
         Route::delete('auth/avatar', [AuthController::class, 'destroyAvatar']);
@@ -69,44 +71,49 @@ Route::prefix('v1')->group(function (): void {
         Route::post('auth/mfa/recovery-codes', [MfaController::class, 'regenerateRecoveryCodes']);
         Route::delete('auth/linked-accounts/{provider}', [AuthController::class, 'unlinkAccount'])
             ->whereIn('provider', ['google', 'github']);
-        Route::get('invitations', [InvitationController::class, 'index']);
-        Route::post('invitations/{token}/accept', [InvitationController::class, 'accept']);
+        Route::get('users/me/invitations', [InvitationController::class, 'index']);
+        Route::patch('invitations/{invitation_id}', [InvitationController::class, 'update']);
 
-        Route::apiResource('organizations', OrganizationController::class)->only(['index', 'store', 'show']);
+        Route::apiResource('organizations', OrganizationController::class)
+            ->parameters(['organizations' => 'org_id'])
+            ->only(['index', 'store', 'show', 'update', 'destroy']);
 
-        Route::prefix('organizations/{organization}')->group(function (): void {
-            Route::get('overview/stats', [OverviewController::class, 'stats']);
-            Route::get('overview/analytics', [OverviewController::class, 'analytics']);
+        Route::prefix('organizations/{org_id}')->group(function (): void {
+            Route::get('metrics', [OverviewController::class, 'stats']);
+            Route::get('metrics/sign-ins', [OverviewController::class, 'analytics']);
 
             Route::get('members', [MemberController::class, 'index']);
             Route::post('invitations', [MemberController::class, 'invite']);
-            Route::post('invitations/{invitation}/resend', [MemberController::class, 'resendInvitation']);
-            Route::delete('invitations/{invitation}', [MemberController::class, 'revokeInvitation']);
-            Route::patch('members/{member}/role', [MemberController::class, 'updateRole']);
-            Route::delete('members/{member}', [MemberController::class, 'destroy']);
+            Route::post('invitations/{invitation_id}/resend', [MemberController::class, 'resendInvitation']);
+            Route::delete('invitations/{invitation_id}', [MemberController::class, 'revokeInvitation']);
+            Route::patch('members/{member_id}', [MemberController::class, 'updateRole']);
+            Route::delete('members/{member_id}', [MemberController::class, 'destroy']);
 
             Route::get('roles', [RoleController::class, 'index']);
             Route::post('roles', [RoleController::class, 'store']);
-            Route::put('roles/{role}', [RoleController::class, 'update']);
-            Route::delete('roles/{role}', [RoleController::class, 'destroy']);
+            Route::put('roles/{role_id}', [RoleController::class, 'update']);
+            Route::delete('roles/{role_id}', [RoleController::class, 'destroy']);
 
             Route::get('end-users', [EndUserController::class, 'index']);
 
+            Route::get('api-keys', [ApiKeyController::class, 'index']);
+            Route::post('api-keys', [ApiKeyController::class, 'store']);
+            Route::delete('api-keys/{api_key_id}', [ApiKeyController::class, 'destroy']);
+
             Route::get('domains', [DomainController::class, 'index']);
             Route::post('domains', [DomainController::class, 'store']);
-            Route::put('domains/subdomain', [DomainController::class, 'updateSubdomain']);
-            Route::post('domains/{domain}/verify', [DomainController::class, 'verify']);
-            Route::delete('domains/{domain}', [DomainController::class, 'destroy']);
+            Route::post('domains/{domain_id}/verify', [DomainController::class, 'verify']);
+            Route::delete('domains/{domain_id}', [DomainController::class, 'destroy']);
 
             Route::apiResource('applications', OAuthClientController::class)
-                ->parameters(['applications' => 'oauthClient'])
+                ->parameters(['applications' => 'app_id'])
                 ->only(['index', 'store', 'show', 'update', 'destroy']);
-            Route::post('applications/{oauthClient}/logo', [OAuthClientController::class, 'uploadLogo']);
-            Route::delete('applications/{oauthClient}/logo', [OAuthClientController::class, 'destroyLogo']);
+            Route::post('applications/{app_id}/logo', [OAuthClientController::class, 'uploadLogo']);
+            Route::delete('applications/{app_id}/logo', [OAuthClientController::class, 'destroyLogo']);
 
             Route::get('email-templates', [EmailTemplateController::class, 'index']);
-            Route::post('email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
-            Route::put('email-templates/{emailTemplate}', [EmailTemplateController::class, 'update']);
+            Route::post('email-templates/{template_id}/preview', [EmailTemplateController::class, 'preview']);
+            Route::put('email-templates/{template_id}', [EmailTemplateController::class, 'update']);
 
             Route::get('email-provider', [EmailProviderController::class, 'show']);
             Route::put('email-provider', [EmailProviderController::class, 'upsert']);
@@ -116,11 +123,10 @@ Route::prefix('v1')->group(function (): void {
             Route::post('billing/checkout', [BillingController::class, 'checkout']);
             Route::post('billing/preview-change', [BillingController::class, 'previewChange']);
             Route::get('billing/invoices', [BillingController::class, 'invoices']);
-            Route::get('billing/invoices/{paymentId}', [BillingController::class, 'downloadInvoice']);
+            Route::get('billing/invoices/{invoice_id}', [BillingController::class, 'downloadInvoice']);
 
             Route::get('oidc', [OidcSettingsController::class, 'show']);
-            Route::post('oidc/keys/generate', [OidcSettingsController::class, 'generate']);
-            Route::post('oidc/keys/import', [OidcSettingsController::class, 'import']);
+            Route::post('signing-keys', [OidcSettingsController::class, 'storeSigningKey']);
 
             Route::get('social-providers', [SocialProviderController::class, 'index']);
             Route::post('social-providers', [SocialProviderController::class, 'upsert']);
@@ -128,8 +134,8 @@ Route::prefix('v1')->group(function (): void {
             Route::get('sso-connections', [SsoConnectionController::class, 'index']);
             Route::post('sso-connections', [SsoConnectionController::class, 'store']);
             Route::post('sso-connections/discover', [SsoConnectionController::class, 'discover']);
-            Route::put('sso-connections/{ssoConnection}', [SsoConnectionController::class, 'update']);
-            Route::delete('sso-connections/{ssoConnection}', [SsoConnectionController::class, 'destroy']);
+            Route::put('sso-connections/{sso_connection_id}', [SsoConnectionController::class, 'update']);
+            Route::delete('sso-connections/{sso_connection_id}', [SsoConnectionController::class, 'destroy']);
 
             Route::get('audit-logs', [AuditLogController::class, 'index']);
         });

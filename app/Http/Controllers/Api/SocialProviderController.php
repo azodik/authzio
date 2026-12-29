@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\OrgPermission;
 use App\Enums\SocialProvider;
-use App\Http\Controllers\Concerns\EnsuresOrganizationMembership;
+use App\Http\Controllers\Concerns\AuthorizesOrganization;
 use App\Http\Controllers\Concerns\HandlesDemoSoftMutations;
 use App\Http\Controllers\Controller;
 use App\Models\Organization;
@@ -14,10 +15,12 @@ use App\Services\Demo\DemoCapability;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Social providers', description: 'Social login provider credentials and enablement.', weight: 140)]
 class SocialProviderController extends Controller
 {
-    use EnsuresOrganizationMembership;
+    use AuthorizesOrganization;
     use HandlesDemoSoftMutations;
 
     public function __construct(
@@ -25,9 +28,14 @@ class SocialProviderController extends Controller
         private readonly SocialIdentityService $social,
     ) {}
 
+    /**
+     * List social providers.
+     *
+     * Returns the organization social login provider configuration.
+     */
     public function index(Request $request): JsonResponse
     {
-        $organization = $this->resolveOrganization($request);
+        $organization = $this->resolveOrganizationWithPermission($request, OrgPermission::SocialProvidersRead);
 
         $providers = OrganizationSocialProvider::query()
             ->where('organization_id', $organization->id)
@@ -57,6 +65,11 @@ class SocialProviderController extends Controller
         ]);
     }
 
+    /**
+     * Configure a social provider.
+     *
+     * Enables or updates credentials for a social login provider.
+     */
     public function upsert(Request $request): JsonResponse
     {
         // demo-soft:DemoCapability::SocialProviderMutate
@@ -74,9 +87,10 @@ class SocialProviderController extends Controller
             'scopes.*' => ['string', 'max:100'],
         ]);
 
-        $organization = $this->organizationForUser(
+        $organization = $this->authorizeOrg(
             $request,
             Organization::query()->findOrFail($validated['organization_id']),
+            OrgPermission::SocialProvidersWrite,
         );
 
         $provider = SocialProvider::from($validated['provider']);

@@ -11,7 +11,9 @@ use App\Services\Billing\PlanEntitlements;
 use App\Services\Demo\DemoOverlay;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Workspace', description: 'Bootstrap data for the authenticated console session.', weight: 30)]
 class WorkspaceController extends Controller
 {
     use EnsuresOrganizationMembership;
@@ -22,6 +24,11 @@ class WorkspaceController extends Controller
         private readonly DemoOverlay $demoOverlay,
     ) {}
 
+    /**
+     * Get workspace bootstrap.
+     *
+     * Returns the authenticated user, organizations, memberships, and feature flags needed by the console.
+     */
     public function show(Request $request): JsonResponse
     {
         $user = $request->user();

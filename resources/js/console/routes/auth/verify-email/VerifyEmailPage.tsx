@@ -137,6 +137,7 @@ export function VerifyEmailPage() {
                         {t('console.auth.verify_code_label')}
                     </span>
                     <input
+                        name="code"
                         value={code}
                         onChange={(event) => setCode(event.target.value)}
                         maxLength={6}

@@ -6,7 +6,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { AuthLayout } from '@/components/AuthLayout';
 import { Skeleton } from '@/components/Skeleton';
 import { useI18n } from '@/hooks/useI18n';
-import { apiGet, apiPost } from '@/lib/api';
+import { apiGet, apiPatch } from '@/lib/api';
 import { clearPendingAuthRedirect, setPendingAuthRedirect } from '@/lib/authRedirect';
 import { orgPath } from '@/lib/paths';
 import { toastSuccess } from '@/lib/toast';
@@ -33,7 +33,9 @@ export function AcceptInvitePage() {
     const invite = inviteQuery.data?.data ?? null;
     const acceptInvite = useMutation({
         mutationFn: () =>
-            apiPost<{ organization_id: string }>(`/api/v1/invitations/${token}/accept`),
+            apiPatch<{ organization_id: string }>(`/api/v1/invitations/${token}`, {
+                status: 'accepted',
+            }),
     });
 
     useEffect(() => {

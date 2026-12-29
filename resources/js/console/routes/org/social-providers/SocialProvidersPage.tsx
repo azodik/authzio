@@ -227,6 +227,7 @@ export function SocialProvidersPage() {
 
                                     <label className="mt-5 flex items-center gap-2 text-sm text-ink">
                                         <input
+                                            name="enabled"
                                             type="checkbox"
                                             checked={draft.enabled}
                                             onChange={(event) =>
@@ -248,6 +249,7 @@ export function SocialProvidersPage() {
                                                 {t('console.page.social.client_id')}
                                             </span>
                                             <input
+                                                name="client_id"
                                                 required
                                                 value={draft.client_id}
                                                 onChange={(event) =>
@@ -270,6 +272,7 @@ export function SocialProvidersPage() {
                                                     : ''}
                                             </span>
                                             <input
+                                                name="client_secret"
                                                 type="password"
                                                 value={draft.client_secret}
                                                 onChange={(event) =>

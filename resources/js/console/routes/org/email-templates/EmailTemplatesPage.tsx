@@ -177,6 +177,7 @@ export function EmailTemplatesPage() {
                                 {t('console.common.subject')}
                             </span>
                             <input
+                                name="subject"
                                 required
                                 disabled={!canEdit}
                                 value={subject}

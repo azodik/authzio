@@ -47,19 +47,15 @@ export function OidcPage() {
     const generateKey = useMutation({
         mutationFn: () =>
             apiPost<{ message: string; keys: OidcSettings['keys'] }>(
-                orgApiPath(organization!.id, 'oidc/keys/generate'),
-                { organization_id: organization!.id },
+                orgApiPath(organization!.id, 'signing-keys'),
+                {},
             ),
         onSuccess: (response) => toastSuccess(response.message),
         onError: (error) => toastError(error, 'Failed to generate key.'),
     });
     const importKey = useMutation({
-        mutationFn: (payload: {
-            organization_id: string;
-            private_key: string;
-            kid: string | null;
-        }) =>
-            apiPost<{ message: string }>(orgApiPath(organization!.id, 'oidc/keys/import'), payload),
+        mutationFn: (payload: { private_key: string; kid: string | null }) =>
+            apiPost<{ message: string }>(orgApiPath(organization!.id, 'signing-keys'), payload),
         onSuccess: (response) => toastSuccess(response.message),
         onError: (error) => toastError(error, 'Failed to import key.'),
     });
@@ -87,7 +83,6 @@ export function OidcPage() {
 
         try {
             await importKey.mutateAsync({
-                organization_id: organization.id,
                 private_key: privateKey,
                 kid: kid.trim() || null,
             });
@@ -293,6 +288,7 @@ export function OidcPage() {
                                         Optional kid
                                     </span>
                                     <input
+                                        name="kid"
                                         value={kid}
                                         onChange={(event) => setKid(event.target.value)}
                                         placeholder="my-key-1"
@@ -304,6 +300,7 @@ export function OidcPage() {
                                         RSA private key (PEM)
                                     </span>
                                     <textarea
+                                        name="privateKey"
                                         required
                                         rows={10}
                                         value={privateKey}

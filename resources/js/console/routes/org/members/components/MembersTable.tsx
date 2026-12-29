@@ -56,6 +56,7 @@ export function MembersTable({
                                 <td className="px-4 py-3 text-ink-soft/70">
                                     {canManageRoles && !owner ? (
                                         <select
+                                            name="role_id"
                                             value={member.role_id || member.role.id}
                                             disabled={busy}
                                             onChange={(event) =>

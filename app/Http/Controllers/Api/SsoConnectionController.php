@@ -16,7 +16,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Enterprise SSO', description: 'Enterprise OIDC and SAML SSO connections.', weight: 150)]
 class SsoConnectionController extends Controller
 {
     use AuthorizesOrganization;
@@ -28,6 +30,11 @@ class SsoConnectionController extends Controller
         private readonly SsoIdentityService $sso,
     ) {}
 
+    /**
+     * List SSO connections.
+     *
+     * Returns enterprise OIDC and SAML connections configured for the organization.
+     */
     public function index(Request $request): JsonResponse
     {
         $organization = $this->resolveOrganization($request);
@@ -46,6 +53,11 @@ class SsoConnectionController extends Controller
         ]);
     }
 
+    /**
+     * Create an SSO connection.
+     *
+     * Adds an enterprise SSO connection for the organization.
+     */
     public function store(Request $request): JsonResponse
     {
         // demo-soft:DemoCapability::SsoMutate
@@ -124,8 +136,15 @@ class SsoConnectionController extends Controller
         return response()->json(['data' => $this->serialize($connection)], 201);
     }
 
-    public function update(Request $request, Organization $organization, OrganizationSsoConnection $ssoConnection): JsonResponse
+    /**
+     * Update an SSO connection.
+     *
+     * Updates an SSO connection issuer, client, domain, or enabled state.
+     */
+    public function update(Request $request, Organization $org_id, OrganizationSsoConnection $sso_connection_id): JsonResponse
     {
+        $organization = $org_id;
+        $ssoConnection = $sso_connection_id;
         $organization = $this->organizationForUser($request, $organization);
         $this->authorizeOrg($request, $organization, OrgPermission::SsoWrite);
         $this->entitlements->assertSso($organization);
@@ -134,7 +153,7 @@ class SsoConnectionController extends Controller
         $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:120'],
             'slug' => ['sometimes', 'string', 'max:80', 'alpha_dash', Rule::unique('organization_sso_connections', 'slug')
-                ->where(fn ($query) => $query->where('organization_id', $organization->id))
+                ->where('organization_id', $ssoConnection->organization_id)
                 ->ignore($ssoConnection->id)],
             'issuer' => ['sometimes', 'url', 'max:500'],
             'client_id' => ['sometimes', 'string', 'max:255'],
@@ -182,8 +201,15 @@ class SsoConnectionController extends Controller
         return response()->json(['data' => $this->serialize($ssoConnection->fresh() ?? $ssoConnection)]);
     }
 
-    public function destroy(Request $request, Organization $organization, OrganizationSsoConnection $ssoConnection): JsonResponse
+    /**
+     * Delete an SSO connection.
+     *
+     * Deletes an enterprise SSO connection from the organization.
+     */
+    public function destroy(Request $request, Organization $org_id, OrganizationSsoConnection $sso_connection_id): JsonResponse
     {
+        $organization = $org_id;
+        $ssoConnection = $sso_connection_id;
         $organization = $this->organizationForUser($request, $organization);
         $this->authorizeOrg($request, $organization, OrgPermission::SsoWrite);
         $this->assertConnectionBelongs($organization, $ssoConnection);
@@ -193,6 +219,11 @@ class SsoConnectionController extends Controller
         return response()->json(['message' => __('SSO connection deleted.')]);
     }
 
+    /**
+     * Discover SSO configuration.
+     *
+     * Fetches OIDC discovery metadata for an issuer URL to prefill connection settings.
+     */
     public function discover(Request $request): JsonResponse
     {
         $validated = $request->validate([

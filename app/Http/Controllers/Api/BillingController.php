@@ -14,7 +14,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Billing', description: 'Plans, checkout, subscription changes, and invoices.', weight: 180)]
 class BillingController extends Controller
 {
     use AuthorizesOrganization;
@@ -24,8 +26,14 @@ class BillingController extends Controller
         private readonly BillingService $billingService,
     ) {}
 
-    public function show(Request $request, Organization $organization): JsonResponse
+    /**
+     * Get billing summary.
+     *
+     * Returns the organization current plan, subscription status, and monthly active user usage.
+     */
+    public function show(Request $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         $this->authorizeOrg($request, $organization, OrgPermission::BillingRead);
 
         return response()->json([
@@ -34,8 +42,14 @@ class BillingController extends Controller
         ]);
     }
 
-    public function checkout(Request $request, Organization $organization): JsonResponse
+    /**
+     * Start a plan checkout.
+     *
+     * Starts a hosted checkout session for the selected plan.
+     */
+    public function checkout(Request $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         $this->authorizeOrg($request, $organization, OrgPermission::BillingManage);
 
         $validated = $request->validate([
@@ -65,8 +79,14 @@ class BillingController extends Controller
         ]);
     }
 
-    public function previewChange(Request $request, Organization $organization): JsonResponse
+    /**
+     * Preview a plan change.
+     *
+     * Returns a cost preview for upgrading, downgrading, or cancelling the current plan.
+     */
+    public function previewChange(Request $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         // demo-soft:DemoCapability::BillingPreview
         if ($response = $this->demoSoftAck($request, DemoCapability::BillingPreview)) {
             return $response;
@@ -99,8 +119,14 @@ class BillingController extends Controller
         ]);
     }
 
-    public function invoices(Request $request, Organization $organization): JsonResponse
+    /**
+     * List invoices.
+     *
+     * Returns billing invoices for the organization.
+     */
+    public function invoices(Request $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         $this->authorizeOrg($request, $organization, OrgPermission::BillingRead);
 
         try {
@@ -116,8 +142,15 @@ class BillingController extends Controller
         ]);
     }
 
-    public function downloadInvoice(Request $request, Organization $organization, string $paymentId): Response
+    /**
+     * Download an invoice.
+     *
+     * Returns the invoice PDF for the supplied payment ID.
+     */
+    public function downloadInvoice(Request $request, Organization $org_id, string $invoice_id): Response
     {
+        $organization = $org_id;
+        $paymentId = $invoice_id;
         $this->authorizeOrg($request, $organization, OrgPermission::BillingRead);
 
         try {

@@ -14,13 +14,21 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Overview', description: 'Organization usage metrics and sign-in analytics.', weight: 60)]
 class OverviewController extends Controller
 {
     use EnsuresOrganizationMembership;
 
-    public function stats(Request $request, ?Organization $organization = null): JsonResponse
+    /**
+     * Get organization stats.
+     *
+     * Returns headline dashboard metrics such as member count and monthly active users.
+     */
+    public function stats(Request $request, ?Organization $org_id = null): JsonResponse
     {
+        $organization = $org_id;
         if ($organization !== null) {
             $this->organizationForUser($request, $organization);
             $userIds = $organization->members()->pluck('user_id');
@@ -53,11 +61,17 @@ class OverviewController extends Controller
         ]);
     }
 
+    /**
+     * Get sign-in analytics.
+     *
+     * Returns daily sign-in and active-user trends for the organization.
+     */
     public function analytics(
         Request $request,
-        Organization $organization,
+        Organization $org_id,
         UsageTracker $usageTracker,
     ): JsonResponse {
+        $organization = $org_id;
         $this->organizationForUser($request, $organization);
 
         $tz = config('billing.mau.timezone', 'UTC');

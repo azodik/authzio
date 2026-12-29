@@ -15,6 +15,7 @@ export const queryKeys = {
         applications: () => ['org', orgId, 'applications'] as const,
         application: (appId: string) => ['org', orgId, 'applications', appId] as const,
         oidc: (appId: string) => ['org', orgId, 'applications', appId, 'oidc'] as const,
+        apiKeys: () => ['org', orgId, 'api-keys'] as const,
         domains: () => ['org', orgId, 'domains'] as const,
         emailTemplates: () => ['org', orgId, 'email-templates'] as const,
         emailProvider: () => ['org', orgId, 'email-provider'] as const,

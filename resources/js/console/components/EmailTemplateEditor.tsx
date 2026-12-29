@@ -193,6 +193,7 @@ export function EmailTemplateEditor({ value, disabled = false, onChange }: Props
                 />
             ) : (
                 <textarea
+                    name="body"
                     disabled={disabled}
                     rows={14}
                     value={value}

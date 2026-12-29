@@ -284,6 +284,7 @@ export function SettingsPage() {
                                 {t('console.page.settings.avatar_hint')}
                             </p>
                             <input
+                                name="avatar"
                                 ref={fileInputRef}
                                 type="file"
                                 accept="image/png,image/jpeg,image/gif,image/webp"
@@ -419,6 +420,7 @@ export function SettingsPage() {
                                         {t('console.page.settings.confirm_code_label')}
                                     </span>
                                     <input
+                                        name="confirmCode"
                                         type="text"
                                         inputMode="numeric"
                                         autoComplete="one-time-code"
@@ -471,6 +473,7 @@ export function SettingsPage() {
                                         {t('console.page.settings.disable_code_label')}
                                     </span>
                                     <input
+                                        name="disableCode"
                                         type="text"
                                         autoComplete="one-time-code"
                                         required

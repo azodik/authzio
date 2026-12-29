@@ -58,6 +58,7 @@ export function MfaChallengePage() {
                         {t('console.auth.mfa_code')}
                     </span>
                     <input
+                        name="code"
                         ref={codeRef}
                         type="text"
                         autoComplete="one-time-code"

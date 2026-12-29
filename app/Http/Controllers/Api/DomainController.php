@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\AuditAction;
 use App\Enums\DomainType;
-use App\Http\Controllers\Concerns\EnsuresOrganizationMembership;
+use App\Enums\OrgPermission;
+use App\Http\Controllers\Concerns\AuthorizesOrganization;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDomainRequest;
-use App\Http\Requests\UpdateSubdomainRequest;
 use App\Models\Organization;
 use App\Models\OrganizationDomain;
 use App\Services\AuditLogger;
@@ -18,10 +18,12 @@ use App\Services\OrganizationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Dedoc\Scramble\Attributes\Group;
 
+#[Group('Domains', description: 'Authzio subdomains and custom domain verification.', weight: 120)]
 class DomainController extends Controller
 {
-    use EnsuresOrganizationMembership;
+    use AuthorizesOrganization;
 
     public function __construct(
         private readonly OrganizationService $organizationService,
@@ -30,9 +32,14 @@ class DomainController extends Controller
         private readonly CustomDomainCloudflareService $cloudflareDomains,
     ) {}
 
+    /**
+     * List domains.
+     *
+     * Returns the organization Authzio subdomain and custom domains with verification status.
+     */
     public function index(Request $request): JsonResponse
     {
-        $organization = $this->resolveOrganization($request);
+        $organization = $this->resolveOrganizationWithPermission($request, OrgPermission::DomainsRead);
         $this->organizationService->syncSubdomainHost($organization);
         $organization->refresh();
 
@@ -59,11 +66,17 @@ class DomainController extends Controller
         ]);
     }
 
+    /**
+     * Add a custom domain.
+     *
+     * Registers a custom domain for the organization and returns DNS verification records.
+     */
     public function store(StoreDomainRequest $request): JsonResponse
     {
-        $organization = $this->organizationForUser(
+        $organization = $this->authorizeOrg(
             $request,
             Organization::query()->findOrFail($request->validated('organization_id')),
+            OrgPermission::DomainsWrite,
         );
 
         app(PlanEntitlements::class)->assertCustomDomains($organization);
@@ -93,28 +106,16 @@ class DomainController extends Controller
         ], 201);
     }
 
-    public function updateSubdomain(UpdateSubdomainRequest $request): JsonResponse
+    /**
+     * Remove a domain.
+     *
+     * Deletes a custom domain from the organization.
+     */
+    public function destroy(Request $request, Organization $org_id, OrganizationDomain $domain_id): JsonResponse
     {
-        $organization = $this->organizationForUser(
-            $request,
-            Organization::query()->findOrFail($request->validated('organization_id')),
-        );
-
-        $domain = $this->organizationService->setSubdomain(
-            $organization,
-            $request->user(),
-            $request->validated('subdomain'),
-        );
-
-        return response()->json([
-            'data' => $domain,
-            'organization' => $organization->fresh()?->only(['id', 'name', 'slug', 'subdomain', 'primary_domain']),
-        ]);
-    }
-
-    public function destroy(Request $request, Organization $organization, OrganizationDomain $domain): JsonResponse
-    {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $domain = $domain_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::DomainsWrite);
         $this->assertDomainBelongsToOrganization($domain, $organization);
 
         if ($domain->type === DomainType::Subdomain) {
@@ -141,9 +142,16 @@ class DomainController extends Controller
         ]);
     }
 
-    public function verify(Request $request, Organization $organization, OrganizationDomain $domain): JsonResponse
+    /**
+     * Verify a custom domain.
+     *
+     * Checks DNS records and marks the domain as verified when they match.
+     */
+    public function verify(Request $request, Organization $org_id, OrganizationDomain $domain_id): JsonResponse
     {
-        $this->organizationForUser($request, $organization);
+        $organization = $org_id;
+        $domain = $domain_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::DomainsWrite);
         $this->assertDomainBelongsToOrganization($domain, $organization);
 
         if ($domain->type === DomainType::Subdomain) {

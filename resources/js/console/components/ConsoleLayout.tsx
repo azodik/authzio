@@ -202,6 +202,12 @@ function OrganizationNav({ onNavigate }: { onNavigate?: () => void }) {
                 icon: FileText,
                 permission: 'audit_logs.read',
             },
+            {
+                to: paths.apiKeys,
+                label: t('console.nav.api_keys'),
+                icon: KeyRound,
+                permission: 'settings.write',
+            },
         ],
         can,
     );

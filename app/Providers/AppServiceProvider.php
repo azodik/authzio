@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\OpenApi\ApiDocumentation;
+use Dedoc\Scramble\Scramble;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -64,6 +66,8 @@ class AppServiceProvider extends ServiceProvider
 
             return $rule;
         });
+
+        Scramble::afterOpenApiGenerated(new ApiDocumentation);
 
         // Playwright (APP_ENV=e2e) only — keep rate limits in local/production/testing.
         $relaxLimits = app()->environment('e2e');
