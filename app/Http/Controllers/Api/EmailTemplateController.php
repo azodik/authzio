@@ -3,22 +3,23 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\AuditAction;
-use App\Enums\OrgPermission;
 use App\Enums\EmailTemplateSlug;
+use App\Enums\OrgPermission;
 use App\Http\Controllers\Concerns\AuthorizesOrganization;
 use App\Http\Controllers\Concerns\HandlesDemoSoftMutations;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateEmailTemplateRequest;
 use App\Models\EmailTemplate;
+use App\Models\OAuthClient;
 use App\Models\Organization;
 use App\Services\AuditLogger;
 use App\Services\Billing\PlanEntitlements;
 use App\Services\Demo\DemoCapability;
 use App\Services\Demo\DemoOverlay;
 use App\Services\EmailTemplateRenderer;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Email templates', description: 'Preview and customize transactional email templates.', weight: 160)]
 class EmailTemplateController extends Controller
@@ -167,7 +168,7 @@ class EmailTemplateController extends Controller
         ]);
     }
 
-    private function legalClient(Request $request, Organization $organization): ?\App\Models\OAuthClient
+    private function legalClient(Request $request, Organization $organization): ?OAuthClient
     {
         $client = $organization->oauthClients()
             ->whereNull('revoked_at')

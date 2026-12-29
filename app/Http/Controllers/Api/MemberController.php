@@ -17,9 +17,9 @@ use App\Services\AuditLogger;
 use App\Services\Authorization\PermissionChecker;
 use App\Services\Demo\DemoCapability;
 use App\Services\OrganizationService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Members', description: 'Manage organization members and pending invitations.', weight: 70)]
 class MemberController extends Controller

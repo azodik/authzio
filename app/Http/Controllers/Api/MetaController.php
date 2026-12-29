@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Support\BuildInfo;
-use Illuminate\Http\JsonResponse;
 use Dedoc\Scramble\Attributes\Group;
+use Illuminate\Http\JsonResponse;
 
 #[Group('Meta', description: 'Public release and deployment metadata.', weight: 200)]
 class MetaController extends Controller

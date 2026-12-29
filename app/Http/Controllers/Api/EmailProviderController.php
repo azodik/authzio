@@ -14,11 +14,11 @@ use App\Services\Billing\PlanEntitlements;
 use App\Services\Demo\DemoCapability;
 use App\Services\Mail\EmailUsageTracker;
 use App\Services\Mail\TransactionalMailer;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Email provider', description: 'Configure custom email delivery for an organization.', weight: 170)]
 class EmailProviderController extends Controller

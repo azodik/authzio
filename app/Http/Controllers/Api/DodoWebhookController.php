@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessDodoWebhookJob;
 use App\Services\Billing\DodoWebhookProcessor;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Webhooks', description: 'Incoming billing provider webhooks.', weight: 220)]
 class DodoWebhookController extends Controller

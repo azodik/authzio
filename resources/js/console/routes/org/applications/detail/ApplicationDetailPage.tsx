@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { LoginBoxPreview } from '@/components/LoginBoxPreview';
+import { LoginBoxPreview } from '@/components/login-preview/LoginBoxPreview';
 import { PageHeader } from '@/components/PageHeader';
 import { Skeleton } from '@/components/Skeleton';
 import { useI18n } from '@/hooks/useI18n';

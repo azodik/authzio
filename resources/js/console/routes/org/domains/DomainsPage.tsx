@@ -5,7 +5,6 @@ import { Link } from 'react-router';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
-import { SkeletonRows } from '@/components/Skeleton';
 import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useDemoPolicy } from '@/hooks/useDemoPolicy';
 import { useI18n } from '@/hooks/useI18n';
@@ -16,7 +15,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
 import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 import type { OrganizationDomain, PlanEntitlements } from '@/types';
-import { DomainVerificationPanel } from './components/DomainVerificationPanel';
+import { DomainsList } from './components/DomainsList';
 
 type DomainsResponse = {
     domains: OrganizationDomain[];
@@ -91,13 +90,14 @@ export function DomainsPage() {
             { onSuccess: () => setCustomHost('') },
         );
     }
-    if (!organization)
+    if (!organization) {
         return (
             <EmptyState
                 title={t('console.common.need_org_title')}
                 description={t('console.page.domains.need_org_description')}
             />
         );
+    }
 
     const canCustom = data?.entitlements.allows_custom_domains ?? false;
     return (
@@ -216,75 +216,19 @@ export function DomainsPage() {
                         </p>
                     )}
                 </section>
-                <section>
-                    <h2 className="mb-3 font-display font-semibold">
-                        {t('console.page.domains.configured')}
-                    </h2>
-                    {query.isLoading ? (
-                        <SkeletonRows rows={3} />
-                    ) : (data?.domains.length ?? 0) === 0 ? (
-                        <EmptyState
-                            title={t('console.page.domains.empty_title')}
-                            description={t('console.page.domains.empty_description')}
-                        />
-                    ) : (
-                        <ul className="space-y-4">
-                            {data?.domains.map((domain) => (
-                                <li
-                                    key={domain.id}
-                                    className="overflow-hidden rounded-xl border border-mist bg-paper-elevated shadow-card"
-                                >
-                                    <div className="flex items-center justify-between border-b border-fog p-4">
-                                        <div>
-                                            <p className="font-mono text-sm">{domain.host}</p>
-                                            <p className="text-xs text-ink-soft/65">
-                                                {domain.type} ·{' '}
-                                                {domain.verified_at
-                                                    ? t('console.common.verified')
-                                                    : t('console.common.pending')}
-                                            </p>
-                                        </div>
-                                        <div className="flex gap-2">
-                                            {domain.type === 'custom' && !domain.verified_at && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        mutation.mutate({
-                                                            method: 'post',
-                                                            path: `domains/${domain.id}/verify`,
-                                                        })
-                                                    }
-                                                    className={cx(
-                                                        btnPrimaryClass,
-                                                        'px-3 py-2 text-sm text-paper',
-                                                    )}
-                                                >
-                                                    {t('console.common.verify')}
-                                                </button>
-                                            )}
-                                            {domain.type === 'custom' && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setRemoveTarget(domain)}
-                                                    className="rounded-lg px-3 py-2 text-sm text-danger transition-colors hover:bg-danger/10"
-                                                >
-                                                    {t('console.common.remove')}
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="bg-fog/40 p-4">
-                                        <DomainVerificationPanel
-                                            domain={domain}
-                                            cnameTarget={data.cname_target}
-                                            cloudflareSaas={data.cloudflare_saas}
-                                        />
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </section>
+                <DomainsList
+                    domains={data?.domains ?? []}
+                    isLoading={query.isLoading}
+                    cnameTarget={data?.cname_target ?? null}
+                    cloudflareSaas={data?.cloudflare_saas ?? false}
+                    onVerify={(domain) =>
+                        mutation.mutate({
+                            method: 'post',
+                            path: `domains/${domain.id}/verify`,
+                        })
+                    }
+                    onRemove={setRemoveTarget}
+                />
             </fieldset>
 
             <ConfirmDeleteDialog

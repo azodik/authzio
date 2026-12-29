@@ -11,10 +11,10 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Services\Billing\UsageTracker;
 use Carbon\CarbonImmutable;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Overview', description: 'Organization usage metrics and sign-in analytics.', weight: 60)]
 class OverviewController extends Controller
@@ -26,38 +26,27 @@ class OverviewController extends Controller
      *
      * Returns headline dashboard metrics such as member count and monthly active users.
      */
-    public function stats(Request $request, ?Organization $org_id = null): JsonResponse
+    public function stats(Request $request, Organization $org_id): JsonResponse
     {
         $organization = $org_id;
-        if ($organization !== null) {
-            $this->organizationForUser($request, $organization);
-            $userIds = $organization->members()->pluck('user_id');
-
-            return response()->json([
-                'data' => [
-                    'users' => User::query()->whereIn('id', $userIds)->count(),
-                    'organizations' => 1,
-                    'applications' => OAuthClient::query()
-                        ->where('organization_id', $organization->id)
-                        ->whereNull('revoked_at')
-                        ->count(),
-                    'mfa_enabled_users' => User::query()
-                        ->whereIn('id', $userIds)
-                        ->where('mfa_enabled', true)
-                        ->count(),
-                    'end_users' => $organization->applicationUsers()->distinct('user_id')->count('user_id'),
-                ],
-                'organization' => $organization->only(['id', 'name', 'slug']),
-            ]);
-        }
+        $this->organizationForUser($request, $organization);
+        $userIds = $organization->members()->pluck('user_id');
 
         return response()->json([
             'data' => [
-                'users' => User::query()->count(),
-                'organizations' => $request->user()->organizations()->count(),
-                'applications' => OAuthClient::query()->whereNull('revoked_at')->count(),
-                'mfa_enabled_users' => User::query()->where('mfa_enabled', true)->count(),
+                'users' => User::query()->whereIn('id', $userIds)->count(),
+                'organizations' => 1,
+                'applications' => OAuthClient::query()
+                    ->where('organization_id', $organization->id)
+                    ->whereNull('revoked_at')
+                    ->count(),
+                'mfa_enabled_users' => User::query()
+                    ->whereIn('id', $userIds)
+                    ->where('mfa_enabled', true)
+                    ->count(),
+                'end_users' => $organization->applicationUsers()->distinct('user_id')->count('user_id'),
             ],
+            'organization' => $organization->only(['id', 'name', 'slug']),
         ]);
     }
 

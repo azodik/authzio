@@ -42,6 +42,13 @@ const defaultPreferences: UserPreferences = {
     theme: 'system',
 };
 
+function initialThemePreference(): UserPreferences['theme'] {
+    if (typeof document === 'undefined') {
+        return defaultPreferences.theme;
+    }
+    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+}
+
 type WorkspaceProviderProps = {
     children: ReactNode;
 };
@@ -55,8 +62,10 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
     const [permissions, setPermissions] = useState<string[]>([]);
     const [locales, setLocales] = useState<string[]>(['en', 'fr', 'de', 'es', 'hi']);
     const [domainRoot, setDomainRoot] = useState('authzio.test');
-    const [userPreferences, setUserPreferencesState] =
-        useState<UserPreferences>(defaultPreferences);
+    const [userPreferences, setUserPreferencesState] = useState<UserPreferences>(() => ({
+        ...defaultPreferences,
+        theme: initialThemePreference(),
+    }));
     const [organizationId, setOrganizationIdState] = useState<string | null>(() =>
         localStorage.getItem(ORG_KEY),
     );

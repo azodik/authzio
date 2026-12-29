@@ -12,10 +12,10 @@ use App\Models\OrganizationSocialProvider;
 use App\Services\Auth\SocialIdentityService;
 use App\Services\Billing\PlanEntitlements;
 use App\Services\Demo\DemoCapability;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Social providers', description: 'Social login provider credentials and enablement.', weight: 140)]
 class SocialProviderController extends Controller

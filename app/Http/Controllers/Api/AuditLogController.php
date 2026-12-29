@@ -7,9 +7,9 @@ use App\Http\Controllers\Concerns\AuthorizesOrganization;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Organization;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Audit logs', description: 'Immutable audit trail of authentication and administration events.', weight: 190)]
 class AuditLogController extends Controller

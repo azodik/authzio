@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Building2, Pencil, Plus, Trash2 } from 'lucide-react';
-import { type FormEvent, useEffect, useState } from 'react';
+import { Building2, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { EmptyState } from '@/components/EmptyState';
@@ -10,31 +10,21 @@ import { useI18n } from '@/hooks/useI18n';
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api';
 import { orgPath } from '@/lib/paths';
 import { queryKeys } from '@/lib/queryKeys';
-import { toOrgSlug } from '@/lib/slug';
 import { toastError, toastSuccess } from '@/lib/toast';
-import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
+import { btnPrimaryClass, cx } from '@/lib/ui';
 import type { Organization } from '@/types';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
+import { CreateOrganizationForm, EditOrganizationForm } from './components/OrganizationForms';
+import { OrganizationsTable } from './components/OrganizationsTable';
 
 export function OrganizationsPage() {
     const navigate = useNavigate();
     const { t } = useI18n();
     const { organization, setOrganizationId, refresh, domainRoot } = useWorkspace();
-    const [name, setName] = useState('');
-    const [slug, setSlug] = useState('');
-    const [slugTouched, setSlugTouched] = useState(false);
     const [showForm, setShowForm] = useState(false);
     const [editingOrg, setEditingOrg] = useState<Organization | null>(null);
-    const [editName, setEditName] = useState('');
-    const [editBillingEmail, setEditBillingEmail] = useState('');
     const [deleteTarget, setDeleteTarget] = useState<Organization | null>(null);
     const queryClient = useQueryClient();
-
-    useEffect(() => {
-        if (!slugTouched) {
-            setSlug(toOrgSlug(name));
-        }
-    }, [name, slugTouched]);
 
     const organizationsQuery = useQuery({
         queryKey: queryKeys.account.organizations(),
@@ -46,7 +36,6 @@ export function OrganizationsPage() {
             apiPost<{ data: Organization }>('/api/v1/organizations', payload),
         onError: (error) => toastError(error, 'Failed to create organization.'),
     });
-
     const updateOrganization = useMutation({
         mutationFn: (payload: { id: string; name: string; billing_email: string | null }) =>
             apiPatch<{ data: Organization }>(`/api/v1/organizations/${payload.id}`, {
@@ -60,23 +49,15 @@ export function OrganizationsPage() {
         onError: (error) => toastError(error, 'Failed to delete organization.'),
     });
 
-    function startEdit(org: Organization): void {
-        setEditingOrg(org);
-        setEditName(org.name);
-        setEditBillingEmail(org.billing_email ?? '');
-    }
-
-    async function onUpdate(event: FormEvent<HTMLFormElement>): Promise<void> {
-        event.preventDefault();
+    async function onUpdate(payload: {
+        name: string;
+        billing_email: string | null;
+    }): Promise<void> {
         if (!editingOrg) {
             return;
         }
         try {
-            await updateOrganization.mutateAsync({
-                id: editingOrg.id,
-                name: editName.trim(),
-                billing_email: editBillingEmail.trim() || null,
-            });
+            await updateOrganization.mutateAsync({ id: editingOrg.id, ...payload });
             setEditingOrg(null);
             await queryClient.invalidateQueries({ queryKey: queryKeys.account.organizations() });
             await refresh();
@@ -105,22 +86,9 @@ export function OrganizationsPage() {
         }
     }
 
-    async function onCreate(event: FormEvent<HTMLFormElement>): Promise<void> {
-        event.preventDefault();
-        const normalizedSlug = toOrgSlug(slug);
-        if (normalizedSlug.length < 2) {
-            toastError(new Error(t('console.page.organizations.slug_invalid')));
-            return;
-        }
-
+    async function onCreate(payload: { name: string; slug: string }): Promise<void> {
         try {
-            const response = await createOrganization.mutateAsync({
-                name: name.trim(),
-                slug: normalizedSlug,
-            });
-            setName('');
-            setSlug('');
-            setSlugTouched(false);
+            const response = await createOrganization.mutateAsync(payload);
             setShowForm(false);
             await queryClient.invalidateQueries({ queryKey: queryKeys.account.organizations() });
             setOrganizationId(response.data.id);
@@ -161,107 +129,20 @@ export function OrganizationsPage() {
             <MyInvitationsPanel />
 
             {editingOrg && (
-                <form
-                    onSubmit={onUpdate}
-                    className="mb-6 flex flex-col gap-3 rounded-xl border border-mist bg-paper-elevated p-4 shadow-card sm:flex-row sm:items-end"
-                >
-                    <label className="flex-1 text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">
-                            {t('console.common.name')}
-                        </span>
-                        <input
-                            name="editName"
-                            required
-                            value={editName}
-                            onChange={(event) => setEditName(event.target.value)}
-                            className={cx(inputClass, 'w-full px-3 py-2')}
-                        />
-                    </label>
-                    <label className="flex-1 text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">Billing email</span>
-                        <input
-                            name="editBillingEmail"
-                            type="email"
-                            value={editBillingEmail}
-                            onChange={(event) => setEditBillingEmail(event.target.value)}
-                            className={cx(inputClass, 'w-full px-3 py-2')}
-                        />
-                    </label>
-                    <button
-                        type="button"
-                        onClick={() => setEditingOrg(null)}
-                        className="px-3 py-2 text-sm text-ink-soft/70 hover:text-ink"
-                    >
-                        {t('console.common.cancel')}
-                    </button>
-                    <button
-                        type="submit"
-                        disabled={updateOrganization.isPending}
-                        className={cx(
-                            btnPrimaryClass,
-                            'px-4 py-2 text-sm font-semibold text-paper',
-                        )}
-                    >
-                        {updateOrganization.isPending
-                            ? t('console.common.saving')
-                            : t('console.common.save')}
-                    </button>
-                </form>
+                <EditOrganizationForm
+                    organization={editingOrg}
+                    pending={updateOrganization.isPending}
+                    onSave={(payload) => void onUpdate(payload)}
+                    onCancel={() => setEditingOrg(null)}
+                />
             )}
 
             {showForm && (
-                <form
-                    onSubmit={onCreate}
-                    className="mb-6 flex flex-col gap-3 rounded-xl border border-mist bg-paper-elevated p-4 shadow-card sm:flex-row sm:items-end"
-                >
-                    <label className="flex-1 text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">
-                            {t('console.common.name')}
-                        </span>
-                        <input
-                            name="name"
-                            required
-                            value={name}
-                            onChange={(event) => setName(event.target.value)}
-                            className={cx(inputClass, 'w-full px-3 py-2')}
-                        />
-                    </label>
-                    <label className="flex-1 text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">
-                            {t('console.common.slug')}
-                        </span>
-                        <input
-                            name="slug"
-                            required
-                            value={slug}
-                            onChange={(event) => {
-                                setSlugTouched(true);
-                                setSlug(toOrgSlug(event.target.value));
-                            }}
-                            pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-                            minLength={2}
-                            maxLength={63}
-                            className={cx(inputClass, 'w-full px-3 py-2 font-mono')}
-                        />
-                        <span className="mt-1 block text-xs text-ink-soft/65">
-                            {t('console.page.organizations.slug_hint', {
-                                host: `${slug || 'acme'}.${domainRoot}`,
-                            })}
-                        </span>
-                    </label>
-                    <button
-                        type="submit"
-                        disabled={createOrganization.isPending || slug.length < 2}
-                        className={cx(
-                            btnPrimaryClass,
-                            'px-4 py-2 text-sm font-semibold text-paper',
-                        )}
-                    >
-                        {createOrganization.isPending
-                            ? t('console.common.creating')
-                            : t('console.common.create')}
-                    </button>
-                </form>
+                <CreateOrganizationForm
+                    pending={createOrganization.isPending}
+                    domainRoot={domainRoot}
+                    onCreate={(payload) => void onCreate(payload)}
+                />
             )}
 
             {organizations.length === 0 ? (
@@ -284,92 +165,16 @@ export function OrganizationsPage() {
                     }
                 />
             ) : (
-                <div className="overflow-x-auto rounded-xl border border-mist bg-paper-elevated shadow-card">
-                    <table className="w-full text-left text-sm">
-                        <thead className="border-b border-mist bg-fog/60 text-xs uppercase tracking-wide text-ink-soft/70">
-                            <tr>
-                                <th className="px-4 py-3 font-medium">
-                                    {t('console.common.name')}
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    {t('console.common.slug')}
-                                </th>
-                                <th className="px-4 py-3 font-medium">
-                                    {t('console.common.created')}
-                                </th>
-                                <th className="px-4 py-3 font-medium"> </th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-mist">
-                            {organizations.map((org) => {
-                                const active = organization?.id === org.id;
-                                function openOrganization(): void {
-                                    setOrganizationId(org.id);
-                                    navigate(orgPath(org.id));
-                                }
-                                return (
-                                    <tr
-                                        key={org.id}
-                                        className="cursor-pointer transition-colors hover:bg-fog/70"
-                                        onClick={openOrganization}
-                                        onKeyDown={(event) => {
-                                            if (event.key === 'Enter' || event.key === ' ') {
-                                                event.preventDefault();
-                                                openOrganization();
-                                            }
-                                        }}
-                                        tabIndex={0}
-                                        aria-label={`${t('console.common.open')} ${org.name}`}
-                                    >
-                                        <td className="px-4 py-3 font-medium text-ink">
-                                            {org.name}
-                                            {active ? (
-                                                <span className="ml-2 text-xs font-normal text-ink-soft/60">
-                                                    {t('console.common.last_opened')}
-                                                </span>
-                                            ) : null}
-                                        </td>
-                                        <td className="px-4 py-3 text-ink-soft/70">{org.slug}</td>
-                                        <td className="px-4 py-3 text-ink-soft/70">
-                                            {org.created_at
-                                                ? new Date(org.created_at).toLocaleDateString()
-                                                : '—'}
-                                        </td>
-                                        <td className="px-4 py-3 text-right">
-                                            <div className="flex items-center justify-end gap-2">
-                                                <button
-                                                    type="button"
-                                                    aria-label={t('console.common.edit')}
-                                                    className="inline-flex size-8 items-center justify-center rounded-lg text-ink-soft/60 transition-colors hover:bg-fog hover:text-ink"
-                                                    onClick={(event) => {
-                                                        event.stopPropagation();
-                                                        startEdit(org);
-                                                    }}
-                                                >
-                                                    <Pencil className="size-4" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    aria-label={t('console.common.delete')}
-                                                    className="inline-flex size-8 items-center justify-center rounded-lg text-ink-soft/60 transition-colors hover:bg-danger/10 hover:text-danger"
-                                                    onClick={(event) => {
-                                                        event.stopPropagation();
-                                                        setDeleteTarget(org);
-                                                    }}
-                                                >
-                                                    <Trash2 className="size-4" />
-                                                </button>
-                                                <span className="min-h-10 px-3 text-sm font-medium text-teal">
-                                                    {t('console.common.open')}
-                                                </span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
+                <OrganizationsTable
+                    organizations={organizations}
+                    activeId={organization?.id ?? null}
+                    onOpen={(org) => {
+                        setOrganizationId(org.id);
+                        navigate(orgPath(org.id));
+                    }}
+                    onEdit={setEditingOrg}
+                    onDelete={setDeleteTarget}
+                />
             )}
 
             <ConfirmDeleteDialog

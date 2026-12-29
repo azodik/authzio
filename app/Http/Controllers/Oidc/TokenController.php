@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\OAuthAccessToken;
 use App\Services\Oidc\IssuerResolver;
 use App\Services\Oidc\OAuthTokenService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('OAuth & OIDC protocol', description: 'OAuth 2.1 and OpenID Connect protocol endpoints for applications.', weight: 230)]
 class TokenController extends Controller

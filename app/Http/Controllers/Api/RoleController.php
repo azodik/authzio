@@ -15,11 +15,11 @@ use App\Models\Role;
 use App\Services\Authorization\PermissionChecker;
 use App\Services\Demo\DemoCapability;
 use App\Services\OrganizationService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Roles', description: 'Role-based access control for organizations.', weight: 80)]
 class RoleController extends Controller

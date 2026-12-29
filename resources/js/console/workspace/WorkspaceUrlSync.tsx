@@ -1,8 +1,12 @@
-import { useEffect } from 'react';
+import { lazy, useEffect } from 'react';
 import { Navigate, Outlet, useParams } from 'react-router';
 import { isOrganizationId } from '../lib/consolePaths';
 import { orgPath } from '../lib/paths';
-import { NotFoundPage } from '../routes/NotFoundPage';
+
+const NotFoundPage = lazy(() =>
+    import('../routes/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
+);
+
 import { useWorkspace } from './WorkspaceContext';
 
 /**

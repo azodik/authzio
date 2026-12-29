@@ -10,11 +10,11 @@ use App\Models\BillingPlan;
 use App\Models\Organization;
 use App\Services\Billing\BillingService;
 use App\Services\Demo\DemoCapability;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Billing', description: 'Plans, checkout, subscription changes, and invoices.', weight: 180)]
 class BillingController extends Controller

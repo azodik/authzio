@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\OrganizationInvitation;
 use App\Services\OrganizationService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Validation\Rule;
 
 #[Group('Invitations', description: 'Review and accept organization invitations.', weight: 40)]

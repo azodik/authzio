@@ -19,7 +19,7 @@ class EnsureApiKeyScope
         $user = $request->user();
         $accessToken = $user?->currentAccessToken();
 
-        if (! $accessToken instanceof PersonalAccessToken) {
+        if (! $accessToken instanceof PersonalAccessToken || ! $accessToken->getKey()) {
             return $next($request);
         }
 

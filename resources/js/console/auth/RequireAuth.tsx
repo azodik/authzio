@@ -1,9 +1,13 @@
+import { lazy } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { Skeleton } from '../components/Skeleton';
 import { setPendingAuthRedirect } from '../lib/authRedirect';
 import { isProtectedConsolePath } from '../lib/consolePaths';
-import { NotFoundPage } from '../routes/NotFoundPage';
+
+const NotFoundPage = lazy(() =>
+    import('../routes/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
+);
 
 export function RequireAuth() {
     const { user, loading } = useAuth();

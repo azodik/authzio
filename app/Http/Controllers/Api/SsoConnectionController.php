@@ -12,11 +12,11 @@ use App\Models\OrganizationSsoConnection;
 use App\Services\Auth\SsoIdentityService;
 use App\Services\Billing\PlanEntitlements;
 use App\Services\Demo\DemoCapability;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Enterprise SSO', description: 'Enterprise OIDC and SAML SSO connections.', weight: 150)]
 class SsoConnectionController extends Controller

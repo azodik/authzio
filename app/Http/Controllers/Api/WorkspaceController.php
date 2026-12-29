@@ -9,9 +9,9 @@ use App\Models\OAuthClient;
 use App\Services\Authorization\PermissionChecker;
 use App\Services\Billing\PlanEntitlements;
 use App\Services\Demo\DemoOverlay;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Workspace', description: 'Bootstrap data for the authenticated console session.', weight: 30)]
 class WorkspaceController extends Controller

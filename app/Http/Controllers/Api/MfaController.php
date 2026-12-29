@@ -8,11 +8,11 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Auth\MfaService;
 use App\Services\Billing\UsageTracker;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('MFA', description: 'TOTP multi-factor authentication setup, login challenges, and recovery codes.', weight: 20)]
 class MfaController extends Controller

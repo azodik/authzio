@@ -13,9 +13,9 @@ use App\Services\Billing\PlanEntitlements;
 use App\Services\Demo\DemoCapability;
 use App\Services\Oidc\IssuerResolver;
 use App\Services\Oidc\SigningKeyService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('OIDC settings', description: 'Signing keys and OpenID Connect issuer configuration.', weight: 130)]
 class OidcSettingsController extends Controller

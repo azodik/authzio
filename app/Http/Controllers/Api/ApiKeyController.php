@@ -38,9 +38,9 @@ class ApiKeyController extends Controller
 
         $keys = $request->user()
             ->tokens()
+            ->whereJsonContains('abilities', $orgAbility)
             ->orderByDesc('created_at')
             ->get()
-            ->filter(fn (PersonalAccessToken $token): bool => in_array($orgAbility, $token->abilities ?? [], true))
             ->map(fn (PersonalAccessToken $token): array => $this->present($token))
             ->values();
 

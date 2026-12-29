@@ -7,9 +7,9 @@ use App\Http\Controllers\Concerns\AuthorizesOrganization;
 use App\Http\Controllers\Controller;
 use App\Models\ApplicationUser;
 use App\Models\Organization;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('End users', description: 'End users who signed in through your applications.', weight: 90)]
 class EndUserController extends Controller

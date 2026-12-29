@@ -15,10 +15,10 @@ use App\Services\Billing\PlanEntitlements;
 use App\Services\Cloudflare\CustomDomainCloudflareService;
 use App\Services\DomainDnsVerifier;
 use App\Services\OrganizationService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Domains', description: 'Authzio subdomains and custom domain verification.', weight: 120)]
 class DomainController extends Controller

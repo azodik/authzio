@@ -10,9 +10,9 @@ use App\Http\Requests\StoreOrganizationRequest;
 use App\Models\Organization;
 use App\Services\AuditLogger;
 use App\Services\OrganizationService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Organizations', description: 'Create, list, and inspect organizations.', weight: 50)]
 class OrganizationController extends Controller
