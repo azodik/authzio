@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useAuth } from '@/auth/AuthContext';
 import { EmptyState } from '@/components/EmptyState';
 import { useI18n } from '@/hooks/useI18n';
+import { btnPrimaryClass, btnSecondaryClass, cx } from '@/lib/ui';
 
 export function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
     const { user } = useAuth();
@@ -17,7 +18,10 @@ export function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
                 <div className="flex flex-wrap justify-center gap-3">
                     <Link
                         to={user ? '/' : '/login'}
-                        className="bg-ink px-4 py-2.5 text-sm font-semibold text-paper hover:bg-ink-soft"
+                        className={cx(
+                            btnPrimaryClass,
+                            'px-4 py-2.5 text-sm font-semibold text-paper',
+                        )}
                     >
                         {user
                             ? t('console.page.not_found.back_console')
@@ -25,7 +29,10 @@ export function NotFoundPage({ standalone = false }: { standalone?: boolean }) {
                     </Link>
                     <a
                         href="/"
-                        className="border border-mist px-4 py-2.5 text-sm font-medium text-ink hover:bg-fog"
+                        className={cx(
+                            btnSecondaryClass,
+                            'px-4 py-2.5 text-sm font-medium text-ink',
+                        )}
                     >
                         {t('console.page.not_found.marketing_home')}
                     </a>

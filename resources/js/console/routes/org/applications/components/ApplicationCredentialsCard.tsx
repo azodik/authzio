@@ -20,7 +20,7 @@ function CopyButton({ value }: { value: string }) {
     return (
         <button
             type="button"
-            className="text-ink-soft/50 hover:text-ink"
+            className="text-ink-soft/65 hover:text-ink"
             aria-label="Copy"
             onClick={() => {
                 void navigator.clipboard.writeText(value);
@@ -40,7 +40,7 @@ export function ApplicationCredentialsCard({
     configureLabel,
 }: ApplicationCredentialsCardProps) {
     return (
-        <div className="mb-6 border border-teal/40 bg-fog p-5">
+        <div className="mb-6 rounded-xl border border-teal/40 bg-fog p-5">
             <p className="font-display text-base font-semibold text-ink">{createdLabel}</p>
             {credentials.warning !== null && (
                 <p className="mt-1 text-sm text-teal-deep">{credentials.warning}</p>

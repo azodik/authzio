@@ -23,10 +23,10 @@ Route::get('/privacy', [MarketingController::class, 'privacy'])->name('privacy')
 Route::get('/terms', [MarketingController::class, 'terms'])->name('terms');
 Route::get('/cookies', [MarketingController::class, 'cookies'])->name('cookies');
 Route::get('/docs/{page?}', [MarketingController::class, 'docs'])
-    ->where('page', '[a-z0-9\-]+')
+    ->where('page', '(?!api$)[a-z0-9\-]+')
     ->name('docs');
 
-Route::get('/preview/login/{oauthClient}', LoginPreviewController::class)
+Route::get('/preview/org/{organization}/apps/{oauthClient}', LoginPreviewController::class)
     ->name('login.preview');
 
 // Local OIDC E2E catch URL — displays authorization code for browser verification.

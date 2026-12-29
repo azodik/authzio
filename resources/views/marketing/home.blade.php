@@ -31,7 +31,7 @@
             <p class="reveal reveal-delay-2 mt-5 max-w-xl text-base leading-relaxed text-ink-soft/80 sm:text-lg">
                 Open-source identity with OAuth&nbsp;2.1, OpenID Connect, passkeys, and hosted login — control without a black box.
             </p>
-            <div class="reveal reveal-delay-3 mt-10 flex flex-wrap items-center gap-3">
+            <div class="reveal reveal-delay-3 mt-10 flex flex-wrap items-center gap-3.5">
                 <a href="{{ route('console') }}" class="mkt-btn-primary">
                     Start free
                 </a>
@@ -85,7 +85,7 @@
             </p>
         </div>
 
-        <div class="mt-16 grid gap-x-10 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ([
                 ['n' => '01', 'title' => 'Sign-in that fits the product', 'body' => 'Password, email OTP, social login, passkeys, MFA, and recovery — with sessions and devices under your policies.'],
                 ['n' => '02', 'title' => 'OAuth 2.1 and OpenID Connect', 'body' => 'Authorization code with PKCE, client credentials, refresh, introspection, discovery, JWKS, and UserInfo.'],
@@ -93,15 +93,15 @@
                 ['n' => '04', 'title' => 'Customer identity providers', 'body' => 'OIDC enterprise SSO so customers can keep the IdP they already run — with SAML federation on Enterprise.'],
                 ['n' => '05', 'title' => 'Audit you can trust', 'body' => 'Trails for logins, role changes, token issuance, and admin actions — built for review, not vanity dashboards.'],
                 ['n' => '06', 'title' => 'API for every console action', 'body' => 'REST surfaces for automation, plus webhooks when state changes in the wild.'],
-            ] as $i => $feature)
-                <article class="group border-t border-mist py-8 {{ $i < 3 ? 'lg:border-t-0 lg:pt-0' : '' }}">
-                    <p class="font-display text-sm font-semibold tracking-[0.14em] text-teal/70 transition-colors group-hover:text-teal">
+            ] as $feature)
+                <article class="group rounded-2xl border border-mist bg-paper-elevated p-6 shadow-card transition hover:-translate-y-0.5 hover:shadow-pop sm:p-7">
+                    <p class="inline-flex size-9 items-center justify-center rounded-xl bg-fog font-display text-sm font-semibold tracking-[0.1em] text-teal transition-colors group-hover:bg-teal group-hover:text-paper">
                         {{ $feature['n'] }}
                     </p>
-                    <h3 class="mt-3 font-display text-lg font-semibold tracking-tight text-ink sm:text-xl">
+                    <h3 class="mt-4 font-display text-lg font-semibold tracking-tight text-ink sm:text-xl">
                         {{ $feature['title'] }}
                     </h3>
-                    <p class="mt-3 max-w-sm text-[0.95rem] leading-relaxed text-ink-soft/70">
+                    <p class="mt-3 text-[0.95rem] leading-relaxed text-ink-soft/70">
                         {{ $feature['body'] }}
                     </p>
                 </article>
@@ -132,15 +132,15 @@
                 </p>
                 <ul class="mt-8 space-y-3 text-sm text-ink-soft/80">
                     <li class="flex gap-3">
-                        <span class="mt-2 size-1 shrink-0 bg-teal" aria-hidden="true"></span>
+                        <span class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true"></span>
                         <span>PHP 8.5 · Laravel 13</span>
                     </li>
                     <li class="flex gap-3">
-                        <span class="mt-2 size-1 shrink-0 bg-teal" aria-hidden="true"></span>
+                        <span class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true"></span>
                         <span>Multi-arch Linux images</span>
                     </li>
                     <li class="flex gap-3">
-                        <span class="mt-2 size-1 shrink-0 bg-teal" aria-hidden="true"></span>
+                        <span class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true"></span>
                         <span>Full source on GitHub</span>
                     </li>
                 </ul>
@@ -160,15 +160,15 @@
                 </p>
                 <ul class="mt-8 space-y-3 text-sm text-ink-soft/80">
                     <li class="flex gap-3">
-                        <span class="mt-2 size-1 shrink-0 bg-teal" aria-hidden="true"></span>
+                        <span class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true"></span>
                         <span>Hosted checkout and webhooks</span>
                     </li>
                     <li class="flex gap-3">
-                        <span class="mt-2 size-1 shrink-0 bg-teal" aria-hidden="true"></span>
+                        <span class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true"></span>
                         <span>Usage in the console</span>
                     </li>
                     <li class="flex gap-3">
-                        <span class="mt-2 size-1 shrink-0 bg-teal" aria-hidden="true"></span>
+                        <span class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true"></span>
                         <span>Plans from Free through Scale</span>
                     </li>
                 </ul>
@@ -191,7 +191,7 @@
             </p>
         </div>
 
-        <div class="mt-12 max-w-3xl divide-y divide-mist border-y border-mist">
+        <div class="mt-12 max-w-3xl space-y-3">
             @foreach ([
                 [
                     'q' => 'Is self-hosting free?',
@@ -218,14 +218,14 @@
                     'a' => 'Yes. Use the shared read-only demo console to explore organizations, applications, and OIDC settings — no install required.',
                 ],
             ] as $item)
-                <details class="group">
-                    <summary class="cursor-pointer list-none py-5 font-display text-base font-semibold text-ink marker:content-none [&::-webkit-details-marker]:hidden">
+                <details class="group rounded-2xl border border-mist bg-paper shadow-card transition hover:border-teal/40 hover:shadow-pop open:bg-paper-elevated">
+                    <summary class="cursor-pointer list-none px-5 py-4 font-display text-base font-semibold text-ink marker:content-none sm:px-6 [&::-webkit-details-marker]:hidden">
                         <span class="flex items-center justify-between gap-6">
                             <span>{{ $item['q'] }}</span>
                             <span class="mkt-faq-icon shrink-0 text-ink-soft/40 transition group-open:rotate-45 group-open:text-teal" aria-hidden="true">+</span>
                         </span>
                     </summary>
-                    <p class="pb-5 pr-12 text-[0.95rem] leading-relaxed text-ink-soft/75">
+                    <p class="px-5 pb-5 pr-12 text-[0.95rem] leading-relaxed text-ink-soft/75 sm:px-6">
                         {{ $item['a'] }}
                     </p>
                 </details>

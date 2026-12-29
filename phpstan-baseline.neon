@@ -1,0 +1,1021 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/Console/Commands/AuthzioSetupCommand.php
+
+		-
+			message: '#^Offset ''mode'' on array\{checkout_url\: string, session_id\: string, mode\: ''already_on_plan''\|''cancel_at_period_end''\|''checkout''\|''plan_change_pending''\|''plan_change…''\|''plan_changed''\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/Api/BillingController.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Controllers/Api/Concerns/HandlesAuthSessions.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Auth\\SessionGuard and Illuminate\\Auth\\SessionGuard will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/Concerns/HandlesAuthSessions.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/DodoWebhookController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\DomainType\:\:Subdomain will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Http/Controllers/Api/DomainController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/EmailProviderController.php
+
+		-
+			message: '#^Result of && is always true\.$#'
+			identifier: booleanAnd.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/EmailProviderController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and array\{\} will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/EmailProviderController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Api/EmailProviderController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/MfaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ApplicationUser\:\:\$sign_ins\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/OverviewController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Api/SocialProviderController.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/SocialProviderController.php
+
+		-
+			message: '#^Parameter \#2 \$provider of method App\\Services\\Auth\\SocialIdentityService\:\:callbackUrl\(\) expects App\\Enums\\SocialProvider, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/SocialProviderController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/SocialProviderController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>scopes" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/SocialProviderController.php
+
+		-
+			message: '#^Parameter \#3 \$socialUser of method App\\Http\\Controllers\\ConsoleSocialController\:\:handleLink\(\) expects Laravel\\Socialite\\Two\\User, Laravel\\Socialite\\Contracts\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ConsoleSocialController.php
+
+		-
+			message: '#^Parameter \#3 \$socialUser of method App\\Http\\Controllers\\ConsoleSocialController\:\:handleLogin\(\) expects Laravel\\Socialite\\Two\\User, Laravel\\Socialite\\Contracts\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ConsoleSocialController.php
+
+		-
+			message: '#^Parameter \#4 \$socialUser of method App\\Services\\Auth\\SocialIdentityService\:\:resolveOrCreateUser\(\) expects Laravel\\Socialite\\Two\\User, Laravel\\Socialite\\Contracts\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Oidc/AuthorizeController.php
+
+		-
+			message: '#^Parameter \#4 \$socialUser of method App\\Services\\Auth\\SsoIdentityService\:\:resolveOrCreateUser\(\) expects Laravel\\Socialite\\Two\\User, Laravel\\Socialite\\Contracts\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Oidc/AuthorizeController.php
+
+		-
+			message: '#^Call to function abort_if\(\) with false and 401 will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Http/Controllers/Oidc/Concerns/HandlesAuthorizeMfa.php
+
+		-
+			message: '#^Offset ''mfa_required'' on array\{mfa_required\: bool, session_lifetime_minutes\: int, single_device\: bool\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/Oidc/Concerns/HandlesAuthorizeMfa.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between App\\Models\\User and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/Oidc/Concerns/HandlesAuthorizeMfa.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments non\-empty\-string, array\{\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Http/Controllers/Oidc/Concerns/RendersAuthorizeScreens.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Http/Controllers/Oidc/Concerns/RendersAuthorizeScreens.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/Oidc/Concerns/RendersAuthorizeScreens.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments ''profile'', array\{\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Http/Controllers/Oidc/TokenController.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Oidc/TokenController.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Middleware/SetLocale.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>preferred_locale" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Middleware/SetLocale.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/EmailOtp.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/EmailVerificationToken.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: app/Models/OAuthClient.php
+
+		-
+			message: '#^Offset ''mfa_required'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/OAuthClient.php
+
+		-
+			message: '#^Offset ''min_length'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/OAuthClient.php
+
+		-
+			message: '#^Offset ''require_mixed_case'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/OAuthClient.php
+
+		-
+			message: '#^Offset ''require_numbers'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/OAuthClient.php
+
+		-
+			message: '#^Offset ''require_symbols'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/OAuthClient.php
+
+		-
+			message: '#^Offset ''session_lifetime…'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/OAuthClient.php
+
+		-
+			message: '#^Offset ''single_device'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/OAuthClient.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/OrganizationInvitation.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/OrganizationInvitation.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Services/Auth/EmailOtpService.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/Auth/LoginMethods.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Services/Auth/SocialIdentityService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Auth/SocialIdentityService.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Services/Auth/SsoIdentityService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Auth/SsoIdentityService.php
+
+		-
+			message: '#^Anonymous function has an unused use \$applied\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Services/Billing/BillingService.php
+
+		-
+			message: '#^Anonymous function has an unused use \$free\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Services/Billing/BillingService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/Billing/BillingService.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Billing/BillingService.php
+
+		-
+			message: '#^Method App\\Services\\Billing\\BillingService\:\:resolveCancelsAt\(\) should return Illuminate\\Support\\Carbon\|null but returns string\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Billing/BillingService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: app/Services/Billing/BillingService.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^Call to function is_string\(\) with null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 2
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^Offset ''cancel_at_period_end'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^Offset ''pending_payment_id'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^Offset ''pending_plan_slug'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 3
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between \*NEVER\* and string will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/ExecutesBillingCheckouts.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 4
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Call to function is_string\(\) with null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Offset ''pending_payment_id'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Offset ''pending_plan_kind'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Offset ''pending_plan_slug'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Offset ''previous_dodo…'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 3
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between \*NEVER\* and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between \*NEVER\* and string\|null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and ''upgrade'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between \*NEVER\* and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/FinalizesUpgradePayments.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments string, array\{App\\Enums\\SubscriptionStatus\:\:Active, App\\Enums\\SubscriptionStatus\:\:PastDue, App\\Enums\\SubscriptionStatus\:\:OnHold, App\\Enums\\SubscriptionStatus\:\:Trialing\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Call to function is_string\(\) with null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Elseif condition is always false\.$#'
+			identifier: elseif.alwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Left side of && is always false\.$#'
+			identifier: booleanAnd.leftAlwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Offset ''pending_plan_kind'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Offset ''pending_plan_slug'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Offset ''previous_dodo…'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 2
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between \*NEVER\* and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between \*NEVER\* and string\|null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and ''upgrade'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>billing_plan_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Billing/Concerns/HandlesDodoSubscriptionWebhooks.php
+
+		-
+			message: '#^Offset ''payment_id'' on non\-empty\-array\<string, mixed\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/ManagesBillingInvoices.php
+
+		-
+			message: '#^Call to function is_array\(\) with list\<array\<string, mixed\>\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/Billing/Concerns/ManagesDodoPayments.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Services/Billing/Concerns/ManagesDodoPayments.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/Billing/Concerns/ManagesDodoProducts.php
+
+		-
+			message: '#^Call to function is_array\(\) with list\<array\<string, mixed\>\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/Billing/Concerns/ManagesDodoProducts.php
+
+		-
+			message: '#^Call to function is_array\(\) with list\<array\<string, mixed\>\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/Billing/Concerns/ManagesDodoSubscriptions.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: app/Services/Billing/Concerns/ManagesDodoSubscriptions.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/Billing/Concerns/ProvidesBillingDashboard.php
+
+		-
+			message: '#^Call to function is_string\(\) with null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/Billing/Concerns/ProvidesBillingDashboard.php
+
+		-
+			message: '#^Left side of && is always false\.$#'
+			identifier: booleanAnd.leftAlwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/ProvidesBillingDashboard.php
+
+		-
+			message: '#^Offset ''cancel_at_period_end'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/ProvidesBillingDashboard.php
+
+		-
+			message: '#^Offset ''cancels_at'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/ProvidesBillingDashboard.php
+
+		-
+			message: '#^Offset ''pending_plan_kind'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/Billing/Concerns/ProvidesBillingDashboard.php
+
+		-
+			message: '#^Offset ''pending_plan_slug'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/Billing/Concerns/ProvidesBillingDashboard.php
+
+		-
+			message: '#^Offset ''pending_requires…'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/ProvidesBillingDashboard.php
+
+		-
+			message: '#^Offset ''scheduled_plan…'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/Billing/Concerns/ProvidesBillingDashboard.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 3
+			path: app/Services/Billing/Concerns/ProvidesBillingDashboard.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/Billing/Concerns/ResolvesBillingPayments.php
+
+		-
+			message: '#^Offset ''pending_plan_kind'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/ResolvesBillingPayments.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/ResolvesBillingPayments.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and ''upgrade'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/ResolvesBillingPayments.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: app/Services/Billing/Concerns/SchedulesBillingCancellations.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Services/Billing/Concerns/SchedulesBillingCancellations.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: app/Services/Billing/Concerns/SchedulesBillingCancellations.php
+
+		-
+			message: '#^Offset ''cancel_at_period_end'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Services/Billing/Concerns/SchedulesBillingCancellations.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Billing/Concerns/SchedulesBillingCancellations.php
+
+		-
+			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: app/Services/Billing/Concerns/SendsBillingAlerts.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Services/Billing/Concerns/SendsBillingAlerts.php
+
+		-
+			message: '#^Offset ''usage_alerts'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/SendsBillingAlerts.php
+
+		-
+			message: '#^Offset non\-falsy\-string on array\{\} in empty\(\) does not exist\.$#'
+			identifier: empty.offset
+			count: 1
+			path: app/Services/Billing/Concerns/SendsBillingAlerts.php
+
+		-
+			message: '#^Offset string on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Billing/Concerns/SendsBillingAlerts.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Billing/Concerns/SendsBillingAlerts.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Billing/DodoWebhookProcessor.php
+
+		-
+			message: '#^Offset ''methods'' on array\{methods\: list\<string\>, uri\: string, capability\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Demo/DemoGate.php
+
+		-
+			message: '#^Offset ''uri'' on array\{methods\: list\<string\>, uri\: string, capability\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Demo/DemoGate.php
+
+		-
+			message: '#^Property App\\Services\\Demo\\DemoOverlay\:\:\$gate is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/Demo/DemoOverlay.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/EmailTemplateRenderer.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\EmailProviderDriver\:\:Mailgun is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\EmailProviderDriver\:\:Postmark is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\EmailProviderDriver\:\:Resend is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\EmailProviderDriver\:\:Ses is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\EmailProviderDriver\:\:Smtp is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''api_key'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''domain'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''encryption'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''endpoint'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''host'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''key'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''password'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''port'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''region'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''secret'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Offset ''username'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mail/TransactionalMailer.php
+
+		-
+			message: '#^Cannot access property \$timestamp on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/Oidc/OAuthTokenService.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Services/Oidc/OAuthTokenService.php
+
+		-
+			message: '#^Method App\\Services\\Oidc\\SigningKeyService\:\:jwks\(\) should return array\{keys\: list\<array\<string, mixed\>\>\} but returns array\{keys\: array\<int, string\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Oidc/SigningKeyService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Organization/Concerns/ManagesOrganizationInvitations.php
+
+		-
+			message: '#^Cannot call method toDayDateTimeString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/OrganizationService.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 3
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 2
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Offset ''cancel_at_period_end'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Offset ''pending_payment_id'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Offset ''pending_plan_kind'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Offset ''pending_plan_slug'' on array\{\} in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 3
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-falsy\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and ''upgrade'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and ''upgrade'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>slug" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Support/E2e/E2eDodoSync.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Support/E2e/E2eQuotaAlerts.php
+
+		-
+			message: '#^Cannot unset offset ''usage_alerts'' on array\{\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Support/E2e/E2eQuotaAlerts.php
+
+		-
+			message: '#^Instanceof between Dedoc\\Scramble\\Support\\Generator\\Reference and Dedoc\\Scramble\\Support\\Generator\\Reference will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Support/OpenApi/ApiDocumentation.php
+
+		-
+			message: '#^Instanceof between Dedoc\\Scramble\\Support\\Generator\\Types\\Type and Dedoc\\Scramble\\Support\\Generator\\Types\\UnknownType will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Support/OpenApi/ApiDocumentation.php

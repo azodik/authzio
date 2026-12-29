@@ -29,4 +29,7 @@ enum AuditAction: string
     case DomainVerified = 'domain.verified';
     case DomainRemoved = 'domain.removed';
     case EmailTemplateUpdated = 'email_template.updated';
+    case ApiKeyCreated = 'api_key.created';
+    case ApiKeyRevoked = 'api_key.revoked';
+    case SigningKeyCreated = 'signing_key.created';
 }

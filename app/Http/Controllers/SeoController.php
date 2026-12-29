@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\MarketingContent;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 
@@ -79,7 +80,7 @@ class SeoController extends Controller
             ['loc' => $base.'/cookies', 'priority' => '0.3', 'changefreq' => 'yearly'],
         ];
 
-        foreach (MarketingController::docsNav() as $item) {
+        foreach (MarketingContent::docsNav() as $item) {
             if ($item['slug'] === 'index') {
                 continue;
             }
@@ -117,7 +118,7 @@ class SeoController extends Controller
         $keywords = implode(', ', config('marketing.keywords', []));
 
         $docs = '';
-        foreach (MarketingController::docsNav() as $item) {
+        foreach (MarketingContent::docsNav() as $item) {
             $path = $item['slug'] === 'index' ? '/docs' : '/docs/'.$item['slug'];
             $docs .= '- ['.$item['title'].']('.$base.$path.'): '.$item['group']." docs\n";
         }

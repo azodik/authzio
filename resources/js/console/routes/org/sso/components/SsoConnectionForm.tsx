@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react';
 import { useI18n } from '@/hooks/useI18n';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 
 export type SsoDraft = {
     name: string;
@@ -69,19 +70,21 @@ export function SsoConnectionForm({
                     >
                         <span className="mb-1 block text-ink-soft/70">{field.label}</span>
                         <input
+                            name={field.key}
                             required={field.required}
                             type={field.type}
                             value={String(draft[field.key])}
                             onChange={(event) =>
                                 setDraft({ ...draft, [field.key]: event.target.value })
                             }
-                            className="w-full border border-mist bg-paper px-3 py-2"
+                            className={cx(inputClass, 'w-full px-3 py-2')}
                         />
                     </label>
                 ))}
             </div>
             <label className="flex items-center gap-2 text-sm">
                 <input
+                    name="enabled"
                     type="checkbox"
                     checked={draft.enabled}
                     onChange={(event) => setDraft({ ...draft, enabled: event.target.checked })}
@@ -91,7 +94,7 @@ export function SsoConnectionForm({
             <button
                 type="submit"
                 disabled={pending}
-                className="bg-teal px-4 py-2.5 text-sm font-semibold text-paper disabled:opacity-60"
+                className={cx(btnPrimaryClass, 'px-4 py-2.5 text-sm font-semibold text-paper')}
             >
                 {pending
                     ? t('console.common.saving')

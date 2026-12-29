@@ -27,6 +27,47 @@ export type OverviewStats = {
     end_users?: number;
 };
 
+export type OverviewDailySignIns = {
+    date: string;
+    count: number;
+};
+
+export type OverviewActiveUsers = {
+    dau: number;
+    wau: number;
+    mau: number;
+};
+
+export type OverviewTopApplication = {
+    id: string;
+    name: string;
+    count: number;
+};
+
+export type OverviewActivityItem = {
+    id: string;
+    action: string;
+    actor: {
+        name: string;
+        email: string;
+    } | null;
+    subject: string | null;
+    created_at: string;
+};
+
+export type OverviewAnalytics = {
+    daily: OverviewDailySignIns[];
+    active_users: OverviewActiveUsers;
+    totals: {
+        users: number;
+        applications: number;
+        mfa_enabled_users: number;
+        sign_ins_30d: number;
+    };
+    top_applications: OverviewTopApplication[];
+    recent_activity: OverviewActivityItem[];
+};
+
 export type Organization = {
     id: string;
     name: string;
@@ -65,6 +106,7 @@ export type OAuthClient = {
     allow_locale_switch?: boolean;
     login_layout?: LoginLayout;
     login_theme?: LoginTheme;
+    login_theme_tokens?: Record<string, LoginThemeTokenValue> | null;
     password_policy: PasswordPolicy | null;
     security_policy: SecurityPolicy | null;
     login_methods: LoginMethods | null;
@@ -94,14 +136,9 @@ export type SecurityPolicy = {
 };
 
 export type SocialProviderKey =
-    | 'google'
-    | 'github'
-    | 'facebook'
-    | 'gitlab'
-    | 'linkedin'
-    | 'x'
-    | 'bitbucket'
-    | 'slack';
+    'google' | 'github' | 'facebook' | 'gitlab' | 'linkedin' | 'x' | 'bitbucket' | 'slack';
+
+export type LoginThemeTokenValue = string | { light?: string; dark?: string };
 
 export type LoginMethods = {
     password: boolean;

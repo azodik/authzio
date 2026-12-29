@@ -64,14 +64,23 @@
             MAU = unique users with a qualifying auth event in the calendar month, deduped per user per day.
         </p>
 
-        <div class="mt-12 grid gap-0 border-t border-mist sm:grid-cols-2 xl:grid-cols-4">
+        <div class="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ([
                 ['name' => 'Free', 'price' => '$0', 'note' => '1,000 MAU'],
                 ['name' => 'Starter', 'price' => '$5', 'suffix' => '/mo', 'note' => '5,000 MAU'],
-                ['name' => 'Growth', 'price' => '$20', 'suffix' => '/mo', 'note' => '50,000 MAU'],
+                ['name' => 'Growth', 'price' => '$20', 'suffix' => '/mo', 'note' => '50,000 MAU', 'popular' => true],
                 ['name' => 'Scale', 'price' => '$99', 'suffix' => '/mo', 'note' => '250,000 MAU'],
             ] as $plan)
-                <article class="border-b border-mist py-8 sm:border-r sm:px-6 sm:first:pl-0 xl:border-b-0 xl:last:border-r-0">
+                <article @class([
+                    'relative rounded-2xl border p-6 transition hover:-translate-y-0.5',
+                    'border-mist bg-paper-elevated shadow-card hover:shadow-pop' => empty($plan['popular']),
+                    'border-teal/40 bg-paper-elevated shadow-pop ring-2 ring-teal' => ! empty($plan['popular']),
+                ])>
+                    @if (! empty($plan['popular']))
+                        <span class="absolute -top-3 left-6 rounded-full bg-teal px-2.5 py-0.5 text-[0.7rem] font-semibold tracking-[0.08em] text-paper uppercase">
+                            Popular
+                        </span>
+                    @endif
                     <h3 class="font-display text-lg font-semibold text-ink">{{ $plan['name'] }}</h3>
                     <p class="mt-3 font-display text-3xl font-bold tracking-tight text-ink">
                         {{ $plan['price'] }}@isset($plan['suffix'])<span class="text-base font-normal text-ink-soft/50">{{ $plan['suffix'] }}</span>@endisset

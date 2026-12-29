@@ -75,11 +75,15 @@ HTML;
      * Platform emails may include the Authzio logo. Organization / client-facing
      * emails use a text brand header only — never the Authzio logo.
      */
+    /**
+     * @param  array<string, string>  $footerLinks  Label => URL links shown below the copyright line.
+     */
     public static function wrap(
         string $bodyHtml,
         ?string $brand = null,
         bool $includeLogo = true,
         string $locale = 'en',
+        array $footerLinks = [],
     ): string {
         $brand ??= self::productName();
         $safeBrand = e($brand);
@@ -88,6 +92,21 @@ HTML;
         $product = e(self::productName());
         $footerBrand = $includeLogo ? $product : $safeBrand;
         $homeUrl = e(rtrim((string) config('app.url'), '/'));
+
+        $footerLinkHtml = '';
+        if ($footerLinks !== []) {
+            $items = [];
+            foreach ($footerLinks as $label => $url) {
+                $items[] = '<a href="'
+                    .e($url)
+                    .'" style="color:#66706c;text-decoration:underline;">'
+                    .e($label)
+                    .'</a>';
+            }
+            $footerLinkHtml = '<div class="email-footer-links" style="margin-top:8px;">'
+                .implode(' · ', $items)
+                .'</div>';
+        }
 
         $header = $includeLogo
             ? self::logoHeader($homeUrl, $product)
@@ -125,6 +144,7 @@ CSS;
     .email-card { background: #151c1a !important; border-color: #2a3532 !important; }
     .email-header { border-color: #2a3532 !important; }
     .email-footer { border-color: #2a3532 !important; color: #8b9a95 !important; }
+    .email-footer a { color: #8b9a95 !important; }
     .email-heading, .email-text { color: #e8eeec !important; }
     .email-muted { color: #8b9a95 !important; }
     .email-code { background: #1c2623 !important; border-color: #2a3532 !important; }
@@ -157,7 +177,8 @@ CSS;
           </tr>
           <tr>
             <td class="email-footer" style="padding:16px 28px 24px;font-size:12px;line-height:1.5;color:#66706c;border-top:1px solid #eef2f1;">
-              © {$year} {$footerBrand}
+              <div>© {$year} {$footerBrand}</div>
+              {$footerLinkHtml}
             </td>
           </tr>
         </table>

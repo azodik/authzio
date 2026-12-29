@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { LucideIcon } from 'lucide-react';
-import { Building2, KeyRound, Plus, ShieldCheck, Users } from 'lucide-react';
+import { Building2, KeyRound, LogIn, Plus, UserCheck, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
 import { MyInvitationsPanel } from '@/components/MyInvitationsPanel';
@@ -10,56 +9,43 @@ import { useWorkspacePaths } from '@/hooks/useWorkspacePaths';
 import { apiGet } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
-import type { OverviewStats } from '@/types';
+import type { OverviewAnalytics } from '@/types';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
+import { RecentActivity } from './components/RecentActivity';
+import { SignInsChart } from './components/SignInsChart';
+import { StatCard } from './components/StatCard';
+import { TopApplications } from './components/TopApplications';
 
-type StatCard = {
-    key: keyof OverviewStats | 'organizations';
-    labelKey: string;
-    hintKey: string;
-    icon: LucideIcon;
-};
-
-const cards: StatCard[] = [
-    {
-        key: 'users',
-        labelKey: 'console.page.overview.stat_users',
-        hintKey: 'console.page.overview.stat_users_hint',
-        icon: Users,
-    },
-    {
-        key: 'organizations',
-        labelKey: 'console.page.overview.stat_orgs',
-        hintKey: 'console.page.overview.stat_orgs_hint',
-        icon: Building2,
-    },
-    {
-        key: 'applications',
-        labelKey: 'console.page.overview.stat_apps',
-        hintKey: 'console.page.overview.stat_apps_hint',
-        icon: KeyRound,
-    },
-    {
-        key: 'mfa_enabled_users',
-        labelKey: 'console.page.overview.stat_mfa',
-        hintKey: 'console.page.overview.stat_mfa_hint',
-        icon: ShieldCheck,
-    },
-];
+function OverviewSkeleton() {
+    return (
+        <div aria-hidden="true" className="animate-pulse">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {[0, 1, 2, 3].map((index) => (
+                    <div key={index} className="h-32 rounded-xl bg-fog" />
+                ))}
+            </div>
+            <div className="mt-6 h-72 rounded-xl bg-fog" />
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                <div className="h-64 rounded-xl bg-fog" />
+                <div className="h-64 rounded-xl bg-fog" />
+            </div>
+        </div>
+    );
+}
 
 export function OverviewPage() {
-    const { organization, entitlements, application, organizations, applications } = useWorkspace();
+    const { organization, entitlements, applications } = useWorkspace();
     const { t } = useI18n();
     const paths = useWorkspacePaths();
-    const { data, error } = useQuery({
+    const { data, error, isPending, refetch } = useQuery({
         queryKey: organization
-            ? queryKeys.org(organization.id).overview()
-            : ['org', 'overview', 'disabled'],
+            ? queryKeys.org(organization.id).overviewAnalytics()
+            : ['org', 'overview', 'analytics', 'disabled'],
         enabled: Boolean(organization),
         queryFn: () =>
-            apiGet<{ data: OverviewStats }>(orgApiPath(organization!.id, 'overview/stats')),
+            apiGet<{ data: OverviewAnalytics }>(orgApiPath(organization!.id, 'metrics/sign-ins')),
     });
-    const stats = data?.data ?? null;
+    const analytics = data?.data ?? null;
 
     if (!organization) {
         return (
@@ -87,96 +73,134 @@ export function OverviewPage() {
                 description={t('console.page.overview.description')}
             />
 
-            {error && (
-                <p className="mb-4 text-sm text-danger" role="alert">
-                    {error.message || t('console.page.overview.load_error')}
-                </p>
-            )}
-
             <MyInvitationsPanel variant="banner" />
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {cards.map((card) => (
-                    <div key={card.key} className="border border-mist bg-paper-elevated p-5">
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm text-ink-soft/65">{t(card.labelKey)}</p>
-                            <card.icon className="size-4 text-teal" strokeWidth={1.75} />
-                        </div>
-                        <p className="mt-3 font-display text-3xl font-semibold text-ink">
-                            {stats
-                                ? card.key === 'organizations'
-                                    ? organizations.length
-                                    : stats[card.key]
-                                : '—'}
-                        </p>
-                        <p className="mt-1 text-xs text-ink-soft/50">{t(card.hintKey)}</p>
-                    </div>
-                ))}
-            </div>
-
-            {applications.length === 0 ? (
-                <div className="mt-8">
-                    <EmptyState
-                        icon={KeyRound}
-                        title={t('console.page.overview.first_app_title')}
-                        description={t('console.page.overview.first_app_description')}
-                        action={
-                            <Link
-                                to={paths.applications}
-                                className="inline-flex items-center gap-2 bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright"
-                            >
-                                <Plus className="size-4" strokeWidth={2} />
-                                {t('console.switcher.create_app')}
-                            </Link>
-                        }
-                    />
+            {error ? (
+                <div
+                    className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3"
+                    role="alert"
+                >
+                    <p className="text-sm text-danger">
+                        {error.message || t('console.page.overview.load_error')}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => refetch()}
+                        className="shrink-0 text-sm font-semibold text-teal hover:text-teal-deep"
+                    >
+                        {t('console.page.overview.retry')}
+                    </button>
                 </div>
-            ) : (
-                <section className="mt-8 border border-mist bg-paper-elevated p-6">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h2 className="font-display text-lg font-semibold text-ink">
-                                {t('console.page.overview.apps_heading')}
-                            </h2>
-                            <p className="mt-1 text-sm text-ink-soft/60">
-                                {t('console.page.overview.apps_hint')}
+            ) : null}
+
+            {isPending && !analytics ? (
+                <OverviewSkeleton />
+            ) : analytics ? (
+                <>
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <StatCard
+                            label={t('console.page.overview.stat_users')}
+                            value={analytics.totals.users}
+                            hint={t('console.page.overview.stat_users_hint')}
+                            icon={Users}
+                        />
+                        <StatCard
+                            label={t('console.page.overview.stat_apps')}
+                            value={analytics.totals.applications}
+                            hint={t('console.page.overview.stat_apps_hint')}
+                            icon={KeyRound}
+                        />
+                        <StatCard
+                            label={t('console.page.overview.stat_mau')}
+                            value={analytics.active_users.mau}
+                            hint={t('console.page.overview.stat_mau_hint')}
+                            icon={UserCheck}
+                        />
+                        <StatCard
+                            label={t('console.page.overview.stat_signins')}
+                            value={analytics.totals.sign_ins_30d}
+                            hint={t('console.page.overview.stat_signins_hint')}
+                            icon={LogIn}
+                        />
+                    </div>
+
+                    <section className="mt-6 rounded-xl border border-mist bg-paper-elevated p-5 shadow-card">
+                        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                            <div>
+                                <h2 className="font-display text-lg font-semibold text-ink">
+                                    {t('console.page.overview.chart_heading')}
+                                </h2>
+                                <p className="mt-1 text-sm text-ink-soft/60">
+                                    {t('console.page.overview.chart_hint')}
+                                </p>
+                            </div>
+                            <p className="text-xs text-ink-soft/65">
+                                {t('console.page.overview.active_users_summary', {
+                                    dau: analytics.active_users.dau,
+                                    wau: analytics.active_users.wau,
+                                    mau: analytics.active_users.mau,
+                                })}
                             </p>
                         </div>
-                        <Link
-                            to={paths.applications}
-                            className="text-sm font-medium text-teal hover:text-teal-deep"
-                        >
-                            {t('console.page.overview.view_all')}
-                        </Link>
-                    </div>
-                    <ul className="mt-5 divide-y divide-fog border border-mist">
-                        {applications.slice(0, 5).map((app) => (
-                            <li key={app.id}>
+                        <div className="mt-5">
+                            <SignInsChart data={analytics.daily} />
+                        </div>
+                    </section>
+
+                    <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                        <section className="rounded-xl border border-mist bg-paper-elevated p-5 shadow-card">
+                            <div className="flex items-baseline justify-between gap-3">
+                                <h2 className="font-display text-lg font-semibold text-ink">
+                                    {t('console.page.overview.top_apps_heading')}
+                                </h2>
                                 <Link
-                                    to={paths.appHome(app.id)}
-                                    className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm transition-colors hover:bg-fog/60"
+                                    to={paths.applications}
+                                    className="text-sm font-medium text-teal hover:text-teal-deep"
                                 >
-                                    <span className="font-medium text-ink">{app.name}</span>
-                                    <span className="capitalize text-ink-soft/50">
-                                        {app.application_type}
-                                    </span>
+                                    {t('console.page.overview.view_all')}
                                 </Link>
-                            </li>
-                        ))}
-                    </ul>
-                    {application ? (
-                        <p className="mt-4 text-sm text-ink-soft/60">
-                            {t('console.page.overview.last_selected')}{' '}
-                            <Link
-                                to={paths.appHome(application.id)}
-                                className="font-medium text-teal hover:text-teal-deep"
-                            >
-                                {application.name}
-                            </Link>
-                        </p>
-                    ) : null}
-                </section>
-            )}
+                            </div>
+                            {applications.length === 0 ? (
+                                <div className="mt-5">
+                                    <EmptyState
+                                        icon={KeyRound}
+                                        title={t('console.page.overview.first_app_title')}
+                                        description={t(
+                                            'console.page.overview.first_app_description',
+                                        )}
+                                        action={
+                                            <Link
+                                                to={paths.applications}
+                                                className="inline-flex items-center gap-2 bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright"
+                                            >
+                                                <Plus className="size-4" strokeWidth={2} />
+                                                {t('console.switcher.create_app')}
+                                            </Link>
+                                        }
+                                    />
+                                </div>
+                            ) : (
+                                <TopApplications applications={analytics.top_applications} />
+                            )}
+                        </section>
+
+                        <section className="rounded-xl border border-mist bg-paper-elevated p-5 shadow-card">
+                            <div className="flex items-baseline justify-between gap-3">
+                                <h2 className="font-display text-lg font-semibold text-ink">
+                                    {t('console.page.overview.activity_heading')}
+                                </h2>
+                                <Link
+                                    to={paths.auditLogs}
+                                    className="text-sm font-medium text-teal hover:text-teal-deep"
+                                >
+                                    {t('console.page.overview.view_all')}
+                                </Link>
+                            </div>
+                            <RecentActivity items={analytics.recent_activity} />
+                        </section>
+                    </div>
+                </>
+            ) : null}
 
             {entitlements?.is_free ? (
                 <p className="mt-6 text-sm text-ink-soft/65">

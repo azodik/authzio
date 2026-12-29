@@ -17,7 +17,7 @@ function CopyableValue({ value, label }: { value: string; label: string }) {
             <button
                 type="button"
                 onClick={() => void copy()}
-                className="inline-flex shrink-0 items-center gap-1 border border-mist px-2 py-1 text-xs text-ink-soft"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-mist px-2 py-1 text-xs text-ink-soft transition-colors hover:bg-fog"
                 aria-label={`${label}: ${t('console.page.domains.copy')}`}
             >
                 {copied ? <Check className="size-3.5 text-teal" /> : <Copy className="size-3.5" />}
@@ -40,16 +40,16 @@ function Record({
 }) {
     const { t } = useI18n();
     return (
-        <div className="border border-mist bg-paper p-3">
+        <div className="rounded-lg border border-mist bg-paper p-3">
             {caption && <p className="mb-2 text-xs font-medium text-ink-soft/70">{caption}</p>}
             <dl className="grid gap-2 text-sm sm:grid-cols-[5.5rem_1fr]">
-                <dt className="text-ink-soft/55">{t('console.page.domains.dns_type')}</dt>
+                <dt className="text-ink-soft/65">{t('console.page.domains.dns_type')}</dt>
                 <dd className="font-mono">{type}</dd>
-                <dt className="text-ink-soft/55">{t('console.page.domains.dns_name')}</dt>
+                <dt className="text-ink-soft/65">{t('console.page.domains.dns_name')}</dt>
                 <dd>
                     <CopyableValue value={name} label="Name" />
                 </dd>
-                <dt className="text-ink-soft/55">{t('console.page.domains.dns_value')}</dt>
+                <dt className="text-ink-soft/65">{t('console.page.domains.dns_value')}</dt>
                 <dd>
                     <CopyableValue value={value} label="Value" />
                 </dd>

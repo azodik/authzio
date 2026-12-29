@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnforceDemoPolicy;
 use App\Http\Middleware\EnsureJsonRequest;
+use App\Http\Middleware\PreventRequestForgery;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -23,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+
+        $middleware->replaceInGroup('web', Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class, PreventRequestForgery::class);
 
         $middleware->validateCsrfTokens(except: [
             'api/v1/webhooks/*',

@@ -1,13 +1,18 @@
 import { useMutation } from '@tanstack/react-query';
+import { ShieldCheck } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { useAuth } from '@/auth/AuthContext';
+import { AuthLayout } from '@/components/AuthLayout';
+import { useI18n } from '@/hooks/useI18n';
 import { ApiError, apiPost } from '@/lib/api';
 import { consumePendingAuthRedirect, peekPendingAuthRedirect } from '@/lib/authRedirect';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 import type { AuthUser } from '@/types';
 
 export function MfaChallengePage() {
     const { user, loading, setUser } = useAuth();
+    const { t } = useI18n();
     const navigate = useNavigate();
     const [code, setCode] = useState('');
     const [error, setError] = useState<string | null>(null);
@@ -36,59 +41,59 @@ export function MfaChallengePage() {
             if (err instanceof ApiError) {
                 setError(err.errors.code?.[0] ?? err.message);
             } else {
-                setError('Unable to verify code.');
+                setError(t('console.auth.mfa_unable'));
             }
         }
     }
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-paper px-4">
-            <div className="w-full max-w-md border border-mist bg-paper-elevated p-8">
-                <div className="mb-8 flex items-center gap-2.5">
-                    <img src="/images/logo.svg" alt="" className="size-7" width={40} height={40} />
-                    <span className="font-display text-xl font-bold tracking-tight">Authzio</span>
-                </div>
+        <AuthLayout
+            icon={ShieldCheck}
+            title={t('console.auth.mfa_title')}
+            subtitle={t('console.auth.mfa_desc')}
+        >
+            <form className="mt-8 space-y-4" onSubmit={onSubmit} noValidate>
+                <label className="block text-sm">
+                    <span className="mb-1.5 block font-medium text-ink">
+                        {t('console.auth.mfa_code')}
+                    </span>
+                    <input
+                        name="code"
+                        ref={codeRef}
+                        type="text"
+                        autoComplete="one-time-code"
+                        required
+                        value={code}
+                        onChange={(event) => setCode(event.target.value)}
+                        className={cx(inputClass, 'w-full px-3 py-3 text-ink tracking-widest')}
+                    />
+                </label>
 
-                <h1 className="font-display text-2xl font-bold text-ink">Authenticator</h1>
-                <p className="mt-2 text-sm text-ink-soft/65">
-                    Enter the 6-digit code from your authenticator app, or a recovery code.
-                </p>
+                {error !== null && (
+                    <p className="text-sm text-danger" role="alert">
+                        {error}
+                    </p>
+                )}
 
-                <form className="mt-8 space-y-4" onSubmit={onSubmit} noValidate>
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">Code</span>
-                        <input
-                            ref={codeRef}
-                            type="text"
-                            autoComplete="one-time-code"
-                            required
-                            value={code}
-                            onChange={(event) => setCode(event.target.value)}
-                            className="w-full border border-mist bg-paper px-3 py-2.5 text-ink tracking-widest outline-none focus:border-teal"
-                        />
-                    </label>
-
-                    {error !== null && (
-                        <p className="text-sm text-danger" role="alert">
-                            {error}
-                        </p>
+                <button
+                    type="submit"
+                    disabled={challengeMutation.isPending}
+                    className={cx(
+                        btnPrimaryClass,
+                        'w-full px-4 py-3 text-sm font-semibold text-paper',
                     )}
+                >
+                    {challengeMutation.isPending
+                        ? t('console.auth.verifying')
+                        : t('console.auth.mfa_continue')}
+                </button>
+            </form>
 
-                    <button
-                        type="submit"
-                        disabled={challengeMutation.isPending}
-                        className="w-full bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-ink-soft disabled:opacity-60"
-                    >
-                        {challengeMutation.isPending ? 'Verifying…' : 'Continue'}
-                    </button>
-                </form>
-
-                <p className="mt-6 text-sm text-ink-soft/60">
-                    <Link to="/login" className="font-medium text-teal hover:text-teal-deep">
-                        Back to sign in
-                    </Link>
-                </p>
-            </div>
-        </div>
+            <p className="mt-6 text-sm text-ink-soft/60">
+                <Link to="/login" className="font-medium text-teal hover:text-teal-deep">
+                    {t('console.auth.back_sign_in')}
+                </Link>
+            </p>
+        </AuthLayout>
     );
 }

@@ -27,7 +27,7 @@ class BillingCheckoutTest extends TestCase
             'billing.enabled' => true,
             'billing.dodo.api_key' => 'test_api_key',
             'billing.dodo.base_url' => 'https://test.dodopayments.com',
-            'billing.dodo.return_url' => 'https://authzio.test/console/{organization_id}/billing',
+            'billing.dodo.return_url' => 'https://authzio.test/console/org/{organization_id}/billing',
         ]);
 
         $this->seedBillingPlans();
@@ -746,7 +746,7 @@ class BillingCheckoutTest extends TestCase
 
             return ($cart['product_id'] ?? null) === 'pdt_test_starter'
                 && ($request['metadata']['organization_id'] ?? null) === $organization->id
-                && str_contains($returnUrl, '/console/'.$organization->id.'/billing')
+                && str_contains($returnUrl, '/console/org/'.$organization->id.'/billing')
                 && str_contains($returnUrl, 'checkout=pending');
         });
     }

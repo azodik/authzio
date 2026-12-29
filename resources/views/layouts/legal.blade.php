@@ -31,7 +31,7 @@
                 @foreach ($legalNav as $item)
                     <a
                         href="{{ route($item['route']) }}"
-                        class="block px-3 py-2 text-sm {{ $legalSlug === $item['slug'] ? 'bg-fog font-medium text-ink' : 'text-ink-soft/70 hover:text-ink' }}"
+                        class="block rounded-lg px-3 py-2 text-sm transition-colors {{ $legalSlug === $item['slug'] ? 'bg-fog font-medium text-ink' : 'text-ink-soft/70 hover:bg-fog/70 hover:text-ink' }}"
                     >
                         {{ $item['title'] }}
                     </a>

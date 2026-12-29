@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
+import { SkeletonRows } from '@/components/Skeleton';
 import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useI18n } from '@/hooks/useI18n';
 import { useWorkspacePaths } from '@/hooks/useWorkspacePaths';
@@ -12,6 +13,7 @@ import { apiDelete, apiGet, apiPost, apiPut } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, btnSecondaryClass, cx } from '@/lib/ui';
 import type { PlanEntitlements } from '@/types';
 import { emptySsoDraft, SsoConnectionForm, type SsoDraft } from './components/SsoConnectionForm';
 
@@ -103,7 +105,7 @@ export function SsoPage() {
                 <p className="text-sm text-danger">Failed to load SSO connections.</p>
             )}
             {!allowsSso && (
-                <div className="border border-amber-200 bg-amber-50 p-4 text-sm">
+                <div className="rounded-xl border border-sand/40 bg-sand/15 p-4 text-sm">
                     {t('console.page.sso.upgrade_banner')}{' '}
                     <Link to={paths.billing} className="underline">
                         {t('console.common.view_billing')}
@@ -115,7 +117,10 @@ export function SsoPage() {
                     <button
                         type="button"
                         onClick={() => setCreating(!creating)}
-                        className="inline-flex items-center gap-2 bg-ink px-3.5 py-2 text-sm text-paper"
+                        className={cx(
+                            btnPrimaryClass,
+                            'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-paper',
+                        )}
                     >
                         <Plus className="size-4" />
                         {t('console.page.sso.add')}
@@ -123,7 +128,7 @@ export function SsoPage() {
                 </div>
             )}
             {creating && (
-                <div className="border border-mist bg-paper-elevated p-5">
+                <div className="rounded-xl border border-mist bg-paper-elevated p-5 shadow-card">
                     <h3 className="mb-4 font-display text-lg font-semibold">
                         {t('console.page.sso.new_heading')}
                     </h3>
@@ -135,7 +140,8 @@ export function SsoPage() {
                     />
                 </div>
             )}
-            {(query.data?.data.length ?? 0) === 0 && (
+            {query.isLoading && <SkeletonRows rows={3} />}
+            {!query.isLoading && (query.data?.data.length ?? 0) === 0 && (
                 <EmptyState
                     title={t('console.page.sso.empty_title')}
                     description={
@@ -146,7 +152,10 @@ export function SsoPage() {
                 />
             )}
             {query.data?.data.map((connection) => (
-                <div key={connection.id} className="border border-mist bg-paper-elevated p-5">
+                <div
+                    key={connection.id}
+                    className="rounded-xl border border-mist bg-paper-elevated p-5 shadow-card"
+                >
                     <div className="flex justify-between gap-3">
                         <div>
                             <h3 className="font-display text-lg font-semibold">
@@ -168,7 +177,10 @@ export function SsoPage() {
                                             toastError(error, 'Could not copy callback URL.'),
                                         )
                                 }
-                                className="inline-flex items-center gap-1 border border-mist px-2 py-1 text-xs"
+                                className={cx(
+                                    btnSecondaryClass,
+                                    'inline-flex items-center gap-1 px-2 py-1 text-xs text-ink',
+                                )}
                             >
                                 {copied === connection.id ? (
                                     <Check className="size-3.5" />
@@ -186,7 +198,10 @@ export function SsoPage() {
                                                 editingId === connection.id ? null : connection.id,
                                             )
                                         }
-                                        className="border border-mist px-2 py-1 text-xs"
+                                        className={cx(
+                                            btnSecondaryClass,
+                                            'px-2 py-1 text-xs text-ink',
+                                        )}
                                     >
                                         {editingId === connection.id
                                             ? t('console.common.cancel')
@@ -195,7 +210,7 @@ export function SsoPage() {
                                     <button
                                         type="button"
                                         onClick={() => setDeleteTarget(connection)}
-                                        className="inline-flex items-center gap-1 text-xs text-danger"
+                                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-danger transition-colors hover:bg-danger/10"
                                     >
                                         <Trash2 className="size-3.5" />
                                         {t('console.common.delete')}

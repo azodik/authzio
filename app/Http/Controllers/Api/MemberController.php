@@ -17,9 +17,11 @@ use App\Services\AuditLogger;
 use App\Services\Authorization\PermissionChecker;
 use App\Services\Demo\DemoCapability;
 use App\Services\OrganizationService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+#[Group('Members', description: 'Manage organization members and pending invitations.', weight: 70)]
 class MemberController extends Controller
 {
     use AuthorizesOrganization;
@@ -31,8 +33,14 @@ class MemberController extends Controller
         private readonly PermissionChecker $permissionChecker,
     ) {}
 
-    public function index(Request $request, Organization $organization): JsonResponse
+    /**
+     * List members and invitations.
+     *
+     * Returns organization members alongside pending invitations.
+     */
+    public function index(Request $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         $this->authorizeOrg($request, $organization, OrgPermission::MembersRead);
 
         $members = $organization->members()
@@ -68,8 +76,14 @@ class MemberController extends Controller
         ]);
     }
 
-    public function invite(StoreInvitationRequest $request, Organization $organization): JsonResponse
+    /**
+     * Invite a member.
+     *
+     * Invites an email address to join the organization with a given role.
+     */
+    public function invite(StoreInvitationRequest $request, Organization $org_id): JsonResponse
     {
+        $organization = $org_id;
         // demo-soft:DemoCapability::MemberInvite
         if ($response = $this->demoSoftAck($request, DemoCapability::MemberInvite)) {
             return $response;
@@ -92,11 +106,18 @@ class MemberController extends Controller
         return response()->json(['data' => $invitation], 201);
     }
 
+    /**
+     * Update a member role.
+     *
+     * Changes the role assigned to an organization member. The owner role cannot be changed.
+     */
     public function updateRole(
         UpdateMemberRoleRequest $request,
-        Organization $organization,
-        OrganizationMember $member,
+        Organization $org_id,
+        OrganizationMember $member_id,
     ): JsonResponse {
+        $organization = $org_id;
+        $member = $member_id;
         // demo-soft:DemoCapability::MemberUpdate
         if ($response = $this->demoSoftAck($request, DemoCapability::MemberUpdate)) {
             return $response;
@@ -120,11 +141,18 @@ class MemberController extends Controller
         return response()->json(['data' => $member->fresh(['role', 'user'])]);
     }
 
+    /**
+     * Resend an invitation.
+     *
+     * Sends a fresh invitation email for a pending invitation.
+     */
     public function resendInvitation(
         Request $request,
-        Organization $organization,
-        OrganizationInvitation $invitation,
+        Organization $org_id,
+        OrganizationInvitation $invitation_id,
     ): JsonResponse {
+        $organization = $org_id;
+        $invitation = $invitation_id;
         if ($response = $this->demoSoftAck($request, DemoCapability::MemberInvite)) {
             return $response;
         }
@@ -140,11 +168,18 @@ class MemberController extends Controller
         ]);
     }
 
+    /**
+     * Revoke an invitation.
+     *
+     * Cancels a pending invitation so its link can no longer be accepted.
+     */
     public function revokeInvitation(
         Request $request,
-        Organization $organization,
-        OrganizationInvitation $invitation,
+        Organization $org_id,
+        OrganizationInvitation $invitation_id,
     ): JsonResponse {
+        $organization = $org_id;
+        $invitation = $invitation_id;
         if ($response = $this->demoSoftAck($request, DemoCapability::MemberInvite)) {
             return $response;
         }
@@ -165,8 +200,15 @@ class MemberController extends Controller
         return response()->json(['message' => __('Invitation revoked.')]);
     }
 
-    public function destroy(Request $request, Organization $organization, OrganizationMember $member): JsonResponse
+    /**
+     * Remove a member.
+     *
+     * Removes a non-owner member from the organization.
+     */
+    public function destroy(Request $request, Organization $org_id, OrganizationMember $member_id): JsonResponse
     {
+        $organization = $org_id;
+        $member = $member_id;
         // demo-soft:DemoCapability::MemberDestroy
         if ($response = $this->demoSoftAck($request, DemoCapability::MemberDestroy)) {
             return $response;

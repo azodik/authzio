@@ -2,16 +2,18 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\ConfiguresDodoProducts;
+use App\Console\Commands\Concerns\ConfiguresDodoWebhookEnvironment;
 use App\Models\BillingPlan;
-use App\Models\DodoWebhook;
 use App\Services\Billing\DodoPaymentsClient;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 
 class SetupDodoCommand extends Command
 {
+    use ConfiguresDodoProducts, ConfiguresDodoWebhookEnvironment;
+
     protected $signature = 'setup:dodo
                             {--force : Recreate products even when DODO_PRODUCT_* is already set}
                             {--skip-seed : Do not re-seed / update billing_plans rows}
@@ -82,7 +84,7 @@ class SetupDodoCommand extends Command
         $this->writeEnv(
             $envPath,
             'DODO_PAYMENTS_RETURN_URL',
-            rtrim((string) config('app.url'), '/').'/console/{organization_id}/billing',
+            rtrim((string) config('app.url'), '/').'/console/org/{organization_id}/billing',
         );
 
         $this->components->twoColumnDetail('Environment', $environment);
@@ -192,223 +194,5 @@ class SetupDodoCommand extends Command
         $this->line('Open Billing in the console and upgrade an org to test checkout.');
 
         return self::SUCCESS;
-    }
-
-    /**
-     * @param  array{name: string, description: string, price_cents: int, env_key: string}  $definition
-     */
-    private function syncProduct(DodoPaymentsClient $dodo, string $productId, string $slug, array $definition): void
-    {
-        $dodo->updateProduct($productId, [
-            'name' => $definition['name'],
-            'description' => $definition['description'],
-            'price' => [
-                'type' => 'recurring_price',
-                'price' => $definition['price_cents'],
-                'currency' => strtoupper((string) config('billing.currency', 'USD')),
-                'discount' => 0,
-                'purchasing_power_parity' => false,
-                'payment_frequency_count' => 1,
-                'payment_frequency_interval' => 'Month',
-                'subscription_period_count' => 1,
-                'subscription_period_interval' => 'Month',
-                'trial_period_days' => 0,
-            ],
-            'metadata' => [
-                'authzio_plan_slug' => $slug,
-                'authzio_product' => 'true',
-            ],
-        ]);
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $products
-     */
-    private function findExistingProduct(array $products, string $slug, string $name): ?string
-    {
-        foreach ($products as $product) {
-            $metadata = $product['metadata'] ?? [];
-            $metaSlug = is_array($metadata) ? ($metadata['authzio_plan_slug'] ?? null) : null;
-            $productName = $product['name'] ?? null;
-            $id = $product['product_id'] ?? $product['id'] ?? null;
-
-            if (! is_string($id) || $id === '') {
-                continue;
-            }
-
-            if ($metaSlug === $slug || $productName === $name) {
-                return $id;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * @param  array{name: string, description: string, price_cents: int, env_key: string}  $definition
-     * @return array<string, mixed>
-     */
-    private function productPayload(string $slug, array $definition): array
-    {
-        $currency = strtoupper((string) config('billing.currency', 'USD'));
-
-        return [
-            'name' => $definition['name'],
-            'description' => $definition['description'],
-            'tax_category' => 'saas',
-            'price' => [
-                'type' => 'recurring_price',
-                'price' => $definition['price_cents'],
-                'currency' => $currency,
-                'discount' => 0,
-                'purchasing_power_parity' => false,
-                'payment_frequency_count' => 1,
-                'payment_frequency_interval' => 'Month',
-                'subscription_period_count' => 1,
-                'subscription_period_interval' => 'Month',
-                'trial_period_days' => 0,
-            ],
-            'metadata' => [
-                'authzio_plan_slug' => $slug,
-                'authzio_product' => 'true',
-            ],
-        ];
-    }
-
-    private function configureWebhook(DodoPaymentsClient $dodo, string $envPath, string $url): void
-    {
-        $url = trim($url);
-        if (! Str::startsWith($url, 'https://')) {
-            $this->components->error('Webhook URL must be HTTPS.');
-
-            return;
-        }
-
-        $filterTypes = [
-            'subscription.active',
-            'subscription.renewed',
-            'subscription.on_hold',
-            'subscription.failed',
-            'subscription.cancelled',
-            'subscription.expired',
-            'payment.succeeded',
-            'payment.failed',
-        ];
-
-        try {
-            $webhook = $dodo->createWebhook([
-                'url' => $url,
-                'description' => 'Authzio billing subscriptions',
-                'filter_types' => $filterTypes,
-                'metadata' => [
-                    'authzio' => 'true',
-                ],
-            ]);
-        } catch (\Throwable $exception) {
-            $this->components->error('Webhook: '.$exception->getMessage());
-
-            return;
-        }
-
-        $webhookId = $webhook['id'] ?? $webhook['webhook_id'] ?? null;
-        $this->components->twoColumnDetail(
-            'Webhook',
-            is_string($webhookId) ? $webhookId : 'created',
-        );
-
-        $secret = null;
-        if (is_string($webhookId)) {
-            $secret = $dodo->retrieveWebhookSecret($webhookId);
-        }
-
-        $secret = $secret
-            ?? (is_string($webhook['secret'] ?? null) ? $webhook['secret'] : null)
-            ?? (is_string($webhook['webhook_secret'] ?? null) ? $webhook['webhook_secret'] : null);
-
-        $environment = (string) (config('billing.dodo.environment') ?: 'test_mode');
-
-        DodoWebhook::query()
-            ->where('environment', $environment)
-            ->where('is_active', true)
-            ->update(['is_active' => false]);
-
-        $attributes = [
-            'url' => $url,
-            'secret' => is_string($secret) && $secret !== '' ? $secret : null,
-            'environment' => $environment,
-            'description' => 'Authzio billing subscriptions',
-            'filter_types' => $filterTypes,
-            'metadata' => [
-                'authzio' => true,
-                'created_via' => 'setup:dodo',
-            ],
-            'is_active' => true,
-        ];
-
-        $record = is_string($webhookId) && $webhookId !== ''
-            ? DodoWebhook::query()->updateOrCreate(
-                ['dodo_webhook_id' => $webhookId],
-                $attributes,
-            )
-            : DodoWebhook::query()->updateOrCreate(
-                [
-                    'url' => $url,
-                    'environment' => $environment,
-                ],
-                $attributes,
-            );
-
-        $this->components->twoColumnDetail('dodo_webhooks', $record->id);
-
-        if (is_string($secret) && $secret !== '') {
-            $this->writeEnv($envPath, 'DODO_PAYMENTS_WEBHOOK_SECRET', $secret);
-            config(['billing.dodo.webhook_secret' => $secret]);
-            $this->components->twoColumnDetail('DODO_PAYMENTS_WEBHOOK_SECRET', 'saved to .env + database');
-        } else {
-            $this->components->warn(
-                'Webhook row saved without secret. Copy the signing secret from the Dodo dashboard into DODO_PAYMENTS_WEBHOOK_SECRET (or update dodo_webhooks.secret).',
-            );
-        }
-    }
-
-    private function resolveEnvPath(): string
-    {
-        $custom = $this->option('env-file');
-        if (is_string($custom) && $custom !== '') {
-            return $custom;
-        }
-
-        return base_path('.env');
-    }
-
-    private function envValue(string $envPath, string $key): ?string
-    {
-        $contents = File::get($envPath);
-        if (! preg_match('/^'.preg_quote($key, '/').'=(.*)$/m', $contents, $matches)) {
-            return null;
-        }
-
-        $value = trim($matches[1]);
-        if (Str::startsWith($value, '"') && Str::endsWith($value, '"')) {
-            $value = substr($value, 1, -1);
-        }
-
-        return $value;
-    }
-
-    private function writeEnv(string $envPath, string $key, string $value): void
-    {
-        $contents = File::get($envPath);
-        $needsQuotes = str_contains($value, ' ') || str_contains($value, '#') || str_contains($value, '"');
-        $encoded = $needsQuotes ? '"'.str_replace('"', '\\"', $value).'"' : $value;
-        $line = $key.'='.$encoded;
-
-        if (preg_match('/^'.preg_quote($key, '/').'=.*/m', $contents) === 1) {
-            $contents = preg_replace('/^'.preg_quote($key, '/').'=.*/m', $line, $contents) ?? $contents;
-        } else {
-            $contents = rtrim($contents).PHP_EOL.$line.PHP_EOL;
-        }
-
-        File::put($envPath, $contents);
     }
 }

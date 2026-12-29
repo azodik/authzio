@@ -9,12 +9,13 @@ import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useDemoPolicy } from '@/hooks/useDemoPolicy';
 import { useI18n } from '@/hooks/useI18n';
 import { useWorkspacePaths } from '@/hooks/useWorkspacePaths';
-import { apiDelete, apiGet, apiPost, apiPut, type JsonValue } from '@/lib/api';
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut, type JsonValue } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 import type { OrganizationDomain, PlanEntitlements } from '@/types';
-import { DomainVerificationPanel } from './components/DomainVerificationPanel';
+import { DomainsList } from './components/DomainsList';
 
 type DomainsResponse = {
     domains: OrganizationDomain[];
@@ -50,13 +51,14 @@ export function DomainsPage() {
             path,
             body,
         }: {
-            method: 'post' | 'put' | 'delete';
+            method: 'post' | 'put' | 'patch' | 'delete';
             path: string;
             body?: JsonValue;
         }) => {
             const url = orgApiPath(orgId!, path);
             if (method === 'post') return apiPost(url, body);
             if (method === 'put') return apiPut(url, body);
+            if (method === 'patch') return apiPatch(url, body);
             return apiDelete(url);
         },
         onSuccess: () => {
@@ -72,9 +74,9 @@ export function DomainsPage() {
     function saveSubdomain(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
         mutation.mutate({
-            method: 'put',
-            path: 'domains/subdomain',
-            body: { organization_id: orgId!, subdomain: currentSubdomain.trim() },
+            method: 'patch',
+            path: '',
+            body: { subdomain: currentSubdomain.trim() },
         });
     }
     function addCustom(event: FormEvent<HTMLFormElement>): void {
@@ -88,13 +90,14 @@ export function DomainsPage() {
             { onSuccess: () => setCustomHost('') },
         );
     }
-    if (!organization)
+    if (!organization) {
         return (
             <EmptyState
                 title={t('console.common.need_org_title')}
                 description={t('console.page.domains.need_org_description')}
             />
         );
+    }
 
     const canCustom = data?.entitlements.allows_custom_domains ?? false;
     return (
@@ -109,12 +112,12 @@ export function DomainsPage() {
                 </p>
             )}
             {domainsLocked && (
-                <p className="mb-4 border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
+                <p className="mb-4 rounded-xl border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
                     {t('console.page.domains.demo_locked')}
                 </p>
             )}
             {!canCustom && !domainsLocked && (
-                <p className="mb-4 border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
+                <p className="mb-4 rounded-xl border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
                     {t('console.page.domains.custom_required')}{' '}
                     <Link to={paths.billing} className="text-teal">
                         {t('console.common.upgrade')}
@@ -126,7 +129,7 @@ export function DomainsPage() {
                 className="min-w-0 border-0 p-0"
             >
                 {data?.app_url && (
-                    <div className="mb-6 flex gap-3 border border-mist bg-fog p-4">
+                    <div className="mb-6 flex gap-3 rounded-xl border border-mist bg-fog p-4">
                         <Globe className="size-4 text-teal" />
                         <div>
                             <p className="text-sm font-medium">
@@ -138,7 +141,7 @@ export function DomainsPage() {
                         </div>
                     </div>
                 )}
-                <section className="mb-10 border border-mist bg-paper-elevated p-6">
+                <section className="mb-10 rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
                     <h2 className="font-display font-semibold">
                         {t('console.page.domains.subdomain_heading')}
                     </h2>
@@ -153,14 +156,15 @@ export function DomainsPage() {
                             <span className="mb-1.5 block font-medium">
                                 {t('console.page.domains.subdomain_label')}
                             </span>
-                            <div className="flex border border-mist">
+                            <div className="flex overflow-hidden rounded-lg border border-mist bg-paper transition-colors focus-within:border-teal focus-within:ring-2 focus-within:ring-teal/30">
                                 <input
+                                    name="subdomain"
                                     required
                                     value={currentSubdomain}
                                     onChange={(event) => setSubdomain(event.target.value)}
-                                    className="min-w-0 flex-1 px-3 py-2.5 outline-none"
+                                    className="min-w-0 flex-1 bg-transparent px-3 py-2.5 outline-none"
                                 />
-                                <span className="border-l border-mist px-3 py-2.5">
+                                <span className="border-l border-mist px-3 py-2.5 text-ink-soft/60">
                                     .{data?.root_domain ?? ''}
                                 </span>
                             </div>
@@ -168,13 +172,16 @@ export function DomainsPage() {
                         <button
                             type="submit"
                             disabled={mutation.isPending}
-                            className="bg-ink px-4 py-2.5 text-sm font-semibold text-paper"
+                            className={cx(
+                                btnPrimaryClass,
+                                'px-4 py-2.5 text-sm font-semibold text-paper',
+                            )}
                         >
                             {t('console.page.domains.save_subdomain')}
                         </button>
                     </form>
                 </section>
-                <section className="mb-10 border border-mist bg-paper-elevated p-6">
+                <section className="mb-10 rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
                     <h2 className="font-display font-semibold">
                         {t('console.page.domains.custom_heading')}
                     </h2>
@@ -184,91 +191,44 @@ export function DomainsPage() {
                     {canCustom ? (
                         <form onSubmit={addCustom} className="mt-5 flex gap-3">
                             <input
+                                name="customHost"
                                 required
                                 value={customHost}
                                 onChange={(event) => setCustomHost(event.target.value)}
                                 placeholder="auth.example.com"
-                                className="flex-1 border border-mist px-3 py-2.5"
+                                className={cx(inputClass, 'flex-1 px-3 py-2.5')}
                             />
                             <button
                                 type="submit"
                                 disabled={mutation.isPending}
-                                className="inline-flex items-center gap-2 bg-teal px-4 text-paper"
+                                className={cx(
+                                    btnPrimaryClass,
+                                    'inline-flex items-center gap-2 px-4 text-paper',
+                                )}
                             >
                                 <Plus className="size-4" />
                                 {t('console.page.domains.add')}
                             </button>
                         </form>
                     ) : (
-                        <p className="mt-5 text-sm text-ink-soft/55">
+                        <p className="mt-5 text-sm text-ink-soft/65">
                             {t('console.page.domains.upgrade_hint')}
                         </p>
                     )}
                 </section>
-                <section>
-                    <h2 className="mb-3 font-display font-semibold">
-                        {t('console.page.domains.configured')}
-                    </h2>
-                    {(data?.domains.length ?? 0) === 0 ? (
-                        <EmptyState
-                            title={t('console.page.domains.empty_title')}
-                            description={t('console.page.domains.empty_description')}
-                        />
-                    ) : (
-                        <ul className="space-y-4">
-                            {data?.domains.map((domain) => (
-                                <li
-                                    key={domain.id}
-                                    className="border border-mist bg-paper-elevated"
-                                >
-                                    <div className="flex items-center justify-between border-b border-fog p-4">
-                                        <div>
-                                            <p className="font-mono text-sm">{domain.host}</p>
-                                            <p className="text-xs text-ink-soft/55">
-                                                {domain.type} ·{' '}
-                                                {domain.verified_at
-                                                    ? t('console.common.verified')
-                                                    : t('console.common.pending')}
-                                            </p>
-                                        </div>
-                                        <div className="flex gap-2">
-                                            {domain.type === 'custom' && !domain.verified_at && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        mutation.mutate({
-                                                            method: 'post',
-                                                            path: `domains/${domain.id}/verify`,
-                                                        })
-                                                    }
-                                                    className="bg-ink px-3 py-2 text-sm text-paper"
-                                                >
-                                                    {t('console.common.verify')}
-                                                </button>
-                                            )}
-                                            {domain.type === 'custom' && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setRemoveTarget(domain)}
-                                                    className="px-3 py-2 text-sm text-danger"
-                                                >
-                                                    {t('console.common.remove')}
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="bg-fog/40 p-4">
-                                        <DomainVerificationPanel
-                                            domain={domain}
-                                            cnameTarget={data.cname_target}
-                                            cloudflareSaas={data.cloudflare_saas}
-                                        />
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </section>
+                <DomainsList
+                    domains={data?.domains ?? []}
+                    isLoading={query.isLoading}
+                    cnameTarget={data?.cname_target ?? null}
+                    cloudflareSaas={data?.cloudflare_saas ?? false}
+                    onVerify={(domain) =>
+                        mutation.mutate({
+                            method: 'post',
+                            path: `domains/${domain.id}/verify`,
+                        })
+                    }
+                    onRemove={setRemoveTarget}
+                />
             </fieldset>
 
             <ConfirmDeleteDialog

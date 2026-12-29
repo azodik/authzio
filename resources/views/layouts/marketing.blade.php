@@ -3,8 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0A6565">
-    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0B6E6A">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('authzio-mkt-theme') || 'system';
+                var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (dark) document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
     <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
     <meta name="author" content="{{ config('marketing.organization') }}">
     <meta name="keywords" content="{{ implode(', ', config('marketing.keywords', [])) }}">
@@ -151,15 +160,31 @@
                 <a href="{{ route('demo') }}" class="transition-colors hover:text-ink">Demo</a>
                 <a href="{{ route('home') }}#deploy" class="transition-colors hover:text-ink">Deploy</a>
                 <a href="{{ route('docs') }}" class="transition-colors hover:text-ink">Docs</a>
+                <a href="{{ route('docs', ['page' => 'api']) }}" class="transition-colors hover:text-ink">API docs</a>
                 <a href="{{ route('pricing') }}" class="transition-colors hover:text-ink">Pricing</a>
             </nav>
 
             <div class="flex items-center gap-2 sm:gap-3">
+                <button
+                    type="button"
+                    id="mkt-theme-toggle"
+                    class="inline-flex size-9 items-center justify-center rounded-lg text-ink-soft/60 transition-colors hover:bg-fog hover:text-ink"
+                    aria-label="Toggle dark mode"
+                    title="Toggle dark mode"
+                >
+                    <svg class="size-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                        <path stroke-linecap="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+                    </svg>
+                    <svg class="hidden size-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+                    </svg>
+                </button>
                 <x-github-link class="hidden text-ink-soft/55 transition-colors hover:text-ink sm:inline-flex" icon-class="size-5" />
                 <a href="{{ route('console') }}" class="hidden text-sm text-ink-soft/70 transition-colors hover:text-ink sm:inline">
                     Sign in
                 </a>
-                <a href="{{ route('console') }}" class="inline-flex items-center bg-ink px-3.5 py-2 text-sm font-semibold text-paper transition-colors hover:bg-ink-soft">
+                <a href="{{ route('console') }}" class="inline-flex items-center rounded-lg bg-ink px-3.5 py-2 text-sm font-semibold text-paper transition-colors hover:bg-ink-soft">
                     Get started
                 </a>
                 <button
@@ -183,6 +208,7 @@
                 <a href="{{ route('demo') }}" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">Demo</a>
                 <a href="{{ route('home') }}#deploy" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">Deploy</a>
                 <a href="{{ route('docs') }}" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">Docs</a>
+                <a href="{{ route('docs', ['page' => 'api']) }}" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">API docs</a>
                 <a href="{{ route('pricing') }}" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">Pricing</a>
                 <a href="{{ route('console') }}" class="mobile-nav-link px-2 py-3 text-base text-ink-soft/80 hover:text-ink">Sign in</a>
                 <div class="mt-2 flex items-center gap-4 border-t border-mist px-2 pt-4">
@@ -230,6 +256,7 @@
                 <p class="text-sm font-semibold text-ink">Developers</p>
                 <ul class="mt-4 space-y-2.5 text-sm text-ink-soft/70">
                     <li><a href="{{ route('docs') }}" class="transition-colors hover:text-ink">Documentation</a></li>
+                    <li><a href="{{ route('docs', ['page' => 'api']) }}" class="transition-colors hover:text-ink">API reference</a></li>
                     <li><a href="{{ route('home') }}#deploy" class="transition-colors hover:text-ink">Self-hosting</a></li>
                     <li><a href="{{ route('sitemap') }}" class="transition-colors hover:text-ink">Sitemap</a></li>
                     <li><a href="https://github.com/azodik/authzio/issues/new/choose" class="transition-colors hover:text-ink" rel="noopener">Raise an issue</a></li>

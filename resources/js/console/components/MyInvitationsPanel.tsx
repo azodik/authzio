@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ApiError, apiGet, apiPost } from '../lib/api';
+import { ApiError, apiGet, apiPatch } from '../lib/api';
 import { orgPath } from '../lib/paths';
+import { btnPrimaryClass, cx } from '../lib/ui';
 import type { OrganizationInvitation } from '../types';
 import { useWorkspace } from '../workspace/WorkspaceContext';
 
@@ -22,7 +23,9 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
     const [acceptingId, setAcceptingId] = useState<string | null>(null);
 
     const load = useCallback(async (): Promise<void> => {
-        const response = await apiGet<{ data: OrganizationInvitation[] }>('/api/v1/invitations');
+        const response = await apiGet<{ data: OrganizationInvitation[] }>(
+            '/api/v1/users/me/invitations',
+        );
         setInvites(response.data);
     }, []);
 
@@ -42,8 +45,9 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
         setError(null);
 
         try {
-            const response = await apiPost<{ organization_id: string }>(
-                `/api/v1/invitations/${invite.token}/accept`,
+            const response = await apiPatch<{ organization_id: string }>(
+                `/api/v1/invitations/${invite.token}`,
+                { status: 'accepted' },
             );
             setOrganizationId(response.organization_id);
             await refresh();
@@ -61,7 +65,7 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
     }
 
     const list = (
-        <ul className="divide-y divide-fog border border-mist">
+        <ul className="divide-y divide-fog overflow-hidden rounded-xl border border-mist bg-paper-elevated shadow-card">
             {invites.map((invite) => (
                 <li
                     key={invite.id}
@@ -85,14 +89,17 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
                             onClick={() => {
                                 void onAccept(invite);
                             }}
-                            className="bg-teal px-3.5 py-2 text-sm font-semibold text-paper hover:bg-teal-bright disabled:opacity-60"
+                            className={cx(
+                                btnPrimaryClass,
+                                'px-3.5 py-2 text-sm font-semibold text-paper',
+                            )}
                         >
                             {acceptingId === invite.id ? 'Accepting…' : 'Accept'}
                         </button>
                         {invite.token ? (
                             <Link
                                 to={`/invites/${invite.token}`}
-                                className="border border-mist px-3.5 py-2 text-sm font-medium text-ink hover:border-teal"
+                                className="rounded-lg border border-mist px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:border-teal hover:bg-fog"
                             >
                                 View
                             </Link>
@@ -105,7 +112,7 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
 
     if (variant === 'banner') {
         return (
-            <div className="mb-6 border border-teal/30 bg-teal/5 p-4">
+            <div className="mb-6 rounded-xl border border-teal/30 bg-teal/5 p-4">
                 <p className="text-sm font-medium text-ink">You have organization invitations</p>
                 {error !== null ? (
                     <p className="mt-2 text-sm text-danger" role="alert">

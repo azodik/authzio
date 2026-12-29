@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react';
 import { useI18n } from '@/hooks/useI18n';
+import { btnPrimaryClass, cardClass, cx, inputClass } from '@/lib/ui';
 import type { Role } from '@/types';
 
 type Props = {
@@ -23,18 +24,19 @@ export function InviteForm({ roles, pending, onInvite }: Props) {
     return (
         <form
             onSubmit={(event) => void submit(event)}
-            className="mb-8 grid gap-4 border border-mist bg-paper-elevated p-5 sm:grid-cols-[1fr_180px_auto]"
+            className={cx(cardClass, 'mb-8 grid gap-4 sm:grid-cols-[1fr_180px_auto]')}
         >
             <label className="text-sm">
                 <span className="mb-1.5 block font-medium text-ink">
                     {t('console.common.email')}
                 </span>
                 <input
+                    name="email"
                     type="email"
                     required
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                    className={cx(inputClass, 'w-full px-3 py-2.5')}
                 />
             </label>
             <label className="text-sm">
@@ -42,10 +44,11 @@ export function InviteForm({ roles, pending, onInvite }: Props) {
                     {t('console.common.role')}
                 </span>
                 <select
+                    name="roleId"
                     required
                     value={roleId}
                     onChange={(event) => setRoleId(event.target.value)}
-                    className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                    className={cx(inputClass, 'w-full px-3 py-2.5')}
                 >
                     {roles.map((role) => (
                         <option key={role.id} value={role.id}>
@@ -58,7 +61,10 @@ export function InviteForm({ roles, pending, onInvite }: Props) {
                 <button
                     type="submit"
                     disabled={pending || roleId === ''}
-                    className="w-full bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright disabled:opacity-60"
+                    className={cx(
+                        btnPrimaryClass,
+                        'w-full px-4 py-2.5 text-sm font-semibold text-paper',
+                    )}
                 >
                     {pending ? t('console.common.sending') : t('console.common.send_invite')}
                 </button>

@@ -4,12 +4,19 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\SupportedLocale;
 use App\Http\Controllers\Controller;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
 
+#[Group('Locales', description: 'Public translation catalogues.', weight: 210)]
 class LocaleController extends Controller
 {
+    /**
+     * Get a locale catalog.
+     *
+     * Public endpoint returning translation strings for the requested locale.
+     */
     public function show(string $locale): JsonResponse
     {
         $validated = validator(

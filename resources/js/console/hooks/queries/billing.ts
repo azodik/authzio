@@ -33,15 +33,3 @@ export function useBillingCheckoutMutation(orgId: string) {
         onError: (error) => toastError(error, 'Checkout failed.'),
     });
 }
-
-export function useCancelBillingMutation(orgId: string) {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: () => apiPost(orgApiPath(orgId, 'billing/cancel')),
-        onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: queryKeys.org(orgId).billing() });
-            toastSuccess('Cancellation scheduled.');
-        },
-        onError: (error) => toastError(error, 'Failed to cancel plan.'),
-    });
-}

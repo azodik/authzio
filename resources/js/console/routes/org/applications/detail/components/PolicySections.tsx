@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
+import { inputClass as baseInputClass, cx } from '@/lib/ui';
 import type { ApplicationDraft, SetApplicationDraft } from './applicationEditor';
 
-const inputClass =
-    'w-full border border-mist bg-paper px-3 py-2.5 text-sm outline-none focus:border-teal';
+const inputClass = cx(baseInputClass, 'w-full px-3 py-2.5 text-sm');
 function Field({ label, children }: { label: string; children: ReactNode }) {
     return (
         <div className="block text-sm">
@@ -13,7 +13,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="border border-mist bg-paper-elevated p-6">
+        <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
             <h2 className="font-display text-lg font-semibold">{title}</h2>
             <div className="mt-5 space-y-4">{children}</div>
         </section>
@@ -34,6 +34,7 @@ export function PolicySection({
             <Section title="Password policy">
                 <Field label="Minimum length">
                     <input
+                        name="min_length"
                         type="number"
                         min={8}
                         max={128}
@@ -54,6 +55,7 @@ export function PolicySection({
                     (key) => (
                         <label key={key} className="flex gap-2 text-sm">
                             <input
+                                name={key}
                                 type="checkbox"
                                 checked={draft.passwordPolicy[key]}
                                 onChange={(event) =>
@@ -77,6 +79,7 @@ export function PolicySection({
             <Section title="Security policy">
                 <label className="flex gap-2">
                     <input
+                        name="mfa_required"
                         type="checkbox"
                         checked={draft.securityPolicy.mfa_required}
                         onChange={(event) =>
@@ -93,6 +96,7 @@ export function PolicySection({
                 </label>
                 <label className="flex gap-2">
                     <input
+                        name="single_device"
                         type="checkbox"
                         checked={draft.securityPolicy.single_device}
                         onChange={(event) =>
@@ -109,6 +113,7 @@ export function PolicySection({
                 </label>
                 <Field label="Session lifetime (minutes)">
                     <input
+                        name="session_lifetime_minutes"
                         type="number"
                         value={draft.securityPolicy.session_lifetime_minutes}
                         onChange={(event) =>
@@ -130,6 +135,7 @@ export function PolicySection({
             <Section title="Terms & privacy">
                 <Field label="Terms URL">
                     <input
+                        name="termsUrl"
                         value={draft.termsUrl}
                         onChange={(event) => setDraft({ ...draft, termsUrl: event.target.value })}
                         className={inputClass}
@@ -137,6 +143,7 @@ export function PolicySection({
                 </Field>
                 <Field label="Privacy URL">
                     <input
+                        name="privacyUrl"
                         value={draft.privacyUrl}
                         onChange={(event) => setDraft({ ...draft, privacyUrl: event.target.value })}
                         className={inputClass}
@@ -144,6 +151,7 @@ export function PolicySection({
                 </Field>
                 <label className="flex gap-2">
                     <input
+                        name="requireLegalAccept"
                         type="checkbox"
                         checked={draft.requireLegalAccept}
                         onChange={(event) =>
@@ -158,6 +166,7 @@ export function PolicySection({
         <Section title="Application settings">
             <Field label="Name">
                 <input
+                    name="name"
                     required
                     value={draft.name}
                     onChange={(event) => setDraft({ ...draft, name: event.target.value })}
@@ -166,6 +175,7 @@ export function PolicySection({
             </Field>
             <Field label="Description">
                 <input
+                    name="description"
                     value={draft.description}
                     onChange={(event) => setDraft({ ...draft, description: event.target.value })}
                     className={inputClass}
@@ -173,6 +183,7 @@ export function PolicySection({
             </Field>
             <Field label="Redirect URIs">
                 <textarea
+                    name="redirectUris"
                     rows={4}
                     value={draft.redirectUris}
                     onChange={(event) => setDraft({ ...draft, redirectUris: event.target.value })}

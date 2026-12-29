@@ -32,15 +32,15 @@ export function InvitationsList({
         <section className="mb-10">
             <h2 className="mb-3 font-display text-base font-semibold text-ink">{title}</h2>
             {invitations.length === 0 ? (
-                <p className="text-sm text-ink-soft/55">
+                <p className="text-sm text-ink-soft/65">
                     {history
                         ? t('console.page.members.no_history')
                         : t('console.page.members.no_invites')}
                 </p>
             ) : (
-                <div className="overflow-x-auto border border-mist">
+                <div className="overflow-x-auto rounded-xl border border-mist bg-paper-elevated shadow-card">
                     <table className="w-full text-left text-sm">
-                        <thead className="border-b border-mist bg-fog text-ink-soft/70">
+                        <thead className="border-b border-mist bg-fog/60 text-xs uppercase tracking-wide text-ink-soft/70">
                             <tr>
                                 <th className="px-4 py-3 font-medium">
                                     {t('console.common.email')}
@@ -55,7 +55,7 @@ export function InvitationsList({
                                 {!history && <th className="px-4 py-3 font-medium" />}
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="divide-y divide-mist">
                             {invitations.map((invite) => {
                                 const updated =
                                     invite.accepted_at ??
@@ -65,7 +65,7 @@ export function InvitationsList({
                                 return (
                                     <tr
                                         key={invite.id}
-                                        className="border-b border-fog last:border-0"
+                                        className="transition-colors hover:bg-fog/40"
                                     >
                                         <td className="px-4 py-3 text-ink">{invite.email}</td>
                                         <td className="px-4 py-3 text-ink-soft/70">

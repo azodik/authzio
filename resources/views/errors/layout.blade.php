@@ -9,6 +9,9 @@
     <title>@yield('title') — Authzio</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" href="{{ asset('images/favicon.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --ink: #0a1210;
@@ -34,7 +37,7 @@
         }
         a { color: inherit; text-decoration: none; }
         .wrap {
-            width: min(40rem, calc(100% - 2rem));
+            width: min(42rem, calc(100% - 2rem));
             margin: auto;
             padding: 3rem 0;
         }
@@ -52,9 +55,23 @@
             letter-spacing: -0.02em;
         }
         .panel {
+            position: relative;
+            overflow: hidden;
             border: 1px solid var(--mist);
-            background: var(--paper-elevated);
-            padding: 2rem 1.75rem;
+            border-radius: 1rem;
+            background: linear-gradient(180deg, var(--paper-elevated), var(--paper));
+            padding: 2.25rem 2rem;
+            box-shadow:
+                0 1px 2px rgb(13 21 18 / 0.05),
+                0 24px 64px -32px rgb(13 21 18 / 0.25),
+                0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
+        }
+        .panel::before {
+            content: "";
+            position: absolute;
+            inset: 0 2.5rem auto;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 14%, transparent), transparent);
         }
         .code {
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -74,7 +91,7 @@
         }
         p {
             margin: 0;
-            color: color-mix(in srgb, var(--ink-soft) 72%, transparent);
+            color: color-mix(in srgb, var(--ink-soft) 82%, transparent);
             line-height: 1.6;
             font-size: 1rem;
         }
@@ -88,19 +105,23 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 0.65rem 1rem;
+            padding: 0.7rem 1.1rem;
             font-size: 0.875rem;
             font-weight: 600;
             border: 1px solid transparent;
+            border-radius: 0.625rem;
+            transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
         }
+        .btn:active { transform: translateY(1px); }
         .btn-primary {
-            background: var(--ink);
-            color: var(--paper);
+            background: var(--teal);
+            color: #ffffff;
+            box-shadow: 0 1px 2px rgb(13 21 18 / 0.08);
         }
-        .btn-primary:hover { background: var(--ink-soft); }
+        .btn-primary:hover { background: var(--teal-bright); }
         .btn-ghost {
             border-color: var(--mist);
-            background: transparent;
+            background: var(--paper-elevated);
             color: var(--ink);
         }
         .btn-ghost:hover { background: color-mix(in srgb, var(--mist) 35%, transparent); }

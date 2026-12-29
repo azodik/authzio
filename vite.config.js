@@ -53,6 +53,28 @@ export default defineConfig({
             '@': path.resolve('resources/js/console'),
         },
     },
+    build: {
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: 'react-vendor',
+                            test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+                        },
+                        {
+                            name: 'query-vendor',
+                            test: /node_modules[\\/]@tanstack[\\/]/,
+                        },
+                        {
+                            name: 'icons-vendor',
+                            test: /node_modules[\\/]lucide-react[\\/]/,
+                        },
+                    ],
+                },
+            },
+        },
+    },
     server: {
         host,
         port: 5173,

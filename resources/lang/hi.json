@@ -565,7 +565,7 @@
   "console.section.application": "एप्लिकेशन",
   "console.section.configure": "कॉन्फ़िगर",
   "console.section.configure_app": "ऐप कॉन्फ़िगर करें",
-  "console.section.organization": "संगठन",
+  "console.section.organization": "वर्कस्पेस",
   "console.section.people": "लोग",
   "console.sign_out": "साइन आउट",
   "console.switcher.application": "एप्लिकेशन",
@@ -706,5 +706,6 @@
   "permission.group.settings": "सेटिंग्स",
   "permission.group.social": "सोशल लॉगिन",
   "permission.group.users": "एंड-यूज़र",
-  "your email": "आपका ईमेल"
+  "your email": "आपका ईमेल",
+  "console.nav.api_keys": "API कुंजियाँ"
 }

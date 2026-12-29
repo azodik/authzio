@@ -12,7 +12,7 @@ import type {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="border border-mist bg-paper-elevated p-6">
+        <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
             <h2 className="font-display text-lg font-semibold">{title}</h2>
             <div className="mt-5 space-y-4">{children}</div>
         </section>
@@ -53,6 +53,7 @@ export function AuthSection({
             ].map(([key, label]) => (
                 <label key={key} className="flex gap-2 text-sm">
                     <input
+                        name={key}
                         type="checkbox"
                         checked={draft.loginMethods[key]}
                         onChange={(event) =>
@@ -71,6 +72,7 @@ export function AuthSection({
             {profile.map((key) => (
                 <label key={key} className="flex gap-2 text-sm">
                     <input
+                        name={key}
                         type="checkbox"
                         checked={draft.loginMethods[key]}
                         onChange={(event) =>
@@ -111,14 +113,21 @@ export function EmailSection({
                         type="button"
                         key={template.id}
                         onClick={() => onSelect(template.id)}
-                        className="border border-mist px-3 py-1.5 text-sm"
+                        className={[
+                            'rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-fog hover:border-ink/20',
+                            selectedId === template.id ? 'border-teal bg-fog' : 'border-mist',
+                        ].join(' ')}
                     >
                         {emailTemplateLabel(template.slug, template.name, t)}
                     </button>
                 ))}
             </div>
             {selected && (
-                <EmailPreviewPane subject={selected.preview_subject} html={selected.preview_html} />
+                <EmailPreviewPane
+                    subject={selected.preview_subject}
+                    html={selected.preview_html}
+                    iframeClassName="h-[min(65vh,34rem)]"
+                />
             )}
             <Link to={emailPath} className="text-sm text-teal">
                 Open email templates →

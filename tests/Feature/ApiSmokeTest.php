@@ -50,7 +50,7 @@ class ApiSmokeTest extends TestCase
     {
         $this->getJson('/api/v1/organizations')->assertOk();
         $this->getJson("/api/v1/organizations/{$this->organization->id}")->assertOk();
-        $this->getJson("/api/v1/organizations/{$this->organization->id}/overview/stats")->assertOk();
+        $this->getJson("/api/v1/organizations/{$this->organization->id}/metrics")->assertOk();
         $this->getJson("/api/v1/organizations/{$this->organization->id}/audit-logs")->assertOk();
         $this->getJson("/api/v1/organizations/{$this->organization->id}/end-users")->assertOk();
     }
@@ -65,7 +65,7 @@ class ApiSmokeTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['members', 'invitations', 'invitation_history']);
         $this->getJson("/api/v1/organizations/{$org}/roles")->assertOk();
-        $this->getJson('/api/v1/invitations')->assertOk();
+        $this->getJson('/api/v1/users/me/invitations')->assertOk();
 
         $invite = $this->postJson("/api/v1/organizations/{$org}/invitations", [
             'email' => 'invitee@example.com',

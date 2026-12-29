@@ -67,9 +67,9 @@ export function EmailPreviewPane({
     const srcDoc = buildPreviewSrcDoc(html, isDark);
 
     return (
-        <div className="border border-mist bg-paper-elevated">
+        <div className="overflow-hidden rounded-xl border border-mist bg-paper-elevated shadow-card">
             <div className="border-b border-mist bg-fog px-4 py-3">
-                <p className="text-xs uppercase tracking-[0.12em] text-ink-soft/50">
+                <p className="text-xs uppercase tracking-[0.12em] text-ink-soft/65">
                     {t('console.common.preview')}
                 </p>
                 <p className="mt-1 truncate text-sm font-medium text-ink">

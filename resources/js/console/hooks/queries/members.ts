@@ -77,7 +77,7 @@ export function useUpdateMemberRoleMutation(orgId: string) {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (input: { memberId: string; role_id: string }) =>
-            apiPatch(orgApiPath(orgId, `members/${input.memberId}/role`), {
+            apiPatch(orgApiPath(orgId, `members/${input.memberId}`), {
                 role_id: input.role_id,
             }),
         onSuccess: () => {

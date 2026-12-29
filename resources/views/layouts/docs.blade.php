@@ -17,11 +17,11 @@
 @section('content')
 <div class="border-b border-mist bg-fog/60">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
-        <p class="text-sm text-ink-soft/70">
-            <a href="{{ route('docs') }}" class="font-medium text-ink hover:text-teal">Docs</a>
-            <span class="mx-2 text-ink-soft/40">/</span>
-            <span>{{ $docsTitle }}</span>
-        </p>
+        <nav class="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
+            <a href="{{ route('docs') }}" class="font-medium text-ink transition-colors hover:text-teal">Docs</a>
+            <span class="text-ink-soft/35" aria-hidden="true">/</span>
+            <span class="truncate text-ink-soft/70">{{ $docsTitle }}</span>
+        </nav>
         <x-github-link class="hidden sm:inline-flex" icon-class="size-5" />
     </div>
 </div>
@@ -29,12 +29,12 @@
 <div class="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-12 sm:px-8 lg:flex-row lg:gap-14 lg:py-16">
     <aside class="w-full shrink-0 lg:w-56">
         <details class="group lg:hidden" id="docs-mobile-nav">
-            <summary class="flex cursor-pointer list-none items-center justify-between border border-mist bg-paper-elevated px-4 py-3 text-sm font-medium text-ink">
+            <summary class="flex cursor-pointer list-none items-center justify-between rounded-xl border border-mist bg-paper-elevated px-4 py-3 text-sm font-medium text-ink shadow-card transition-colors group-open:rounded-b-none hover:bg-fog">
                 <span>Docs menu · {{ $docsTitle }}</span>
                 <span class="text-ink-soft/50 group-open:hidden">+</span>
                 <span class="hidden text-ink-soft/50 group-open:inline">−</span>
             </summary>
-            <nav class="mt-2 space-y-5 border border-t-0 border-mist bg-paper-elevated p-4" aria-label="Documentation mobile">
+            <nav class="space-y-5 rounded-b-xl border border-t-0 border-mist bg-paper-elevated p-4 shadow-card" aria-label="Documentation mobile">
                 @php
                     $groups = collect($docsNav)->groupBy('group');
                 @endphp
@@ -51,9 +51,9 @@
                                     <a
                                         href="{{ $href }}"
                                         @class([
-                                            'block rounded-sm px-2 py-2.5 text-sm transition-colors',
-                                            'bg-teal/10 font-medium text-teal-deep' => $active,
-                                            'text-ink-soft/75 hover:bg-mist/60 hover:text-ink' => ! $active,
+                                            'block rounded-lg px-3 py-2.5 text-sm transition-colors',
+                                            'bg-fog font-medium text-ink' => $active,
+                                            'text-ink-soft/75 hover:bg-fog/70 hover:text-ink' => ! $active,
                                         ])
                                     >
                                         {{ $item['title'] }}
@@ -83,9 +83,9 @@
                                 <a
                                     href="{{ $href }}"
                                     @class([
-                                        'block rounded-sm px-2 py-2 text-sm transition-colors',
-                                        'bg-teal/10 font-medium text-teal-deep' => $active,
-                                        'text-ink-soft/75 hover:bg-mist/60 hover:text-ink' => ! $active,
+                                        'block rounded-lg px-3 py-2 text-sm transition-colors',
+                                        'bg-fog font-medium text-ink' => $active,
+                                        'text-ink-soft/75 hover:bg-fog/70 hover:text-ink' => ! $active,
                                     ])
                                 >
                                     {{ $item['title'] }}
@@ -158,9 +158,9 @@
     .docs-prose code {
         font-size: 0.85em;
         color: var(--color-teal-deep, #0a5c5c);
-        background: color-mix(in srgb, var(--color-fog, #f1f5f4) 90%, white);
-        padding: 0.1em 0.35em;
-        border-radius: 0.2rem;
+        background: color-mix(in srgb, var(--color-fog, #f1f5f4) 90%, transparent);
+        padding: 0.15em 0.4em;
+        border-radius: 0.375rem;
     }
     .docs-prose pre {
         margin: 1rem 0 1.25rem;
@@ -170,7 +170,9 @@
         color: #e8eef2;
         font-size: 0.82rem;
         line-height: 1.55;
-        border-radius: 0.25rem;
+        border-radius: 0.75rem;
+        border: 1px solid color-mix(in srgb, var(--color-mist, #d8e0de) 60%, transparent);
+        box-shadow: var(--shadow-card);
     }
     .docs-prose pre code {
         background: transparent;
@@ -211,8 +213,9 @@
     }
     .docs-prose .callout {
         margin: 1.25rem 0;
-        padding: 0.9rem 1rem;
+        padding: 0.9rem 1.1rem;
         border-left: 3px solid var(--color-teal, #0b6e6e);
+        border-radius: 0 0.75rem 0.75rem 0;
         background: color-mix(in srgb, var(--color-fog, #f1f5f4) 100%, transparent);
         font-size: 0.92rem;
     }

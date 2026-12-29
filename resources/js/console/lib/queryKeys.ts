@@ -7,6 +7,7 @@ export const queryKeys = {
     org: (orgId: string) => ({
         all: ['org', orgId] as const,
         overview: () => ['org', orgId, 'overview'] as const,
+        overviewAnalytics: () => ['org', orgId, 'overview', 'analytics'] as const,
         members: () => ['org', orgId, 'members'] as const,
         invitations: () => ['org', orgId, 'invitations'] as const,
         invitationHistory: () => ['org', orgId, 'invitation-history'] as const,
@@ -14,6 +15,7 @@ export const queryKeys = {
         applications: () => ['org', orgId, 'applications'] as const,
         application: (appId: string) => ['org', orgId, 'applications', appId] as const,
         oidc: (appId: string) => ['org', orgId, 'applications', appId, 'oidc'] as const,
+        apiKeys: () => ['org', orgId, 'api-keys'] as const,
         domains: () => ['org', orgId, 'domains'] as const,
         emailTemplates: () => ['org', orgId, 'email-templates'] as const,
         emailProvider: () => ['org', orgId, 'email-provider'] as const,

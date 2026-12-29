@@ -565,7 +565,7 @@
   "console.section.application": "Application",
   "console.section.configure": "Configurer",
   "console.section.configure_app": "Configurer l'app",
-  "console.section.organization": "Organisation",
+  "console.section.organization": "Espace de travail",
   "console.section.people": "Personnes",
   "console.sign_out": "Se déconnecter",
   "console.switcher.application": "Application",
@@ -706,5 +706,6 @@
   "permission.group.settings": "Paramètres",
   "permission.group.social": "Connexion sociale",
   "permission.group.users": "Utilisateurs finaux",
-  "your email": "votre e-mail"
+  "your email": "votre e-mail",
+  "console.nav.api_keys": "Clés API"
 }

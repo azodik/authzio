@@ -31,7 +31,7 @@ class EmailTemplateRenderer
             'reset_url' => url('/console/reset-password?token=preview&email=alex@example.com'),
             'verify_url' => url('/verify/preview-token'),
             'console_url' => rtrim((string) config('app.url'), '/').'/console',
-            'billing_url' => rtrim((string) config('app.url'), '/').'/console/'.$organization->id.'/billing',
+            'billing_url' => rtrim((string) config('app.url'), '/').'/console/org/'.$organization->id.'/billing',
             'previous_plan_name' => 'Free',
             'plan_name' => 'Starter',
             'mau_count' => '8,250',
@@ -74,9 +74,24 @@ class EmailTemplateRenderer
 
         $body = $this->render($htmlSource, $variables);
 
+        $legalClient = $client
+            ?? $organization->oauthClients()->whereNull('revoked_at')->orderBy('created_at')->first();
+        $footerLinks = [];
+        if ($legalClient?->terms_url) {
+            $footerLinks['Terms'] = $legalClient->terms_url;
+        }
+        if ($legalClient?->privacy_url) {
+            $footerLinks['Privacy'] = $legalClient->privacy_url;
+        }
+
         return [
             'subject' => $this->render($subjectSource, $variables),
-            'html' => EmailHtml::wrap($body, $organization->name, includeLogo: false),
+            'html' => EmailHtml::wrap(
+                $body,
+                $organization->name,
+                includeLogo: false,
+                footerLinks: $footerLinks,
+            ),
             'text' => $template->body_text !== null
                 ? $this->render($template->body_text, $variables)
                 : null,

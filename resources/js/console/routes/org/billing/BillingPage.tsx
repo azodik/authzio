@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
+import { Skeleton } from '@/components/Skeleton';
 import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useDemoPolicy } from '@/hooks/useDemoPolicy';
 import { useI18n } from '@/hooks/useI18n';
@@ -183,23 +184,33 @@ export function BillingPage() {
             />
             {billing.isError && <p className="mb-4 text-sm text-danger">Failed to load billing.</p>}
             {billingLocked && (
-                <p className="mb-4 border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
+                <p className="mb-4 rounded-xl border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
                     {t('console.page.billing.demo_locked')}
                 </p>
             )}
             {paymentPending && (
-                <div className="mb-4 border border-teal/30 bg-fog px-4 py-3 text-sm">
+                <div className="mb-4 rounded-xl border border-teal/30 bg-fog px-4 py-3 text-sm">
                     <p className="font-medium">{t('console.page.billing.payment_pending_title')}</p>
                     <p>{t('console.page.billing.payment_pending_body')}</p>
                 </div>
             )}
             {dashboard?.subscription.cancel_at_period_end && (
-                <div className="mb-4 border border-danger/30 bg-fog px-4 py-3 text-sm">
+                <div className="mb-4 rounded-xl border border-danger/30 bg-fog px-4 py-3 text-sm">
                     <p className="font-medium">
                         {t('console.page.billing.cancel_scheduled_title')}
                     </p>
                 </div>
             )}
+            {billing.isLoading ? (
+                <div className="space-y-4">
+                    <Skeleton className="h-32 rounded-xl" />
+                    <div className="grid gap-4 sm:grid-cols-3">
+                        <Skeleton className="h-40 rounded-xl" />
+                        <Skeleton className="h-40 rounded-xl" />
+                        <Skeleton className="h-40 rounded-xl" />
+                    </div>
+                </div>
+            ) : null}
             {dashboard && (
                 <>
                     <UsageCard dashboard={dashboard} />

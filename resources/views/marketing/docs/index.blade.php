@@ -30,6 +30,20 @@
     <li><a href="{{ route('docs', ['page' => 'billing']) }}">Billing &amp; MAU</a> — cloud metering, alerts, and plans</li>
 </ul>
 
+<h2>Developers</h2>
+<ul>
+    <li>
+        <a href="{{ route('docs', ['page' => 'api']) }}">REST API reference</a> — interactive OpenAPI documentation for every endpoint, with request and response examples
+    </li>
+</ul>
+
+<div class="callout">
+    <strong>Using the API:</strong> all endpoints are under <code>/api/v1</code> (OAuth/OIDC protocol endpoints under <code>/api/oauth</code>).
+    Authenticate with an organization-scoped or application-scoped API key sent as a Bearer token:
+    <code>Authorization: Bearer azk_...</code>. Create and revoke keys from the organization API keys endpoints. Meta, locales,
+    invitation lookup, login, and registration are public.
+</div>
+
 <h2>Community</h2>
 <ul>
     <li><a href="{{ route('docs', ['page' => 'faq']) }}">FAQ</a> — billing emails, MAU limits, SSO, self-hosting</li>

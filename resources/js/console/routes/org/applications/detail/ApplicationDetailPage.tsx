@@ -2,14 +2,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { LoginBoxPreview } from '@/components/LoginBoxPreview';
+import { LoginBoxPreview } from '@/components/login-preview/LoginBoxPreview';
 import { PageHeader } from '@/components/PageHeader';
+import { Skeleton } from '@/components/Skeleton';
 import { useI18n } from '@/hooks/useI18n';
 import { useWorkspacePaths } from '@/hooks/useWorkspacePaths';
 import { apiDelete, apiGet, apiPut, apiUpload } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, btnSecondaryClass, cx } from '@/lib/ui';
+import type { SocialProviderKey } from '@/types';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
 import { LoginSection } from './components/ApplicationSections';
 import { AuthSection, EmailSection } from './components/AuthEmailSections';
@@ -51,6 +54,21 @@ export function ApplicationDetailPage() {
         enabled: Boolean(resolvedOrgId && appId),
         queryFn: () =>
             apiGet<ApplicationResponse>(orgApiPath(resolvedOrgId!, `applications/${appId}`)),
+    });
+    const socialProvidersQuery = useQuery({
+        queryKey: resolvedOrgId
+            ? queryKeys.org(resolvedOrgId).socialProviders()
+            : ['org', 'social-providers', 'disabled'],
+        enabled: Boolean(resolvedOrgId),
+        queryFn: () =>
+            apiGet<{
+                data: {
+                    provider: SocialProviderKey;
+                    label: string;
+                    configured: boolean;
+                    enabled: boolean;
+                }[];
+            }>(orgApiPath(resolvedOrgId!, 'social-providers')),
     });
     useEffect(() => {
         if (appId) setApplicationId(appId);
@@ -112,7 +130,16 @@ export function ApplicationDetailPage() {
         if (draft) save.mutate(draft);
     }
     if (query.isPending || !draft)
-        return <p className="text-sm text-ink-soft/60">Loading application…</p>;
+        return (
+            <div className="space-y-4">
+                <Skeleton className="h-8 w-64" />
+                <Skeleton className="h-10 w-full max-w-lg" />
+                <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(360px,480px)]">
+                    <Skeleton className="h-80 rounded-xl" />
+                    <Skeleton className="h-80 rounded-xl" />
+                </div>
+            </div>
+        );
     if (query.isError || !query.data)
         return <p className="text-sm text-danger">Failed to load application.</p>;
     const {
@@ -127,12 +154,20 @@ export function ApplicationDetailPage() {
             return typeof value === 'function' ? value(current) : value;
         });
     };
+    const socialProviders = (socialProvidersQuery.data?.data ?? [])
+        .filter(
+            (provider) =>
+                provider.enabled &&
+                provider.configured &&
+                draft.loginMethods[provider.provider] === true,
+        )
+        .map(({ provider, label }) => ({ provider, label }));
 
     return (
         <div>
             <Link
                 to={paths.applications}
-                className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-soft/65"
+                className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-soft/65 transition-colors hover:text-ink"
             >
                 <ArrowLeft className="size-4" />
                 Applications
@@ -146,7 +181,10 @@ export function ApplicationDetailPage() {
                             href={previewUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-2 border border-mist px-3.5 py-2 text-sm"
+                            className={cx(
+                                btnSecondaryClass,
+                                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-ink',
+                            )}
                         >
                             <ExternalLink className="size-4" />
                             Full-page preview
@@ -155,7 +193,7 @@ export function ApplicationDetailPage() {
                 }
             />
             {entitlements.is_free && (
-                <p className="mb-4 border border-mist bg-fog px-4 py-3 text-sm">
+                <p className="mb-4 rounded-xl border border-mist bg-fog px-4 py-3 text-sm">
                     Free plan: custom domains and email template edits require a paid plan.
                 </p>
             )}
@@ -165,7 +203,12 @@ export function ApplicationDetailPage() {
                         type="button"
                         key={item.id}
                         onClick={() => setTab(item.id)}
-                        className={`px-3 py-2.5 text-sm ${tab === item.id ? 'border-b-2 border-teal font-medium' : 'text-ink-soft/60'}`}
+                        className={cx(
+                            'px-3 py-2.5 text-sm transition-colors',
+                            tab === item.id
+                                ? 'border-b-2 border-teal font-medium text-ink'
+                                : 'text-ink-soft/60 hover:text-ink',
+                        )}
                     >
                         {item.label}
                     </button>
@@ -212,14 +255,19 @@ export function ApplicationDetailPage() {
                     <button
                         type="submit"
                         disabled={save.isPending}
-                        className="bg-ink px-4 py-2.5 text-sm font-semibold text-paper disabled:opacity-60"
+                        className={cx(
+                            btnPrimaryClass,
+                            'px-4 py-2.5 text-sm font-semibold text-paper',
+                        )}
                     >
                         {save.isPending ? 'Saving…' : 'Save changes'}
                     </button>
                 </div>
                 <aside className="xl:sticky xl:top-6 xl:self-start">
-                    <p className="mb-2 text-xs uppercase text-ink-soft/50">Live login preview</p>
-                    <div className="overflow-x-auto border border-mist">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-soft/65">
+                        Live login preview
+                    </p>
+                    <div className="overflow-x-auto rounded-xl border border-mist shadow-card">
                         <LoginBoxPreview
                             appName={draft.name || client.name}
                             logoUrl={draft.logoUrl}
@@ -237,6 +285,9 @@ export function ApplicationDetailPage() {
                             requireLegalAccept={draft.requireLegalAccept}
                             passwordPolicy={draft.passwordPolicy}
                             securityPolicy={draft.securityPolicy}
+                            loginMethods={draft.loginMethods}
+                            socialProviders={socialProviders}
+                            themeTokens={draft.loginThemeTokens}
                         />
                     </div>
                 </aside>

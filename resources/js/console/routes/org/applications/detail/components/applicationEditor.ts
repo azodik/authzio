@@ -3,11 +3,23 @@ import type {
     LoginLayout,
     LoginMethods,
     LoginTheme,
+    LoginThemeTokenValue,
     OAuthClient,
     PasswordPolicy,
     PlanEntitlements,
     SecurityPolicy,
 } from '@/types';
+
+export const defaultLoginThemeTokens: Record<string, LoginThemeTokenValue> = {
+    ink: { light: '#111827', dark: '#EDF2EF' },
+    muted: { light: '#5B6572', dark: '#A8B3AC' },
+    faint: { light: '#8B95A1', dark: '#7A8680' },
+    paper: { light: '#FFFFFF', dark: '#151C19' },
+    line: { light: '#E5E7EB', dark: '#2A3531' },
+    field: { light: '#F9FAFB', dark: '#1C2622' },
+    danger: { light: '#DC2626', dark: '#F97066' },
+    ok: { light: '#047857', dark: '#47CD89' },
+};
 
 export type EmailTemplateSummary = {
     id: string;
@@ -44,6 +56,7 @@ export type ApplicationDraft = {
     allowLocaleSwitch: boolean;
     loginLayout: LoginLayout;
     loginTheme: LoginTheme;
+    loginThemeTokens: Record<string, LoginThemeTokenValue>;
     passwordPolicy: PasswordPolicy;
     securityPolicy: SecurityPolicy;
     loginMethods: LoginMethods;
@@ -71,6 +84,10 @@ export function draftFromResponse(response: ApplicationResponse): ApplicationDra
         allowLocaleSwitch: client.allow_locale_switch ?? true,
         loginLayout: client.login_layout ?? 'form_right',
         loginTheme: client.login_theme ?? 'light',
+        loginThemeTokens:
+            client.login_theme_tokens && Object.keys(client.login_theme_tokens).length > 0
+                ? client.login_theme_tokens
+                : { ...defaultLoginThemeTokens },
         passwordPolicy: client.password_policy ?? response.defaults.password_policy,
         securityPolicy: client.security_policy ?? response.defaults.security_policy,
         loginMethods: client.login_methods ?? response.defaults.login_methods,
@@ -100,6 +117,7 @@ export function applicationPayload(draft: ApplicationDraft) {
         allow_locale_switch: draft.allowLocaleSwitch,
         login_layout: draft.loginLayout,
         login_theme: draft.loginTheme,
+        login_theme_tokens: draft.loginThemeTokens,
         password_policy: draft.passwordPolicy,
         security_policy: draft.securityPolicy,
         login_methods: draft.loginMethods,

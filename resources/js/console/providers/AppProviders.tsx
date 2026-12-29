@@ -38,7 +38,7 @@ export function AppProviders({ children }: AppProvidersProps) {
                 closeButton
                 toastOptions={{
                     classNames: {
-                        toast: 'border border-mist bg-paper-elevated text-ink shadow-none',
+                        toast: 'rounded-xl border border-mist bg-paper-elevated text-ink shadow-pop',
                         title: 'text-ink font-medium',
                         description: 'text-ink-soft/80',
                         success: 'border-success/30',

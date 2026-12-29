@@ -1,10 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
+import { Check, UserPlus } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '@/auth/AuthContext';
+import { AuthLayout } from '@/components/AuthLayout';
+import { PasswordField } from '@/components/PasswordField';
 import { useI18n } from '@/hooks/useI18n';
 import { ApiError } from '@/lib/api';
 import { captureRedirectFromSearchParams, peekPendingAuthRedirect } from '@/lib/authRedirect';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 
 export function RegisterPage() {
     const { user, loading, register } = useAuth();
@@ -78,153 +82,195 @@ export function RegisterPage() {
     }
     const loginTo = loginQuery.size > 0 ? `/login?${loginQuery.toString()}` : '/login';
 
+    const passwordChecks = [
+        {
+            key: 'length',
+            label: t('console.auth.password_req_length'),
+            met: password.length >= 12,
+        },
+        {
+            key: 'case',
+            label: t('console.auth.password_req_case'),
+            met: /[a-z]/.test(password) && /[A-Z]/.test(password),
+        },
+        {
+            key: 'number',
+            label: t('console.auth.password_req_number'),
+            met: /\d/.test(password),
+        },
+        {
+            key: 'symbol',
+            label: t('console.auth.password_req_symbol'),
+            met: /[^A-Za-z0-9]/.test(password),
+        },
+    ];
+
     return (
-        <div className="flex min-h-screen items-center justify-center bg-paper px-4">
-            <div className="w-full max-w-md border border-mist bg-paper-elevated p-8">
-                <div className="mb-8 flex items-center gap-2.5">
-                    <img src="/images/logo.svg" alt="" className="size-7" width={40} height={40} />
-                    <span className="font-display text-xl font-bold tracking-tight">Authzio</span>
-                </div>
+        <AuthLayout
+            icon={UserPlus}
+            title={t('console.auth.create_account')}
+            subtitle={t('console.auth.create_account_desc')}
+        >
+            <form className="mt-8 space-y-4" onSubmit={onSubmit} noValidate>
+                <label className="block text-sm">
+                    <span className="mb-1.5 block font-medium text-ink">
+                        {t('console.common.name')}
+                    </span>
+                    <input
+                        name="name"
+                        type="text"
+                        autoComplete="name"
+                        required
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                        className={cx(inputClass, 'w-full px-3 py-3 text-ink')}
+                    />
+                </label>
 
-                <h1 className="font-display text-2xl font-bold text-ink">
-                    {t('console.auth.create_account')}
-                </h1>
-                <p className="mt-2 text-sm text-ink-soft/65">
-                    {t('console.auth.create_account_desc')}
-                </p>
+                <label className="block text-sm">
+                    <span className="mb-1.5 block font-medium text-ink">
+                        {t('console.common.email')}
+                    </span>
+                    <input
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        className={cx(inputClass, 'w-full px-3 py-3 text-ink')}
+                    />
+                </label>
 
-                <form className="mt-8 space-y-4" onSubmit={onSubmit} noValidate>
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">
-                            {t('console.common.name')}
-                        </span>
-                        <input
-                            type="text"
-                            autoComplete="name"
-                            required
-                            value={name}
-                            onChange={(event) => setName(event.target.value)}
-                            className="w-full border border-mist bg-paper px-3 py-2.5 text-ink outline-none focus:border-teal"
-                        />
-                    </label>
+                <PasswordField
+                    label={t('console.common.password')}
+                    value={password}
+                    onChange={setPassword}
+                    autoComplete="new-password"
+                    hint={
+                        <div className="mt-2">
+                            <div className="flex items-center gap-1.5" aria-hidden="true">
+                                {passwordChecks.map((check) => (
+                                    <span
+                                        key={check.key}
+                                        className={`h-1 flex-1 rounded-full transition-colors ${
+                                            check.met ? 'bg-teal' : 'bg-mist'
+                                        }`}
+                                    />
+                                ))}
+                            </div>
+                            <ul className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-2">
+                                {passwordChecks.map((check) => (
+                                    <li
+                                        key={check.key}
+                                        className={`flex items-center gap-1.5 text-xs ${
+                                            check.met ? 'text-success' : 'text-ink-soft/65'
+                                        }`}
+                                    >
+                                        {check.met ? (
+                                            <Check
+                                                className="size-3.5 shrink-0"
+                                                strokeWidth={2.25}
+                                                aria-hidden="true"
+                                            />
+                                        ) : (
+                                            <span
+                                                aria-hidden="true"
+                                                className="size-1.5 shrink-0 rounded-full border border-mist"
+                                            />
+                                        )}
+                                        {check.label}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    }
+                />
 
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">
-                            {t('console.common.email')}
-                        </span>
-                        <input
-                            type="email"
-                            autoComplete="email"
-                            required
-                            value={email}
-                            onChange={(event) => setEmail(event.target.value)}
-                            className="w-full border border-mist bg-paper px-3 py-2.5 text-ink outline-none focus:border-teal"
-                        />
-                    </label>
+                <PasswordField
+                    label={t('console.auth.confirm_password')}
+                    value={passwordConfirmation}
+                    onChange={setPasswordConfirmation}
+                    autoComplete="new-password"
+                />
 
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">
-                            {t('console.common.password')}
-                        </span>
-                        <input
-                            type="password"
-                            autoComplete="new-password"
-                            required
-                            value={password}
-                            onChange={(event) => setPassword(event.target.value)}
-                            className="w-full border border-mist bg-paper px-3 py-2.5 text-ink outline-none focus:border-teal"
-                        />
-                        <span className="mt-1 block text-xs text-ink-soft/50">
-                            At least 12 characters with mixed case, numbers, and symbols.
-                        </span>
-                    </label>
-
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">Confirm password</span>
-                        <input
-                            type="password"
-                            autoComplete="new-password"
-                            required
-                            value={passwordConfirmation}
-                            onChange={(event) => setPasswordConfirmation(event.target.value)}
-                            className="w-full border border-mist bg-paper px-3 py-2.5 text-ink outline-none focus:border-teal"
-                        />
-                    </label>
-
-                    <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink-soft/80">
-                        <input
-                            type="checkbox"
-                            checked={acceptedTerms}
-                            onChange={(event) => setAcceptedTerms(event.target.checked)}
-                            className="peer sr-only"
-                            required
-                        />
-                        <span
-                            aria-hidden="true"
-                            className="mt-0.5 grid size-4 shrink-0 place-items-center border border-mist bg-paper peer-checked:border-teal peer-checked:bg-teal peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal"
-                        >
-                            <svg
-                                viewBox="0 0 12 12"
-                                aria-hidden="true"
-                                className={`size-2.5 text-paper ${acceptedTerms ? 'opacity-100' : 'opacity-0'}`}
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M2 6.5 4.5 9 10 3" />
-                            </svg>
-                        </span>
-                        <span className="leading-snug">
-                            {t('console.auth.accept_terms_prefix')}{' '}
-                            <a
-                                href="/privacy"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-medium text-teal hover:text-teal-deep"
-                                onClick={(event) => event.stopPropagation()}
-                            >
-                                {t('console.auth.privacy_policy')}
-                            </a>{' '}
-                            {t('console.auth.accept_terms_and')}{' '}
-                            <a
-                                href="/terms"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-medium text-teal hover:text-teal-deep"
-                                onClick={(event) => event.stopPropagation()}
-                            >
-                                {t('console.auth.terms_of_service')}
-                            </a>
-                            .
-                        </span>
-                    </label>
-
-                    {error !== null && (
-                        <p className="text-sm text-danger" role="alert">
-                            {error}
-                        </p>
-                    )}
-
-                    <button
-                        type="submit"
-                        disabled={registerMutation.isPending || !acceptedTerms}
-                        className="w-full bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-ink-soft disabled:opacity-60"
+                <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink-soft/80">
+                    <input
+                        name="acceptedTerms"
+                        type="checkbox"
+                        checked={acceptedTerms}
+                        onChange={(event) => setAcceptedTerms(event.target.checked)}
+                        className="peer sr-only"
+                        required
+                    />
+                    <span
+                        aria-hidden="true"
+                        className="mt-0.5 grid size-4 shrink-0 place-items-center rounded border border-mist bg-paper transition-colors peer-checked:border-teal peer-checked:bg-teal peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal"
                     >
-                        {registerMutation.isPending
-                            ? t('console.common.creating')
-                            : t('console.auth.create_account')}
-                    </button>
-                </form>
+                        <svg
+                            viewBox="0 0 12 12"
+                            aria-hidden="true"
+                            className={`size-2.5 text-paper ${acceptedTerms ? 'opacity-100' : 'opacity-0'}`}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <path d="M2 6.5 4.5 9 10 3" />
+                        </svg>
+                    </span>
+                    <span className="leading-snug">
+                        {t('console.auth.accept_terms_prefix')}{' '}
+                        <a
+                            href="/privacy"
+                            target="_blank"
+                            rel="noopener"
+                            className="text-teal hover:underline"
+                            onClick={(event) => event.stopPropagation()}
+                        >
+                            {t('console.auth.privacy_policy')}
+                        </a>{' '}
+                        {t('console.auth.accept_terms_and')}{' '}
+                        <a
+                            href="/terms"
+                            target="_blank"
+                            rel="noopener"
+                            className="text-teal hover:underline"
+                            onClick={(event) => event.stopPropagation()}
+                        >
+                            {t('console.auth.terms_of_service')}
+                        </a>
+                        .
+                    </span>
+                </label>
 
-                <p className="mt-6 text-sm text-ink-soft/60">
-                    {t('console.auth.have_account')}{' '}
-                    <Link to={loginTo} className="font-medium text-teal hover:text-teal-deep">
-                        {t('console.auth.sign_in')}
-                    </Link>
-                </p>
-            </div>
-        </div>
+                {error !== null && (
+                    <p className="text-sm text-danger" role="alert">
+                        {error}
+                    </p>
+                )}
+
+                <button
+                    type="submit"
+                    disabled={registerMutation.isPending || !acceptedTerms}
+                    className={cx(
+                        btnPrimaryClass,
+                        'w-full px-4 py-3 text-sm font-semibold text-paper',
+                    )}
+                >
+                    {registerMutation.isPending
+                        ? t('console.common.creating')
+                        : t('console.auth.create_account')}
+                </button>
+            </form>
+
+            <p className="mt-6 text-sm text-ink-soft/60">
+                {t('console.auth.have_account')}{' '}
+                <Link to={loginTo} className="font-medium text-teal hover:text-teal-deep">
+                    {t('console.auth.sign_in')}
+                </Link>
+            </p>
+        </AuthLayout>
     );
 }

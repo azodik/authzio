@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\OAuthAccessToken;
 use App\Services\Oidc\IssuerResolver;
 use App\Services\Oidc\OAuthTokenService;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
+#[Group('OAuth & OIDC protocol', description: 'OAuth 2.1 and OpenID Connect protocol endpoints for applications.', weight: 230)]
 class TokenController extends Controller
 {
     public function __construct(
@@ -17,6 +19,11 @@ class TokenController extends Controller
         private readonly OAuthTokenService $tokens,
     ) {}
 
+    /**
+     * Exchange an authorization code or refresh token.
+     *
+     * OAuth 2.1 token endpoint supporting authorization_code, refresh_token, and client_credentials grants. Authenticate the client with HTTP Basic or client credentials in the request body.
+     */
     public function token(Request $request): JsonResponse
     {
         $organization = $this->issuerResolver->resolveOrganization($request);
@@ -34,6 +41,11 @@ class TokenController extends Controller
         return response()->json($response);
     }
 
+    /**
+     * Get OpenID Connect user info.
+     *
+     * Returns claims for the user associated with the presented OAuth access token.
+     */
     public function userinfo(Request $request): JsonResponse
     {
         $organization = $this->issuerResolver->resolveOrganization($request);
@@ -72,6 +84,11 @@ class TokenController extends Controller
         return response()->json($claims);
     }
 
+    /**
+     * Revoke an OAuth token.
+     *
+     * Revokes an access or refresh token per RFC 7009.
+     */
     public function revoke(Request $request): JsonResponse
     {
         $input = $this->normalizeInput($request);
@@ -83,6 +100,11 @@ class TokenController extends Controller
         return response()->json(new \stdClass);
     }
 
+    /**
+     * Introspect an OAuth token.
+     *
+     * Returns whether an access or refresh token is active along with its metadata per RFC 7662.
+     */
     public function introspect(Request $request): JsonResponse
     {
         $organization = $this->issuerResolver->resolveOrganization($request);

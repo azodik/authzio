@@ -38,12 +38,12 @@
     <div class="mkt-shell grid gap-12 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16">
         <div>
             <h2 class="font-display text-2xl font-semibold tracking-tight text-ink">Credentials</h2>
-            <dl class="mt-8 space-y-5 text-sm">
+            <dl class="mt-8 space-y-5 rounded-2xl border border-mist bg-paper p-5 text-sm shadow-card sm:p-6">
                 <div>
                     <dt class="text-ink-soft/55">Email</dt>
                     <dd class="mt-1 font-mono text-base text-ink">{{ $demoEmail }}</dd>
                 </div>
-                <div>
+                <div class="border-t border-mist pt-5">
                     <dt class="text-ink-soft/55">Password</dt>
                     <dd class="mt-1 font-mono text-base text-ink">{{ $demoPassword }}</dd>
                 </div>

@@ -7,16 +7,17 @@ export const ACCOUNT_PATHS = {
 
 export function orgPath(orgId: string, segment = ''): string {
     const suffix = segment === '' ? '' : segment.startsWith('/') ? segment : `/${segment}`;
-    return `/${orgId}${suffix}`;
+    return `/org/${orgId}${suffix}`;
 }
 
 export function appPath(orgId: string, appId: string, segment = ''): string {
     const suffix = segment === '' ? '' : segment.startsWith('/') ? segment : `/${segment}`;
-    return `/${orgId}/${appId}${suffix}`;
+    return `/org/${orgId}/apps/${appId}${suffix}`;
 }
 
 /** Route segments reserved for org-level pages (not treated as application IDs). */
 export const ORG_ROUTE_SEGMENTS = new Set([
+    'apps',
     'applications',
     'members',
     'roles',
@@ -28,6 +29,7 @@ export const ORG_ROUTE_SEGMENTS = new Set([
     'billing',
     'users',
     'audit-logs',
+    'api-keys',
 ]);
 
 /** Top-level account routes (Global mode). */
