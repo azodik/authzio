@@ -1,5 +1,6 @@
 <?php
 
+use Dedoc\Scramble\OpenApiVersion;
 use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 
@@ -15,7 +16,7 @@ return [
         'store' => 'file',
     ],
 
-    'openapi_version' => \Dedoc\Scramble\OpenApiVersion::V3_1,
+    'openapi_version' => OpenApiVersion::V3_1,
 
     'info' => [
         'version' => env('API_VERSION', '0.0.2'),
