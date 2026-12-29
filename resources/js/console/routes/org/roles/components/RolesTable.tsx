@@ -11,9 +11,9 @@ export function RolesTable({ roles, canWrite, onEdit }: RolesTableProps) {
     const { t } = useI18n();
 
     return (
-        <div className="overflow-x-auto border border-mist">
+        <div className="overflow-x-auto rounded-xl border border-mist bg-paper-elevated shadow-card">
             <table className="w-full text-left text-sm">
-                <thead className="border-b border-mist bg-fog text-ink-soft/70">
+                <thead className="border-b border-mist bg-fog/60 text-xs uppercase tracking-wide text-ink-soft/70">
                     <tr>
                         <th className="px-4 py-3 font-medium">{t('console.common.role')}</th>
                         <th className="px-4 py-3 font-medium">{t('console.common.members')}</th>
@@ -23,12 +23,12 @@ export function RolesTable({ roles, canWrite, onEdit }: RolesTableProps) {
                         <th className="px-4 py-3 font-medium" />
                     </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-mist">
                     {roles.map((role) => (
-                        <tr key={role.id} className="border-b border-fog last:border-0">
+                        <tr key={role.id} className="transition-colors hover:bg-fog/40">
                             <td className="px-4 py-3">
                                 <p className="font-medium text-ink">{role.name}</p>
-                                <p className="text-xs text-ink-soft/55">
+                                <p className="text-xs text-ink-soft/65">
                                     {role.is_owner
                                         ? t('console.page.roles.kind_owner')
                                         : role.is_system

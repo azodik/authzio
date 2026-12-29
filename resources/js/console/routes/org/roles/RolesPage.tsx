@@ -3,12 +3,14 @@ import { Plus, Shield } from 'lucide-react';
 import { type FormEvent, useCallback, useMemo, useState } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
+import { SkeletonRows } from '@/components/Skeleton';
 import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useI18n } from '@/hooks/useI18n';
 import { apiGet, apiPost, apiPut } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 import type { Permission, Role } from '@/types';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
 import { RolesTable } from './components/RolesTable';
@@ -184,7 +186,10 @@ export function RolesPage() {
                         <button
                             type="button"
                             onClick={startCreate}
-                            className="inline-flex items-center gap-2 bg-ink px-3.5 py-2 text-sm font-medium text-paper hover:bg-ink-soft"
+                            className={cx(
+                                btnPrimaryClass,
+                                'inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-paper',
+                            )}
                         >
                             <Plus className="size-4" strokeWidth={1.75} />
                             {t('console.page.roles.create')}
@@ -200,7 +205,10 @@ export function RolesPage() {
             )}
 
             {formOpen && canWrite && (
-                <form onSubmit={onSubmit} className="mb-8 border border-mist bg-paper-elevated p-6">
+                <form
+                    onSubmit={onSubmit}
+                    className="mb-8 rounded-xl border border-mist bg-paper-elevated p-6 shadow-card"
+                >
                     <h2 className="font-display text-lg font-semibold text-ink">
                         {editingId ? t('console.page.roles.edit') : t('console.page.roles.new')}
                     </h2>
@@ -216,7 +224,7 @@ export function RolesPage() {
                                 required
                                 value={name}
                                 onChange={(event) => setName(event.target.value)}
-                                className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                className={cx(inputClass, 'w-full px-3 py-2.5')}
                             />
                         </label>
                         <label className="text-sm">
@@ -226,7 +234,7 @@ export function RolesPage() {
                             <input
                                 value={description}
                                 onChange={(event) => setDescription(event.target.value)}
-                                className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                className={cx(inputClass, 'w-full px-3 py-2.5')}
                             />
                         </label>
                     </div>
@@ -237,7 +245,10 @@ export function RolesPage() {
                             const state = groupState(slugs);
 
                             return (
-                                <div key={group} className="border border-mist bg-paper">
+                                <div
+                                    key={group}
+                                    className="overflow-hidden rounded-xl border border-mist bg-paper"
+                                >
                                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-mist bg-fog/60 px-3 py-2.5">
                                         <label className="flex items-center gap-2 text-sm font-semibold text-ink">
                                             <input
@@ -253,7 +264,7 @@ export function RolesPage() {
                                                 }
                                             />
                                             {labelForGroup(group)}
-                                            <span className="font-normal text-ink-soft/50">
+                                            <span className="font-normal text-ink-soft/65">
                                                 ({permissions.length})
                                             </span>
                                         </label>
@@ -267,7 +278,7 @@ export function RolesPage() {
                                             </button>
                                             <button
                                                 type="button"
-                                                className="text-ink-soft/55 hover:text-ink"
+                                                className="text-ink-soft/65 hover:text-ink"
                                                 onClick={() => setGroupSelected(slugs, false)}
                                             >
                                                 {t('console.common.clear')}
@@ -278,7 +289,7 @@ export function RolesPage() {
                                         {permissions.map((permission) => (
                                             <label
                                                 key={permission.id}
-                                                className="flex items-start gap-2 border border-mist bg-paper-elevated px-3 py-2.5 text-sm"
+                                                className="flex items-start gap-2 rounded-lg border border-mist bg-paper-elevated px-3 py-2.5 text-sm transition-colors hover:bg-fog/60"
                                             >
                                                 <input
                                                     type="checkbox"
@@ -295,7 +306,7 @@ export function RolesPage() {
                                                         {permission.name}
                                                     </span>
                                                     {permission.description ? (
-                                                        <span className="mt-0.5 block text-xs text-ink-soft/55">
+                                                        <span className="mt-0.5 block text-xs text-ink-soft/65">
                                                             {permission.description}
                                                         </span>
                                                     ) : null}
@@ -312,7 +323,10 @@ export function RolesPage() {
                         <button
                             type="submit"
                             disabled={saveRole.isPending}
-                            className="bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright disabled:opacity-60"
+                            className={cx(
+                                btnPrimaryClass,
+                                'px-4 py-2.5 text-sm font-semibold text-paper',
+                            )}
                         >
                             {saveRole.isPending
                                 ? t('console.common.saving')
@@ -326,7 +340,7 @@ export function RolesPage() {
                                 setShowCreate(false);
                                 setEditingId(null);
                             }}
-                            className="px-4 py-2.5 text-sm text-ink-soft/70 hover:text-ink"
+                            className="rounded-lg px-4 py-2.5 text-sm text-ink-soft/70 transition-colors hover:bg-fog hover:text-ink"
                         >
                             {t('console.common.cancel')}
                         </button>
@@ -334,7 +348,9 @@ export function RolesPage() {
                 </form>
             )}
 
-            {roles.length === 0 ? (
+            {rolesQuery.isLoading ? (
+                <SkeletonRows rows={4} />
+            ) : roles.length === 0 ? (
                 <EmptyState
                     icon={Shield}
                     title={t('console.page.roles.empty_title')}

@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
@@ -9,18 +11,27 @@
     --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
 
-    --color-ink: #0a1210;
-    --color-ink-soft: #24312c;
-    --color-paper: #f5f6f4;
-    --color-paper-elevated: #fcfcfb;
-    --color-mist: #d5dbd6;
-    --color-fog: #e9ece8;
-    --color-teal: #0a6565;
-    --color-teal-deep: #074848;
-    --color-teal-bright: #0e8585;
+    --color-ink: #0d1512;
+    --color-ink-soft: #3a4741;
+    --color-paper: #f6f7f6;
+    --color-paper-elevated: #ffffff;
+    --color-mist: #dfe4e1;
+    --color-fog: #ecefef;
+    --color-teal: #0b6e6a;
+    --color-teal-deep: #08534f;
+    --color-teal-bright: #0f8a84;
+    --color-brand-deep: #08534f;
+    --color-brand: #0b6e6a;
+    --color-brand-bright: #0f8a84;
     --color-sand: #b8a88a;
-    --color-danger: #b42318;
-    --color-success: #067647;
+    --color-danger: #c0362c;
+    --color-success: #0a7d4b;
+
+    --shadow-card:
+        inset 0 1px 0 color-mix(in oklab, var(--color-ink) 6%, transparent),
+        0 1px 2px rgb(13 21 18 / 0.05), 0 1px 3px rgb(13 21 18 / 0.04);
+    --shadow-pop: 0 4px 12px -2px rgb(13 21 18 / 0.08), 0 12px 32px -8px rgb(13 21 18 / 0.12);
+    --shadow-overlay: 0 8px 24px -6px rgb(13 21 18 / 0.16), 0 24px 64px -16px rgb(13 21 18 / 0.2);
 
     --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
@@ -32,6 +43,7 @@
 
     body {
         @apply bg-paper text-ink font-sans antialiased;
+        text-rendering: optimizeLegibility;
     }
 
     ::selection {
@@ -39,18 +51,24 @@
     }
 
     html.dark {
-        --color-ink: #edf2ef;
-        --color-ink-soft: #c5d0c9;
-        --color-paper: #0e1412;
-        --color-paper-elevated: #151c19;
-        --color-mist: #2a3531;
-        --color-fog: #1c2622;
-        --color-teal: #2aa8a8;
-        --color-teal-deep: #1d8585;
-        --color-teal-bright: #3bc0c0;
+        --color-ink: #e9efec;
+        --color-ink-soft: #aebdb6;
+        --color-paper: #0c1110;
+        --color-paper-elevated: #131a18;
+        --color-mist: #26302c;
+        --color-fog: #1a2320;
+        --color-teal: #33b3ab;
+        --color-teal-deep: #25958e;
+        --color-teal-bright: #47c9c1;
         --color-sand: #a89978;
-        --color-danger: #f97066;
-        --color-success: #47cd89;
+        --color-danger: #f4776b;
+        --color-success: #4fd698;
+
+        --shadow-card:
+            inset 0 1px 0 color-mix(in oklab, var(--color-ink) 8%, transparent),
+            0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px rgb(0 0 0 / 0.24);
+        --shadow-pop: 0 4px 12px -2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.48);
+        --shadow-overlay: 0 8px 24px -6px rgb(0 0 0 / 0.5), 0 24px 64px -16px rgb(0 0 0 / 0.6);
         color-scheme: dark;
     }
 }
@@ -77,19 +95,19 @@
     }
 
     .mkt-btn-primary {
-        @apply inline-flex items-center justify-center bg-teal px-5 py-3 text-sm font-semibold text-paper transition-[background-color,transform] duration-200 hover:bg-teal-bright active:translate-y-px;
+        @apply inline-flex items-center justify-center rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-paper shadow-card transition-[background-color,transform,box-shadow] duration-200 hover:bg-teal-bright hover:shadow-pop active:translate-y-px;
     }
 
     .mkt-btn-secondary {
-        @apply inline-flex items-center justify-center border border-mist bg-paper-elevated px-5 py-3 text-sm font-semibold text-ink transition-[background-color,border-color,transform] duration-200 hover:border-ink/25 hover:bg-fog active:translate-y-px;
+        @apply inline-flex items-center justify-center rounded-xl border border-mist bg-paper-elevated px-5 py-3 text-sm font-semibold text-ink shadow-card transition-[background-color,border-color,transform,box-shadow] duration-200 hover:border-ink/25 hover:bg-fog hover:shadow-pop active:translate-y-px;
     }
 
     .mkt-btn-on-dark {
-        @apply inline-flex items-center justify-center border border-paper/30 bg-transparent px-5 py-3 text-sm font-semibold text-paper transition-colors hover:bg-paper/10;
+        @apply inline-flex items-center justify-center rounded-xl border border-paper/30 bg-transparent px-5 py-3 text-sm font-semibold text-paper transition-colors hover:bg-paper/10;
     }
 
     .mkt-btn-dark {
-        @apply inline-flex items-center justify-center bg-ink px-5 py-3 text-sm font-semibold text-paper transition-[background-color,transform] duration-200 hover:bg-ink-soft active:translate-y-px;
+        @apply inline-flex items-center justify-center rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-paper transition-[background-color,transform] duration-200 hover:bg-ink-soft active:translate-y-px;
     }
 
     .mkt-surface {
@@ -120,18 +138,18 @@
     }
 
     .mkt-frame {
-        @apply overflow-hidden border border-mist bg-paper-elevated;
+        @apply overflow-hidden rounded-2xl border border-mist bg-paper-elevated shadow-card;
     }
 
     .mkt-screen {
-        @apply overflow-hidden border border-mist bg-ink/[0.03];
+        @apply overflow-hidden rounded-2xl border border-mist bg-ink/[0.03];
         box-shadow:
             0 0 0 1px color-mix(in oklab, var(--color-mist) 55%, transparent),
             0 24px 48px -28px color-mix(in oklab, var(--color-ink) 18%, transparent);
     }
 
     .mkt-faq-icon {
-        @apply inline-flex size-7 items-center justify-center border border-mist bg-paper font-sans text-lg leading-none;
+        @apply inline-flex size-7 items-center justify-center rounded-lg border border-mist bg-paper font-sans text-lg leading-none;
     }
 
     .legal-prose h2 {

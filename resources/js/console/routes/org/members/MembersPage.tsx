@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
+import { SkeletonRows } from '@/components/Skeleton';
 import {
     useInviteMemberMutation,
     useMembersQuery,
@@ -93,7 +94,7 @@ export function MembersPage() {
                         <button
                             type="button"
                             onClick={() => setShowInvite((value) => !value)}
-                            className="inline-flex items-center gap-2 bg-ink px-3.5 py-2 text-sm font-medium text-paper hover:bg-ink-soft"
+                            className="inline-flex items-center gap-2 rounded-lg bg-teal px-3.5 py-2 text-sm font-medium text-paper shadow-sm transition-colors hover:bg-teal-bright focus-visible:ring-2 focus-visible:ring-teal/40 focus-visible:ring-offset-1 focus-visible:ring-offset-paper focus-visible:outline-none"
                         >
                             <Plus className="size-4" strokeWidth={1.75} />
                             {t('console.common.invite')}
@@ -121,22 +122,26 @@ export function MembersPage() {
                 <h2 className="mb-3 font-display text-base font-semibold text-ink">
                     {t('console.page.members.active')}
                 </h2>
-                <MembersTable
-                    members={membersQuery.data?.members ?? []}
-                    roles={roles}
-                    canManageRoles={canManageRoles}
-                    canRemove={canRemove}
-                    busy={updateRole.isPending || removeMember.isPending}
-                    onChangeRole={(memberId, roleId) =>
-                        updateRole.mutate({ memberId, role_id: roleId })
-                    }
-                    onRemove={(memberId) => {
-                        const member = (membersQuery.data?.members ?? []).find(
-                            (item) => item.id === memberId,
-                        );
-                        setRemoveTarget(member ?? null);
-                    }}
-                />
+                {membersQuery.isLoading ? (
+                    <SkeletonRows rows={4} />
+                ) : (
+                    <MembersTable
+                        members={membersQuery.data?.members ?? []}
+                        roles={roles}
+                        canManageRoles={canManageRoles}
+                        canRemove={canRemove}
+                        busy={updateRole.isPending || removeMember.isPending}
+                        onChangeRole={(memberId, roleId) =>
+                            updateRole.mutate({ memberId, role_id: roleId })
+                        }
+                        onRemove={(memberId) => {
+                            const member = (membersQuery.data?.members ?? []).find(
+                                (item) => item.id === memberId,
+                            );
+                            setRemoveTarget(member ?? null);
+                        }}
+                    />
+                )}
             </section>
             <InvitationsList
                 title={t('console.page.members.pending')}

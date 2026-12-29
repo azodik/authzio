@@ -19,9 +19,9 @@ export function ApplicationsTable({
     const { t } = useI18n();
 
     return (
-        <div className="overflow-x-auto border border-mist">
+        <div className="overflow-x-auto rounded-xl border border-mist bg-paper-elevated shadow-card">
             <table className="w-full text-left text-sm">
-                <thead className="border-b border-mist bg-fog text-ink-soft/70">
+                <thead className="border-b border-mist bg-fog/60 text-xs uppercase tracking-wide text-ink-soft/70">
                     <tr>
                         <th className="px-4 py-3 font-medium">{t('console.common.name')}</th>
                         <th className="px-4 py-3 font-medium">{t('console.common.type')}</th>
@@ -34,9 +34,9 @@ export function ApplicationsTable({
                         <th className="px-4 py-3 font-medium" />
                     </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-mist">
                     {clients.map((client) => (
-                        <tr key={client.id} className="border-b border-fog last:border-0">
+                        <tr key={client.id} className="transition-colors hover:bg-fog/40">
                             <td className="px-4 py-3">
                                 <Link
                                     to={appHome(client.id)}
@@ -46,7 +46,7 @@ export function ApplicationsTable({
                                     {client.name}
                                 </Link>
                                 {client.description !== null && (
-                                    <p className="text-xs text-ink-soft/55">{client.description}</p>
+                                    <p className="text-xs text-ink-soft/65">{client.description}</p>
                                 )}
                             </td>
                             <td className="px-4 py-3 capitalize text-ink-soft/70">
@@ -57,7 +57,7 @@ export function ApplicationsTable({
                             </td>
                             <td className="px-4 py-3">
                                 <span
-                                    className="inline-block size-3 border border-mist"
+                                    className="inline-block size-3 rounded border border-mist"
                                     style={{ backgroundColor: client.primary_color || '#0F766E' }}
                                     title={client.primary_color || undefined}
                                 />

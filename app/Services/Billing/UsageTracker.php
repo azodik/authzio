@@ -88,6 +88,74 @@ class UsageTracker
     }
 
     /**
+     * Interactive sign-in events (end-user or console login), excluding token issuance.
+     *
+     * @return list<string>
+     */
+    public static function signInEventTypes(): array
+    {
+        return [
+            UsageEventType::UserAuthenticated->value,
+            UsageEventType::ConsoleLogin->value,
+        ];
+    }
+
+    /**
+     * Distinct users with a sign-in event in the trailing N days (rolling window).
+     */
+    public function activeUsersWithin(Organization $organization, int $days): int
+    {
+        $tz = config('billing.mau.timezone', 'UTC');
+        $end = CarbonImmutable::now($tz)->startOfDay();
+        $start = $end->subDays($days - 1);
+
+        return (int) UsageEvent::query()
+            ->where('organization_id', $organization->id)
+            ->whereIn('event_type', self::signInEventTypes())
+            ->whereDate('occurred_on', '>=', $start->toDateString())
+            ->whereDate('occurred_on', '<=', $end->toDateString())
+            ->distinct()
+            ->count('subject_key');
+    }
+
+    /**
+     * Zero-filled per-day sign-in counts for the trailing N days.
+     *
+     * @return list<array{date: string, count: int}>
+     */
+    public function dailySignIns(Organization $organization, int $days = 30): array
+    {
+        $tz = config('billing.mau.timezone', 'UTC');
+        $end = CarbonImmutable::now($tz)->startOfDay();
+        $start = $end->subDays($days - 1);
+
+        $rows = UsageEvent::query()
+            ->select([
+                'occurred_on',
+                DB::raw('count(*) as sign_ins'),
+            ])
+            ->where('organization_id', $organization->id)
+            ->whereIn('event_type', self::signInEventTypes())
+            ->whereDate('occurred_on', '>=', $start->toDateString())
+            ->whereDate('occurred_on', '<=', $end->toDateString())
+            ->groupBy('occurred_on')
+            ->orderBy('occurred_on')
+            ->get()
+            ->keyBy(fn ($row) => CarbonImmutable::parse($row->occurred_on)->toDateString());
+
+        $series = [];
+        for ($cursor = $start; $cursor->lte($end); $cursor = $cursor->addDay()) {
+            $key = $cursor->toDateString();
+            $series[] = [
+                'date' => $key,
+                'count' => (int) ($rows->get($key)->sign_ins ?? 0),
+            ];
+        }
+
+        return $series;
+    }
+
+    /**
      * Distinct users with a qualifying auth event in the month (MAU).
      */
     public function monthlyActiveUsers(Organization $organization, ?CarbonImmutable $month = null): int

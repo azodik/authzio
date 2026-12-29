@@ -8,6 +8,7 @@ import { useDemoPolicy } from '@/hooks/useDemoPolicy';
 import { useI18n } from '@/hooks/useI18n';
 import { apiDelete, apiGet, apiPost, apiUpload } from '@/lib/api';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, btnSecondaryClass, cx, inputClass } from '@/lib/ui';
 import type { AuthUser } from '@/types';
 
 type MfaSetup = {
@@ -230,11 +231,11 @@ export function SettingsPage() {
 
             <div className="max-w-2xl space-y-6">
                 {(avatarLocked || mfaLocked || linkedLocked) && (
-                    <p className="border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
+                    <p className="rounded-xl border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
                         {t('console.page.settings.demo_locked')}
                     </p>
                 )}
-                <section className="border border-mist bg-paper-elevated p-6">
+                <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
                     <h2 className="font-display text-base font-semibold text-ink">
                         {t('console.page.settings.account')}
                     </h2>
@@ -244,7 +245,7 @@ export function SettingsPage() {
                             <img
                                 src={user.avatar_url}
                                 alt=""
-                                className="size-16 rounded-full object-cover border border-mist"
+                                className="size-16 rounded-full border border-mist object-cover"
                             />
                         ) : (
                             <span className="inline-flex size-16 items-center justify-center rounded-full bg-teal text-lg font-semibold text-paper">
@@ -257,7 +258,10 @@ export function SettingsPage() {
                                     type="button"
                                     disabled={uploading || avatarLocked}
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="border border-mist bg-paper px-3 py-2 text-sm text-ink hover:border-ink/25 disabled:opacity-50"
+                                    className={cx(
+                                        btnSecondaryClass,
+                                        'px-3 py-2 text-sm text-ink disabled:opacity-50',
+                                    )}
                                 >
                                     {uploading
                                         ? t('console.page.settings.uploading')
@@ -270,13 +274,13 @@ export function SettingsPage() {
                                         onClick={() => {
                                             void onRemoveAvatar();
                                         }}
-                                        className="px-3 py-2 text-sm text-ink-soft/65 hover:text-danger disabled:opacity-50"
+                                        className="rounded-lg px-3 py-2 text-sm text-ink-soft/65 transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50"
                                     >
                                         {t('console.page.settings.remove_avatar')}
                                     </button>
                                 ) : null}
                             </div>
-                            <p className="text-xs text-ink-soft/55">
+                            <p className="text-xs text-ink-soft/65">
                                 {t('console.page.settings.avatar_hint')}
                             </p>
                             <input
@@ -316,7 +320,7 @@ export function SettingsPage() {
                 {(linkedAccountsQuery.data?.accounts.length ?? 0) > 0 ||
                 linkedAccountsQuery.data?.providers.google ||
                 linkedAccountsQuery.data?.providers.github ? (
-                    <section className="border border-mist bg-paper-elevated p-6">
+                    <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
                         <h2 className="font-display text-base font-semibold text-ink">
                             {t('console.page.settings.linked_accounts')}
                         </h2>
@@ -327,13 +331,13 @@ export function SettingsPage() {
                             {(linkedAccountsQuery.data?.accounts ?? []).map((account) => (
                                 <li
                                     key={account.provider}
-                                    className="flex flex-wrap items-center justify-between gap-3 border border-mist bg-paper px-4 py-3"
+                                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-mist bg-paper px-4 py-3"
                                 >
                                     <div>
                                         <p className="text-sm font-medium text-ink">
                                             {account.label}
                                         </p>
-                                        <p className="text-xs text-ink-soft/55">
+                                        <p className="text-xs text-ink-soft/65">
                                             {account.linked
                                                 ? (account.provider_email ??
                                                   t('console.page.settings.linked_connected'))
@@ -349,14 +353,14 @@ export function SettingsPage() {
                                                 unlinkMutation.isPending
                                             }
                                             onClick={() => unlinkMutation.mutate(account.provider)}
-                                            className="border border-mist px-3 py-2 text-sm text-danger hover:bg-danger/5 disabled:opacity-50"
+                                            className="rounded-lg border border-danger/40 px-3 py-2 text-sm text-danger transition-colors hover:bg-danger/5 disabled:opacity-50"
                                         >
                                             {t('console.page.settings.linked_disconnect')}
                                         </button>
                                     ) : account.enabled ? (
                                         <a
                                             href={`/console/auth/${account.provider}/redirect?intent=link`}
-                                            className={`border border-mist px-3 py-2 text-sm font-medium text-ink hover:bg-fog ${
+                                            className={`rounded-lg border border-mist px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-fog ${
                                                 linkedLocked ? 'pointer-events-none opacity-50' : ''
                                             }`}
                                             aria-disabled={linkedLocked}
@@ -372,7 +376,7 @@ export function SettingsPage() {
 
                 <section
                     id="authenticator"
-                    className="scroll-mt-8 border border-mist bg-paper-elevated p-6"
+                    className="scroll-mt-8 rounded-xl border border-mist bg-paper-elevated p-6 shadow-card"
                 >
                     <h2 className="font-display text-base font-semibold text-ink">
                         {t('console.page.settings.authenticator_title')}
@@ -388,7 +392,10 @@ export function SettingsPage() {
                             onClick={() => {
                                 void beginMfaSetup();
                             }}
-                            className="mt-5 bg-ink px-4 py-2.5 text-sm font-semibold text-paper hover:bg-ink-soft disabled:opacity-60"
+                            className={cx(
+                                btnPrimaryClass,
+                                'mt-5 px-4 py-2.5 text-sm font-semibold text-paper',
+                            )}
                         >
                             {mfaBusy
                                 ? t('console.page.settings.starting')
@@ -400,7 +407,7 @@ export function SettingsPage() {
                         <div className="mt-5 space-y-4">
                             <TrustedHtml
                                 html={setup.qr_svg}
-                                className="inline-block border border-mist bg-paper p-3 [&_svg]:block"
+                                className="inline-block rounded-lg border border-mist bg-paper p-3 [&_svg]:block"
                             />
                             <p className="text-sm text-ink-soft/70">
                                 {t('console.page.settings.manual_secret')}{' '}
@@ -418,14 +425,20 @@ export function SettingsPage() {
                                         required
                                         value={confirmCode}
                                         onChange={(event) => setConfirmCode(event.target.value)}
-                                        className="w-full border border-mist bg-paper px-3 py-2.5 text-ink tracking-widest outline-none focus:border-teal"
+                                        className={cx(
+                                            inputClass,
+                                            'w-full px-3 py-2.5 text-ink tracking-widest',
+                                        )}
                                     />
                                 </label>
                                 <div className="flex flex-wrap gap-2">
                                     <button
                                         type="submit"
                                         disabled={mfaBusy || mfaLocked}
-                                        className="bg-ink px-4 py-2.5 text-sm font-semibold text-paper hover:bg-ink-soft disabled:opacity-60"
+                                        className={cx(
+                                            btnPrimaryClass,
+                                            'px-4 py-2.5 text-sm font-semibold text-paper',
+                                        )}
                                     >
                                         {mfaBusy
                                             ? t('console.page.settings.confirming')
@@ -438,7 +451,10 @@ export function SettingsPage() {
                                             setSetup(null);
                                             setConfirmCode('');
                                         }}
-                                        className="border border-mist px-4 py-2.5 text-sm text-ink-soft"
+                                        className={cx(
+                                            btnSecondaryClass,
+                                            'px-4 py-2.5 text-sm text-ink-soft',
+                                        )}
                                     >
                                         {t('console.common.cancel')}
                                     </button>
@@ -460,14 +476,14 @@ export function SettingsPage() {
                                         required
                                         value={disableCode}
                                         onChange={(event) => setDisableCode(event.target.value)}
-                                        className="w-full border border-mist bg-paper px-3 py-2.5 text-ink outline-none focus:border-teal"
+                                        className={cx(inputClass, 'w-full px-3 py-2.5 text-ink')}
                                     />
                                 </label>
                                 <div className="flex flex-wrap gap-2">
                                     <button
                                         type="submit"
                                         disabled={mfaBusy || mfaLocked}
-                                        className="border border-danger/40 px-4 py-2.5 text-sm font-semibold text-danger hover:bg-danger/5 disabled:opacity-60"
+                                        className="rounded-lg border border-danger/40 px-4 py-2.5 text-sm font-semibold text-danger transition-colors hover:bg-danger/5 disabled:opacity-60"
                                     >
                                         {t('console.page.settings.disable_mfa')}
                                     </button>
@@ -477,7 +493,10 @@ export function SettingsPage() {
                                         onClick={() => {
                                             void regenerateRecoveryCodes();
                                         }}
-                                        className="border border-mist px-4 py-2.5 text-sm text-ink"
+                                        className={cx(
+                                            btnSecondaryClass,
+                                            'px-4 py-2.5 text-sm text-ink',
+                                        )}
                                     >
                                         {t('console.page.settings.regenerate_recovery')}
                                     </button>
@@ -487,7 +506,7 @@ export function SettingsPage() {
                     ) : null}
 
                     {recoveryCodes !== null ? (
-                        <div className="mt-5 border border-teal/30 bg-teal/5 p-4">
+                        <div className="mt-5 rounded-xl border border-teal/30 bg-teal/5 p-4">
                             <p className="text-sm font-semibold text-ink">
                                 {t('console.page.settings.store_recovery')}
                             </p>

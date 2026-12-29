@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
+import { SkeletonRows } from '@/components/Skeleton';
 import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useI18n } from '@/hooks/useI18n';
 import { useWorkspacePaths } from '@/hooks/useWorkspacePaths';
@@ -11,6 +12,7 @@ import { apiGet, apiPost } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 import type { OidcSettings } from '@/types';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
 
@@ -126,7 +128,7 @@ export function OidcPage() {
                 description={`Issuer endpoints and JWKS for ${organization.name}, with client ${activeApp.name}.`}
             />
 
-            <div className="mb-6 border border-mist bg-fog/50 p-4 text-sm text-ink-soft/75">
+            <div className="mb-6 rounded-xl border border-mist bg-fog/50 p-4 text-sm text-ink-soft/75">
                 <p>
                     <span className="font-medium text-ink">Client ID:</span>{' '}
                     <code className="font-mono text-xs">{activeApp.id}</code>
@@ -150,10 +152,10 @@ export function OidcPage() {
             )}
 
             {settings === null ? (
-                <p className="text-sm text-ink-soft/60">{t('console.loading')}</p>
+                <SkeletonRows rows={5} />
             ) : (
                 <>
-                    <section className="border border-mist bg-paper-elevated p-6">
+                    <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
                         <h2 className="font-display text-lg font-semibold text-ink">Issuer</h2>
                         <p className="mt-1 text-sm text-ink-soft/65">
                             Resolved from your primary domain / Authzio subdomain.
@@ -175,9 +177,9 @@ export function OidcPage() {
                             />
                         </dl>
                         {activeApp.redirect_uris[0] ? (
-                            <div className="mt-5 border border-mist bg-fog p-4">
+                            <div className="mt-5 rounded-lg border border-mist bg-fog p-4">
                                 <p className="text-sm font-medium text-ink">Sample authorize URL</p>
-                                <p className="mt-1 text-xs text-ink-soft/55">
+                                <p className="mt-1 text-xs text-ink-soft/65">
                                     No spaces between params. Encode spaces inside values (e.g.
                                     scope) as <code>%20</code>.
                                 </p>
@@ -199,17 +201,17 @@ export function OidcPage() {
                                 />
                             </div>
                         ) : (
-                            <p className="mt-4 text-xs text-ink-soft/50">
+                            <p className="mt-4 text-xs text-ink-soft/65">
                                 Add a redirect URI on the app to generate a sample authorize URL.
                             </p>
                         )}
-                        <p className="mt-4 text-xs text-ink-soft/50">
+                        <p className="mt-4 text-xs text-ink-soft/65">
                             Point app OIDC libraries at the discovery URL. Use subdomain host (e.g.
                             demo-org.authzio.test) for tenant-correct issuer resolution.
                         </p>
                     </section>
 
-                    <section className="mt-8 border border-mist bg-paper-elevated p-6">
+                    <section className="mt-8 rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
                         <div className="flex flex-wrap items-start justify-between gap-4">
                             <div>
                                 <h2 className="font-display text-lg font-semibold text-ink">
@@ -226,16 +228,19 @@ export function OidcPage() {
                                 onClick={() => {
                                     void onGenerate();
                                 }}
-                                className="inline-flex items-center gap-2 bg-ink px-3.5 py-2 text-sm font-medium text-paper hover:bg-ink-soft disabled:opacity-60"
+                                className={cx(
+                                    btnPrimaryClass,
+                                    'inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-paper',
+                                )}
                             >
                                 <RefreshCw className="size-4" strokeWidth={1.75} />
                                 Rotate / generate
                             </button>
                         </div>
 
-                        <div className="mt-5 overflow-x-auto border border-mist">
+                        <div className="mt-5 overflow-x-auto rounded-xl border border-mist">
                             <table className="w-full text-left text-sm">
-                                <thead className="border-b border-mist bg-fog text-ink-soft/70">
+                                <thead className="border-b border-mist bg-fog/60 text-xs uppercase tracking-wide text-ink-soft/70">
                                     <tr>
                                         <th className="px-4 py-3 font-medium">kid</th>
                                         <th className="px-4 py-3 font-medium">alg</th>
@@ -243,11 +248,11 @@ export function OidcPage() {
                                         <th className="px-4 py-3 font-medium">Source</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className="divide-y divide-mist">
                                     {settings.keys.map((key) => (
                                         <tr
                                             key={key.id}
-                                            className="border-b border-fog last:border-0"
+                                            className="transition-colors hover:bg-fog/40"
                                         >
                                             <td className="px-4 py-3 font-mono text-xs text-ink">
                                                 {key.kid}
@@ -259,7 +264,7 @@ export function OidcPage() {
                                                 {key.is_active ? (
                                                     <span className="text-teal">Active</span>
                                                 ) : (
-                                                    <span className="text-ink-soft/50">
+                                                    <span className="text-ink-soft/65">
                                                         Rotated
                                                     </span>
                                                 )}
@@ -274,7 +279,7 @@ export function OidcPage() {
                         </div>
                     </section>
 
-                    <section className="mt-8 border border-mist bg-paper-elevated p-6">
+                    <section className="mt-8 rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
                         <div className="flex items-center gap-2">
                             <KeyRound className="size-4 text-teal" strokeWidth={1.75} />
                             <h2 className="font-display text-lg font-semibold text-ink">
@@ -291,7 +296,7 @@ export function OidcPage() {
                                         value={kid}
                                         onChange={(event) => setKid(event.target.value)}
                                         placeholder="my-key-1"
-                                        className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                        className={cx(inputClass, 'w-full px-3 py-2.5')}
                                     />
                                 </label>
                                 <label className="block text-sm">
@@ -304,13 +309,19 @@ export function OidcPage() {
                                         value={privateKey}
                                         onChange={(event) => setPrivateKey(event.target.value)}
                                         placeholder="-----BEGIN PRIVATE KEY-----&#10;…&#10;-----END PRIVATE KEY-----"
-                                        className="w-full border border-mist bg-paper px-3 py-2.5 font-mono text-[13px] outline-none focus:border-teal"
+                                        className={cx(
+                                            inputClass,
+                                            'w-full px-3 py-2.5 font-mono text-[13px]',
+                                        )}
                                     />
                                 </label>
                                 <button
                                     type="submit"
                                     disabled={importKey.isPending}
-                                    className="bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright disabled:opacity-60"
+                                    className={cx(
+                                        btnPrimaryClass,
+                                        'px-4 py-2.5 text-sm font-semibold text-paper',
+                                    )}
                                 >
                                     Import & activate
                                 </button>
@@ -348,7 +359,7 @@ function Row({
                 {copyable && (
                     <button
                         type="button"
-                        className="text-ink-soft/50 hover:text-ink"
+                        className="text-ink-soft/65 hover:text-ink"
                         aria-label={`Copy ${label}`}
                         onClick={() => {
                             void navigator.clipboard.writeText(value);

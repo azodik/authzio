@@ -2,6 +2,7 @@ import { Building2, Plus } from 'lucide-react';
 import { Link, Navigate } from 'react-router';
 import { EmptyState } from '@/components/EmptyState';
 import { MyInvitationsPanel } from '@/components/MyInvitationsPanel';
+import { Skeleton } from '@/components/Skeleton';
 import { useI18n } from '@/hooks/useI18n';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
 
@@ -14,8 +15,8 @@ export function WorkspaceHomeRedirect() {
 
     if (loading) {
         return (
-            <div className="flex min-h-[40vh] items-center justify-center text-sm text-ink-soft/55">
-                Loading workspace…
+            <div className="flex min-h-[40vh] items-center justify-center">
+                <Skeleton className="h-8 w-48" />
             </div>
         );
     }
@@ -35,7 +36,7 @@ export function WorkspaceHomeRedirect() {
                 action={
                     <Link
                         to="/onboarding"
-                        className="inline-flex items-center gap-2 bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright"
+                        className="inline-flex items-center gap-2 rounded-lg bg-teal px-4 py-2.5 text-sm font-semibold text-paper shadow-sm transition-colors hover:bg-teal-bright focus-visible:ring-2 focus-visible:ring-teal/40 focus-visible:ring-offset-1 focus-visible:ring-offset-paper focus-visible:outline-none"
                     >
                         <Plus className="size-4" strokeWidth={2} />
                         {t('console.switcher.create_org')}

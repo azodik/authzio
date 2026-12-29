@@ -3,12 +3,14 @@ import { Check, Copy } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
+import { Skeleton } from '@/components/Skeleton';
 import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useI18n } from '@/hooks/useI18n';
 import { apiGet, apiPost } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 import type { SocialProviderKey } from '@/types';
 
 type SocialProviderRow = {
@@ -140,6 +142,12 @@ export function SocialProvidersPage() {
             )}
 
             <div className="grid gap-4 lg:grid-cols-2">
+                {providersQuery.isLoading ? (
+                    <>
+                        <Skeleton className="h-28 rounded-xl" />
+                        <Skeleton className="h-28 rounded-xl" />
+                    </>
+                ) : null}
                 {providers.map((provider) => {
                     const draft = drafts[provider.provider] ?? {
                         client_id: '',
@@ -156,7 +164,7 @@ export function SocialProvidersPage() {
                     return (
                         <div
                             key={provider.provider}
-                            className="border border-mist bg-paper-elevated"
+                            className="overflow-hidden rounded-xl border border-mist bg-paper-elevated shadow-card transition-shadow"
                         >
                             <button
                                 type="button"
@@ -176,12 +184,12 @@ export function SocialProvidersPage() {
                                     </p>
                                 </div>
                                 <span
-                                    className={[
-                                        'shrink-0 px-2 py-1 text-xs font-medium',
+                                    className={cx(
+                                        'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium',
                                         draft.enabled
                                             ? 'bg-teal/15 text-teal-deep'
                                             : 'bg-fog text-ink-soft/70',
-                                    ].join(' ')}
+                                    )}
                                 >
                                     {statusLabel}
                                 </span>
@@ -195,7 +203,7 @@ export function SocialProvidersPage() {
                                     className="border-t border-fog px-5 py-5"
                                 >
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <code className="min-w-0 flex-1 truncate bg-fog px-2.5 py-1.5 font-mono text-[11px] text-ink-soft/70">
+                                        <code className="min-w-0 flex-1 truncate rounded-lg bg-fog px-2.5 py-1.5 font-mono text-[11px] text-ink-soft/70">
                                             {provider.callback_url}
                                         </code>
                                         <button
@@ -206,7 +214,7 @@ export function SocialProvidersPage() {
                                                     provider.provider,
                                                 );
                                             }}
-                                            className="inline-flex items-center gap-1.5 border border-mist px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-fog"
+                                            className="inline-flex items-center gap-1.5 rounded-lg border border-mist px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-fog"
                                         >
                                             {copied === provider.provider ? (
                                                 <Check className="size-3.5 text-success" />
@@ -251,7 +259,7 @@ export function SocialProvidersPage() {
                                                         },
                                                     }))
                                                 }
-                                                className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                                className={cx(inputClass, 'w-full px-3 py-2.5')}
                                             />
                                         </label>
                                         <label className="text-sm">
@@ -273,7 +281,7 @@ export function SocialProvidersPage() {
                                                         },
                                                     }))
                                                 }
-                                                className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                                className={cx(inputClass, 'w-full px-3 py-2.5')}
                                             />
                                         </label>
                                     </div>
@@ -284,7 +292,10 @@ export function SocialProvidersPage() {
                                             saveProvider.isPending &&
                                             saveProvider.variables?.provider === provider.provider
                                         }
-                                        className="mt-5 bg-ink px-4 py-2.5 text-sm font-semibold text-paper hover:bg-ink-soft disabled:opacity-60"
+                                        className={cx(
+                                            btnPrimaryClass,
+                                            'mt-5 px-4 py-2.5 text-sm font-semibold text-paper',
+                                        )}
                                     >
                                         {saveProvider.isPending &&
                                         saveProvider.variables?.provider === provider.provider

@@ -33,9 +33,9 @@ export function MembersTable({
     }
 
     return (
-        <div className="overflow-x-auto border border-mist">
+        <div className="overflow-x-auto rounded-xl border border-mist bg-paper-elevated shadow-card">
             <table className="w-full text-left text-sm">
-                <thead className="border-b border-mist bg-fog text-ink-soft/70">
+                <thead className="border-b border-mist bg-fog/60 text-xs uppercase tracking-wide text-ink-soft/70">
                     <tr>
                         <th className="px-4 py-3 font-medium">{t('console.common.name')}</th>
                         <th className="px-4 py-3 font-medium">{t('console.common.email')}</th>
@@ -44,11 +44,11 @@ export function MembersTable({
                         <th className="px-4 py-3 font-medium" />
                     </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-mist">
                     {members.map((member) => {
                         const owner = member.role.is_owner === true || member.role.slug === 'owner';
                         return (
-                            <tr key={member.id} className="border-b border-fog last:border-0">
+                            <tr key={member.id} className="transition-colors hover:bg-fog/40">
                                 <td className="px-4 py-3 font-medium text-ink">
                                     {member.user.name}
                                 </td>
@@ -61,7 +61,7 @@ export function MembersTable({
                                             onChange={(event) =>
                                                 onChangeRole(member.id, event.target.value)
                                             }
-                                            className="border border-mist bg-paper px-2 py-1.5 text-sm outline-none focus:border-teal"
+                                            className="rounded-lg border border-mist bg-paper px-2 py-1.5 text-sm outline-none transition-colors focus:border-teal focus:ring-2 focus:ring-teal/30"
                                         >
                                             {roles.map((role) => (
                                                 <option key={role.id} value={role.id}>
@@ -84,7 +84,7 @@ export function MembersTable({
                                             type="button"
                                             disabled={busy}
                                             onClick={() => onRemove(member.id)}
-                                            className="text-ink-soft/50 hover:text-danger disabled:opacity-50"
+                                            className="inline-flex size-8 items-center justify-center rounded-lg text-ink-soft/65 transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50"
                                             aria-label={`Remove ${member.user.name}`}
                                         >
                                             <Trash2 className="size-4" strokeWidth={1.75} />

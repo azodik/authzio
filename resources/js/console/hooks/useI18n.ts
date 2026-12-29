@@ -119,6 +119,10 @@ function bootstrap(locale: string): void {
     }
 }
 
+export function setLocale(locale: string): void {
+    applyLocale(locale);
+}
+
 export function useI18n() {
     const workspace = useContext(WorkspaceContext);
     const preferred = workspace?.userPreferences.preferred_locale;

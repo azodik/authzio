@@ -14,6 +14,7 @@ import { useI18n } from '@/hooks/useI18n';
 import { useWorkspacePaths } from '@/hooks/useWorkspacePaths';
 import { emailTemplateLabel } from '@/lib/emailTemplateLabel';
 import { toastError } from '@/lib/toast';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 import type { EmailTemplatePreview } from '@/types';
 
 export function EmailTemplatesPage() {
@@ -111,7 +112,7 @@ export function EmailTemplatesPage() {
             />
 
             {!canEdit && templatesQuery.isSuccess && (
-                <p className="mb-4 border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
+                <p className="mb-4 rounded-xl border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
                     {t('console.page.email_templates.paid_banner')}{' '}
                     <Link to={paths.billing} className="text-teal hover:text-teal-deep">
                         {t('console.common.upgrade')}
@@ -120,7 +121,7 @@ export function EmailTemplatesPage() {
             )}
 
             <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)_minmax(280px,360px)]">
-                <aside className="border border-mist bg-paper-elevated">
+                <aside className="self-start overflow-hidden rounded-xl border border-mist bg-paper-elevated shadow-card">
                     <ul>
                         {templates.map((template) => (
                             <li key={template.id} className="border-b border-fog last:border-0">
@@ -147,20 +148,23 @@ export function EmailTemplatesPage() {
                         description={t('console.page.email_templates.empty_description')}
                     />
                 ) : (
-                    <form onSubmit={onSave} className="border border-mist bg-paper-elevated p-6">
+                    <form
+                        onSubmit={onSave}
+                        className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card"
+                    >
                         <div className="flex items-start justify-between gap-4">
                             <div>
                                 <h2 className="font-display text-lg font-semibold text-ink">
                                     {emailTemplateLabel(selected.slug, selected.name, t)}
                                 </h2>
-                                <p className="mt-1 font-mono text-xs text-ink-soft/50">
+                                <p className="mt-1 font-mono text-xs text-ink-soft/65">
                                     {selected.slug}
                                 </p>
                             </div>
                         </div>
 
                         {variables[selected.slug] !== undefined && (
-                            <p className="mt-4 text-xs text-ink-soft/55">
+                            <p className="mt-4 text-xs text-ink-soft/65">
                                 {t('console.page.email_templates.variables')}{' '}
                                 {variables[selected.slug]
                                     .map((variable) => `{{${variable}}}`)
@@ -177,7 +181,10 @@ export function EmailTemplatesPage() {
                                 disabled={!canEdit}
                                 value={subject}
                                 onChange={(event) => setSubject(event.target.value)}
-                                className="w-full border border-mist bg-paper px-3 py-2.5 text-ink outline-none focus:border-teal disabled:opacity-60"
+                                className={cx(
+                                    inputClass,
+                                    'w-full px-3 py-2.5 text-ink disabled:opacity-60',
+                                )}
                             />
                         </label>
 
@@ -196,7 +203,10 @@ export function EmailTemplatesPage() {
                             <button
                                 type="submit"
                                 disabled={saveMutation.isPending}
-                                className="mt-6 bg-ink px-4 py-2.5 text-sm font-semibold text-paper hover:bg-ink-soft disabled:opacity-60"
+                                className={cx(
+                                    btnPrimaryClass,
+                                    'mt-6 px-4 py-2.5 text-sm font-semibold text-paper',
+                                )}
                             >
                                 {saveMutation.isPending
                                     ? t('console.common.saving')
@@ -214,7 +224,7 @@ export function EmailTemplatesPage() {
                             iframeClassName="h-[min(70vh,44rem)]"
                         />
                     ) : (
-                        <div className="flex h-[min(70vh,44rem)] items-center border border-mist bg-paper-elevated p-6 text-sm text-ink-soft/60">
+                        <div className="flex h-[min(70vh,44rem)] items-center rounded-xl border border-mist bg-paper-elevated p-6 text-sm text-ink-soft/60 shadow-card">
                             {t('console.page.email_templates.select_preview')}
                         </div>
                     )}

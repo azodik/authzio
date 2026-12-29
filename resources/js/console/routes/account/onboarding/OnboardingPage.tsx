@@ -8,6 +8,7 @@ import { orgPath } from '@/lib/paths';
 import { queryKeys } from '@/lib/queryKeys';
 import { toOrgSlug } from '@/lib/slug';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 import type { Organization } from '@/types';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
 
@@ -66,7 +67,7 @@ export function OnboardingPage() {
     return (
         <div className="mx-auto max-w-lg py-8">
             <div className="mb-8 text-center">
-                <span className="mx-auto mb-4 inline-flex size-12 items-center justify-center rounded-lg bg-teal/10 text-teal">
+                <span className="mx-auto mb-4 inline-flex size-12 items-center justify-center rounded-xl bg-teal/10 text-teal">
                     <Building2 className="size-6" strokeWidth={1.75} />
                 </span>
                 <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
@@ -79,7 +80,7 @@ export function OnboardingPage() {
 
             <form
                 onSubmit={onSubmit}
-                className="space-y-4 border border-mist bg-paper-elevated p-6 sm:p-8"
+                className="space-y-4 rounded-2xl border border-mist bg-paper-elevated p-6 shadow-overlay sm:p-8"
             >
                 <label className="block">
                     <span className="text-sm font-medium text-ink">
@@ -91,7 +92,7 @@ export function OnboardingPage() {
                         value={name}
                         onChange={(event) => setName(event.target.value)}
                         placeholder="Acme Inc"
-                        className="mt-1.5 w-full border border-mist bg-paper px-3 py-2.5 text-sm outline-none focus:border-teal"
+                        className={cx(inputClass, 'mt-1.5 w-full px-3 py-2.5 text-sm')}
                     />
                 </label>
 
@@ -108,9 +109,9 @@ export function OnboardingPage() {
                         pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
                         minLength={2}
                         maxLength={63}
-                        className="mt-1.5 w-full border border-mist bg-paper px-3 py-2.5 font-mono text-sm outline-none focus:border-teal"
+                        className={cx(inputClass, 'mt-1.5 w-full px-3 py-2.5 font-mono text-sm')}
                     />
-                    <span className="mt-1.5 block text-xs text-ink-soft/55">
+                    <span className="mt-1.5 block text-xs text-ink-soft/65">
                         {t('console.page.organizations.slug_hint', {
                             host: `${slug || 'acme'}.${domainRoot}`,
                         })}
@@ -120,7 +121,10 @@ export function OnboardingPage() {
                 <button
                     type="submit"
                     disabled={createOrganization.isPending || name.trim() === '' || slug.length < 2}
-                    className="w-full bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright disabled:opacity-60"
+                    className={cx(
+                        btnPrimaryClass,
+                        'w-full px-4 py-2.5 text-sm font-semibold text-paper',
+                    )}
                 >
                     {createOrganization.isPending
                         ? t('console.common.creating')

@@ -21,9 +21,9 @@ function Meter({ label, count, limit }: { label: string; count: number; limit: n
                     {limit !== null ? ` / ${limit}` : ''}
                 </span>
             </div>
-            <div className="h-2 overflow-hidden bg-mist/70">
+            <div className="h-2 overflow-hidden rounded-full bg-mist/70">
                 <div
-                    className="h-full bg-teal transition-[width]"
+                    className="h-full rounded-full bg-teal transition-[width]"
                     style={{ width: `${limit === null ? 8 : percent}%` }}
                 />
             </div>
@@ -39,7 +39,7 @@ export function EmailUsageCard({
 }: EmailUsageCardProps) {
     const { t } = useI18n();
     return (
-        <section className="mb-8 border border-mist bg-paper-elevated p-6">
+        <section className="mb-8 rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
             <div className="mb-4 flex items-center gap-2">
                 <Mail className="size-4 text-teal" strokeWidth={1.75} />
                 <h2 className="font-display text-lg font-semibold text-ink">

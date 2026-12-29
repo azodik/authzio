@@ -12,7 +12,7 @@ import type {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="border border-mist bg-paper-elevated p-6">
+        <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
             <h2 className="font-display text-lg font-semibold">{title}</h2>
             <div className="mt-5 space-y-4">{children}</div>
         </section>
@@ -111,7 +111,7 @@ export function EmailSection({
                         type="button"
                         key={template.id}
                         onClick={() => onSelect(template.id)}
-                        className="border border-mist px-3 py-1.5 text-sm"
+                        className="rounded-full border border-mist px-3 py-1.5 text-sm transition-colors hover:bg-fog hover:border-ink/20"
                     >
                         {emailTemplateLabel(template.slug, template.name, t)}
                     </button>

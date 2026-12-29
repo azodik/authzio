@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
+import { inputClass as baseInputClass, cx } from '@/lib/ui';
 import type { ApplicationDraft, SetApplicationDraft } from './applicationEditor';
 
-const inputClass =
-    'w-full border border-mist bg-paper px-3 py-2.5 text-sm outline-none focus:border-teal';
+const inputClass = cx(baseInputClass, 'w-full px-3 py-2.5 text-sm');
 function Field({ label, children }: { label: string; children: ReactNode }) {
     return (
         <div className="block text-sm">
@@ -26,7 +26,7 @@ export function LoginSection({
     onRemove: () => void;
 }) {
     return (
-        <section className="border border-mist bg-paper-elevated p-6">
+        <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
             <h2 className="font-display text-lg font-semibold">Login web UI</h2>
             <div className="mt-5 space-y-4">
                 <Field label="Logo">
@@ -35,10 +35,10 @@ export function LoginSection({
                             <img
                                 src={draft.logoUrl}
                                 alt=""
-                                className="size-12 border border-mist object-contain"
+                                className="size-12 rounded-lg border border-mist object-contain"
                             />
                         )}
-                        <label className="cursor-pointer border border-mist px-3 py-2">
+                        <label className="cursor-pointer rounded-lg border border-mist px-3 py-2 transition-colors hover:bg-fog">
                             {uploading ? 'Uploading…' : 'Upload image'}
                             <input
                                 type="file"
@@ -102,10 +102,10 @@ export function LoginSection({
                             return (
                                 <label
                                     key={option.value}
-                                    className={`flex cursor-pointer items-center gap-2 border px-3 py-2.5 text-sm ${
+                                    className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors ${
                                         selected
                                             ? 'border-teal bg-teal/5 font-medium'
-                                            : 'border-mist'
+                                            : 'border-mist hover:bg-fog/60'
                                     }`}
                                 >
                                     <input
@@ -138,10 +138,10 @@ export function LoginSection({
                             return (
                                 <label
                                     key={option.value}
-                                    className={`flex cursor-pointer items-center gap-2 border px-3 py-2.5 text-sm ${
+                                    className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors ${
                                         selected
                                             ? 'border-teal bg-teal/5 font-medium'
-                                            : 'border-mist'
+                                            : 'border-mist hover:bg-fog/60'
                                     }`}
                                 >
                                     <input

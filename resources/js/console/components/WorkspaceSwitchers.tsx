@@ -6,6 +6,7 @@ import { ApiError, apiGet, apiPost } from '../lib/api';
 import { orgApiPath } from '../lib/orgApi';
 import { appPath, orgPath } from '../lib/paths';
 import { toOrgSlug } from '../lib/slug';
+import { btnPrimaryClass, btnSecondaryClass, cx, inputClass } from '../lib/ui';
 import type { ApplicationTypeOption, Organization } from '../types';
 import { useWorkspace } from '../workspace/WorkspaceContext';
 
@@ -49,7 +50,7 @@ function SwitcherMenu({ label, triggerLabel, emptyLabel, children }: MenuProps) 
 
     return (
         <div ref={rootRef} className="relative">
-            <p className="mb-1.5 text-[11px] font-semibold tracking-[0.14em] text-ink-soft/40 uppercase">
+            <p className="mb-1.5 text-[11px] font-semibold tracking-[0.14em] text-ink-soft/65 uppercase">
                 {label}
             </p>
             <button
@@ -58,13 +59,13 @@ function SwitcherMenu({ label, triggerLabel, emptyLabel, children }: MenuProps) 
                 aria-expanded={open}
                 aria-controls={menuId}
                 onClick={() => setOpen((value) => !value)}
-                className="flex w-full items-center justify-between gap-2 rounded-md border border-mist bg-paper px-3 py-2.5 text-left text-sm text-ink transition-colors hover:border-ink/20"
+                className="flex w-full items-center justify-between gap-2 rounded-lg border border-mist bg-paper px-3 py-2.5 text-left text-sm text-ink shadow-sm transition-colors hover:border-ink/20"
             >
                 <span className="min-w-0 truncate font-medium">
                     {triggerLabel !== '' ? triggerLabel : emptyLabel}
                 </span>
                 <ChevronDown
-                    className={`size-4 shrink-0 text-ink-soft/40 transition-transform ${open ? 'rotate-180' : ''}`}
+                    className={`size-4 shrink-0 text-ink-soft/65 transition-transform ${open ? 'rotate-180' : ''}`}
                     strokeWidth={1.75}
                 />
             </button>
@@ -74,7 +75,7 @@ function SwitcherMenu({ label, triggerLabel, emptyLabel, children }: MenuProps) 
                     id={menuId}
                     role="listbox"
                     tabIndex={-1}
-                    className="absolute z-30 mt-1.5 w-full overflow-hidden rounded-md border border-mist bg-paper-elevated shadow-lg shadow-ink/10"
+                    className="absolute z-30 mt-1.5 w-full overflow-hidden rounded-xl border border-mist bg-paper-elevated shadow-pop"
                     onClick={() => setOpen(false)}
                     onKeyDown={(event) => {
                         if (event.key === 'Escape') {
@@ -169,7 +170,10 @@ function CreateOrgPanel({
     }
 
     return (
-        <form onSubmit={onSubmit} className="mt-2 space-y-3 border border-mist bg-fog/40 p-3">
+        <form
+            onSubmit={onSubmit}
+            className="mt-2 space-y-3 rounded-lg border border-mist bg-fog/40 p-3"
+        >
             <p className="text-xs font-semibold text-ink">{t('console.page.organizations.new')}</p>
             <input
                 ref={nameRef}
@@ -177,7 +181,7 @@ function CreateOrgPanel({
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Acme Inc"
-                className="w-full border border-mist bg-paper px-3 py-2 text-sm outline-none focus:border-teal"
+                className={cx(inputClass, 'w-full px-3 py-2 text-sm')}
             />
             <div>
                 <input
@@ -191,9 +195,9 @@ function CreateOrgPanel({
                     pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
                     minLength={2}
                     maxLength={63}
-                    className="w-full border border-mist bg-paper px-3 py-2 font-mono text-sm outline-none focus:border-teal"
+                    className={cx(inputClass, 'w-full px-3 py-2 font-mono text-sm')}
                 />
-                <p className="mt-1 text-[11px] text-ink-soft/50">
+                <p className="mt-1 text-[11px] text-ink-soft/65">
                     {t('console.page.organizations.slug_hint', {
                         host: `${slug || 'acme'}.${domainRoot}`,
                     })}
@@ -208,14 +212,20 @@ function CreateOrgPanel({
                 <button
                     type="button"
                     onClick={onCancel}
-                    className="flex-1 border border-mist px-3 py-2 text-xs font-medium text-ink-soft/70 hover:bg-paper"
+                    className={cx(
+                        btnSecondaryClass,
+                        'flex-1 px-3 py-2 text-xs font-medium text-ink-soft/70',
+                    )}
                 >
                     {t('console.common.cancel')}
                 </button>
                 <button
                     type="submit"
                     disabled={busy || slug.length < 2}
-                    className="flex-1 bg-teal px-3 py-2 text-xs font-semibold text-paper hover:bg-teal-bright disabled:opacity-60"
+                    className={cx(
+                        btnPrimaryClass,
+                        'flex-1 px-3 py-2 text-xs font-semibold text-paper',
+                    )}
                 >
                     {busy ? t('console.common.creating') : t('console.common.create')}
                 </button>
@@ -306,7 +316,10 @@ function CreateAppPanel({
     }
 
     return (
-        <form onSubmit={onSubmit} className="mt-2 space-y-3 border border-mist bg-fog/40 p-3">
+        <form
+            onSubmit={onSubmit}
+            className="mt-2 space-y-3 rounded-lg border border-mist bg-fog/40 p-3"
+        >
             <p className="text-xs font-semibold text-ink">{t('console.page.applications.new')}</p>
             <input
                 ref={nameRef}
@@ -314,9 +327,9 @@ function CreateAppPanel({
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="My web app"
-                className="w-full border border-mist bg-paper px-3 py-2 text-sm outline-none focus:border-teal"
+                className={cx(inputClass, 'w-full px-3 py-2 text-sm')}
             />
-            <p className="text-[11px] leading-relaxed text-ink-soft/55">
+            <p className="text-[11px] leading-relaxed text-ink-soft/65">
                 Creates a web OAuth client with a localhost callback. You can edit details after.
             </p>
             {error !== null ? (
@@ -328,14 +341,20 @@ function CreateAppPanel({
                 <button
                     type="button"
                     onClick={onCancel}
-                    className="flex-1 border border-mist px-3 py-2 text-xs font-medium text-ink-soft/70 hover:bg-paper"
+                    className={cx(
+                        btnSecondaryClass,
+                        'flex-1 px-3 py-2 text-xs font-medium text-ink-soft/70',
+                    )}
                 >
                     {t('console.common.cancel')}
                 </button>
                 <button
                     type="submit"
                     disabled={busy}
-                    className="flex-1 bg-teal px-3 py-2 text-xs font-semibold text-paper hover:bg-teal-bright disabled:opacity-60"
+                    className={cx(
+                        btnPrimaryClass,
+                        'flex-1 px-3 py-2 text-xs font-semibold text-paper',
+                    )}
                 >
                     {busy ? t('console.common.creating') : t('console.common.create')}
                 </button>
@@ -430,7 +449,7 @@ export function WorkspaceSwitchers() {
                         </MenuItem>
                     ))}
                     {applications.length === 0 ? (
-                        <p className="px-3 py-2 text-xs text-ink-soft/55">
+                        <p className="px-3 py-2 text-xs text-ink-soft/65">
                             {t('console.switcher.no_apps')}
                         </p>
                     ) : null}
@@ -463,7 +482,7 @@ export function WorkspaceSwitchers() {
                     />
                 ) : null}
                 {entitlements?.is_free ? (
-                    <p className="mt-2 text-[11px] leading-snug text-ink-soft/45">
+                    <p className="mt-2 text-[11px] leading-snug text-ink-soft/60">
                         Free: {entitlements.application_count}/{entitlements.application_limit ?? 1}{' '}
                         application
                         {!canCreateApp ? ' · upgrade to add more' : ''}

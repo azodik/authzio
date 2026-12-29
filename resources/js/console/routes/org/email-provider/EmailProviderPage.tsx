@@ -10,6 +10,7 @@ import { apiGet, apiPost, apiPut } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, btnSecondaryClass, cx, inputClass } from '@/lib/ui';
 import type { EmailProviderDriver, EmailProviderInfo, EmailUsageSnapshot } from '@/types';
 import { EmailUsageCard } from './components/EmailUsageCard';
 
@@ -199,14 +200,17 @@ export function EmailProviderPage() {
             ) : null}
 
             {!allowsCustom ? (
-                <div className="border border-mist bg-fog px-5 py-4 text-sm text-ink-soft/75">
+                <div className="rounded-xl border border-mist bg-fog px-5 py-4 text-sm text-ink-soft/75">
                     {t('console.page.email_provider.free_banner')}{' '}
                     <Link to={paths.billing} className="font-medium text-teal hover:text-teal-deep">
                         {t('console.common.view_billing')}
                     </Link>
                 </div>
             ) : (
-                <form onSubmit={onSave} className="border border-mist bg-paper-elevated p-6">
+                <form
+                    onSubmit={onSave}
+                    className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card"
+                >
                     <h2 className="font-display text-lg font-semibold text-ink">
                         {t('console.page.email_provider.custom_heading')}
                     </h2>
@@ -225,7 +229,7 @@ export function EmailProviderPage() {
                                     setDriver(event.target.value as EmailProviderDriver);
                                     setCredentials({});
                                 }}
-                                className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                className={cx(inputClass, 'w-full px-3 py-2.5')}
                             >
                                 {(data?.drivers ?? Object.keys(driverFields)).map((item) => (
                                     <option key={item} value={item}>
@@ -247,7 +251,7 @@ export function EmailProviderPage() {
                                 />
                                 <span
                                     aria-hidden="true"
-                                    className="grid size-4 shrink-0 place-items-center border border-mist bg-paper peer-checked:border-teal peer-checked:bg-teal peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal"
+                                    className="grid size-4 shrink-0 place-items-center rounded border border-mist bg-paper transition-colors peer-checked:border-teal peer-checked:bg-teal peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal"
                                 >
                                     <svg
                                         viewBox="0 0 12 12"
@@ -276,7 +280,7 @@ export function EmailProviderPage() {
                                 required
                                 value={fromAddress}
                                 onChange={(event) => setFromAddress(event.target.value)}
-                                className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                className={cx(inputClass, 'w-full px-3 py-2.5')}
                             />
                         </label>
                         <label className="text-sm">
@@ -286,7 +290,7 @@ export function EmailProviderPage() {
                             <input
                                 value={fromName}
                                 onChange={(event) => setFromName(event.target.value)}
-                                className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                className={cx(inputClass, 'w-full px-3 py-2.5')}
                             />
                         </label>
                     </div>
@@ -317,7 +321,7 @@ export function EmailProviderPage() {
                                         field.key !== 'endpoint' &&
                                         field.key !== 'encryption'
                                     }
-                                    className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                    className={cx(inputClass, 'w-full px-3 py-2.5')}
                                 />
                             </label>
                         ))}
@@ -331,7 +335,10 @@ export function EmailProviderPage() {
                         <button
                             type="submit"
                             disabled={saveProvider.isPending}
-                            className="bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright disabled:opacity-60"
+                            className={cx(
+                                btnPrimaryClass,
+                                'px-4 py-2.5 text-sm font-semibold text-paper',
+                            )}
                         >
                             {saveProvider.isPending
                                 ? t('console.common.saving')
@@ -343,7 +350,10 @@ export function EmailProviderPage() {
                             onClick={() => {
                                 void onTest();
                             }}
-                            className="border border-mist px-4 py-2.5 text-sm font-medium text-ink hover:bg-fog disabled:opacity-60"
+                            className={cx(
+                                btnSecondaryClass,
+                                'px-4 py-2.5 text-sm font-medium text-ink',
+                            )}
                         >
                             {testProvider.isPending
                                 ? t('console.common.sending')

@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
+import { SkeletonRows } from '@/components/Skeleton';
 import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useI18n } from '@/hooks/useI18n';
 import { useWorkspacePaths } from '@/hooks/useWorkspacePaths';
@@ -12,6 +13,7 @@ import { apiDelete, apiGet, apiPost } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 import type { ApplicationTypeOption, OAuthClient, PlanEntitlements } from '@/types';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
 import {
@@ -153,7 +155,10 @@ export function ApplicationsPage() {
                 action={
                     <Link
                         to="/onboarding"
-                        className="inline-flex items-center gap-2 bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright"
+                        className={cx(
+                            btnPrimaryClass,
+                            'inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-paper',
+                        )}
                     >
                         <Plus className="size-4" strokeWidth={2} />
                         {t('console.switcher.create_org')}
@@ -176,7 +181,10 @@ export function ApplicationsPage() {
                             setShowForm((value) => !value);
                             setCredentials(null);
                         }}
-                        className="inline-flex items-center gap-2 bg-ink px-3.5 py-2 text-sm font-medium text-paper transition-colors hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50"
+                        className={cx(
+                            btnPrimaryClass,
+                            'inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-paper disabled:cursor-not-allowed disabled:opacity-50',
+                        )}
                     >
                         <Plus className="size-4" strokeWidth={1.75} />
                         {t('console.page.applications.new')}
@@ -185,7 +193,7 @@ export function ApplicationsPage() {
             />
 
             {entitlements?.is_free && (
-                <p className="mb-4 border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
+                <p className="mb-4 rounded-xl border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
                     {t('console.page.applications.free_plan_banner', {
                         limit: entitlements.application_limit ?? 1,
                         used: entitlements.application_count,
@@ -214,7 +222,10 @@ export function ApplicationsPage() {
             )}
 
             {showForm && canCreate && (
-                <form onSubmit={onCreate} className="mb-8 border border-mist bg-paper-elevated p-6">
+                <form
+                    onSubmit={onCreate}
+                    className="mb-8 rounded-xl border border-mist bg-paper-elevated p-6 shadow-card"
+                >
                     <h2 className="font-display text-lg font-semibold text-ink">
                         {t('console.page.applications.new_oauth')}
                     </h2>
@@ -226,12 +237,12 @@ export function ApplicationsPage() {
                         {types.map((type) => (
                             <label
                                 key={type.value}
-                                className={[
-                                    'cursor-pointer border p-4 transition-colors',
+                                className={cx(
+                                    'cursor-pointer rounded-xl border p-4 transition-colors',
                                     applicationType === type.value
                                         ? 'border-teal bg-fog'
-                                        : 'border-mist hover:border-mist/80',
-                                ].join(' ')}
+                                        : 'border-mist hover:border-mist/80 hover:bg-fog/50',
+                                )}
                             >
                                 <input
                                     type="radio"
@@ -262,7 +273,7 @@ export function ApplicationsPage() {
                                 value={name}
                                 onChange={(event) => setName(event.target.value)}
                                 placeholder="Acme Dashboard"
-                                className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                className={cx(inputClass, 'w-full px-3 py-2.5')}
                             />
                         </label>
 
@@ -272,7 +283,7 @@ export function ApplicationsPage() {
                                 value={description}
                                 onChange={(event) => setDescription(event.target.value)}
                                 placeholder="Optional"
-                                className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                                className={cx(inputClass, 'w-full px-3 py-2.5')}
                             />
                         </label>
 
@@ -286,7 +297,10 @@ export function ApplicationsPage() {
                                     rows={3}
                                     value={redirectUris}
                                     onChange={(event) => setRedirectUris(event.target.value)}
-                                    className="w-full border border-mist bg-paper px-3 py-2.5 font-mono text-[13px] outline-none focus:border-teal"
+                                    className={cx(
+                                        inputClass,
+                                        'w-full px-3 py-2.5 font-mono text-[13px]',
+                                    )}
                                 />
                             </label>
                         )}
@@ -296,14 +310,17 @@ export function ApplicationsPage() {
                         <button
                             type="submit"
                             disabled={createApplication.isPending}
-                            className="bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright disabled:opacity-60"
+                            className={cx(
+                                btnPrimaryClass,
+                                'px-4 py-2.5 text-sm font-semibold text-paper',
+                            )}
                         >
                             {createApplication.isPending ? 'Creating…' : 'Create application'}
                         </button>
                         <button
                             type="button"
                             onClick={() => setShowForm(false)}
-                            className="px-4 py-2.5 text-sm text-ink-soft/70 hover:text-ink"
+                            className="rounded-lg px-4 py-2.5 text-sm text-ink-soft/70 transition-colors hover:bg-fog hover:text-ink"
                         >
                             Cancel
                         </button>
@@ -311,7 +328,9 @@ export function ApplicationsPage() {
                 </form>
             )}
 
-            {clients.length === 0 ? (
+            {applicationsQuery.isLoading ? (
+                <SkeletonRows rows={4} />
+            ) : clients.length === 0 ? (
                 <EmptyState
                     icon={Plus}
                     title={t('console.page.applications.empty_title')}
@@ -321,7 +340,10 @@ export function ApplicationsPage() {
                             <button
                                 type="button"
                                 onClick={() => setShowForm(true)}
-                                className="inline-flex items-center gap-2 bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright"
+                                className={cx(
+                                    btnPrimaryClass,
+                                    'inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-paper',
+                                )}
                             >
                                 <Plus className="size-4" strokeWidth={2} />
                                 {t('console.page.applications.new')}
@@ -329,7 +351,10 @@ export function ApplicationsPage() {
                         ) : (
                             <Link
                                 to={paths.billing}
-                                className="inline-flex bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright"
+                                className={cx(
+                                    btnPrimaryClass,
+                                    'inline-flex px-4 py-2.5 text-sm font-semibold text-paper',
+                                )}
                             >
                                 {t('console.common.upgrade')}
                             </Link>

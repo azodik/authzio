@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
+import { SkeletonRows } from '@/components/Skeleton';
 import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useI18n } from '@/hooks/useI18n';
 import { apiGet } from '@/lib/api';
@@ -15,7 +16,7 @@ type AuditResponse = {
 export function AuditLogsPage() {
     const organization = useActiveOrganization();
     const { t } = useI18n();
-    const { data, error } = useQuery({
+    const { data, error, isLoading } = useQuery({
         queryKey: organization
             ? queryKeys.org(organization.id).auditLogs()
             : ['org', 'audit-logs', 'disabled'],
@@ -46,15 +47,17 @@ export function AuditLogsPage() {
                 </p>
             )}
 
-            {logs.length === 0 ? (
+            {isLoading ? (
+                <SkeletonRows rows={6} />
+            ) : logs.length === 0 ? (
                 <EmptyState
                     title={t('console.page.audit.empty_title')}
                     description={t('console.page.audit.empty_description')}
                 />
             ) : (
-                <div className="overflow-x-auto border border-mist">
+                <div className="overflow-x-auto rounded-xl border border-mist bg-paper-elevated shadow-card">
                     <table className="w-full text-left text-sm">
-                        <thead className="border-b border-mist bg-fog text-ink-soft/70">
+                        <thead className="border-b border-mist bg-fog/60 text-xs uppercase tracking-wide text-ink-soft/70">
                             <tr>
                                 <th className="px-4 py-3 font-medium">
                                     {t('console.page.audit.col_when')}
@@ -70,9 +73,9 @@ export function AuditLogsPage() {
                                 </th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="divide-y divide-mist">
                             {logs.map((log) => (
-                                <tr key={log.id} className="border-b border-fog last:border-0">
+                                <tr key={log.id} className="transition-colors hover:bg-fog/40">
                                     <td className="px-4 py-3 text-ink-soft/70">
                                         {new Date(log.created_at).toLocaleString()}
                                     </td>

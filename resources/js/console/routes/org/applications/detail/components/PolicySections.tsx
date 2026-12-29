@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
+import { inputClass as baseInputClass, cx } from '@/lib/ui';
 import type { ApplicationDraft, SetApplicationDraft } from './applicationEditor';
 
-const inputClass =
-    'w-full border border-mist bg-paper px-3 py-2.5 text-sm outline-none focus:border-teal';
+const inputClass = cx(baseInputClass, 'w-full px-3 py-2.5 text-sm');
 function Field({ label, children }: { label: string; children: ReactNode }) {
     return (
         <div className="block text-sm">
@@ -13,7 +13,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="border border-mist bg-paper-elevated p-6">
+        <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
             <h2 className="font-display text-lg font-semibold">{title}</h2>
             <div className="mt-5 space-y-4">{children}</div>
         </section>

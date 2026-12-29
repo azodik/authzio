@@ -1,10 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
+import { KeyRound } from 'lucide-react';
 import { type FormEvent, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '@/auth/AuthContext';
+import { AuthLayout } from '@/components/AuthLayout';
+import { PasswordField } from '@/components/PasswordField';
 import { useI18n } from '@/hooks/useI18n';
 import { ApiError, apiPost } from '@/lib/api';
 import { toastSuccess } from '@/lib/toast';
+import { btnPrimaryClass, cx, inputClass } from '@/lib/ui';
 
 export function ResetPasswordPage() {
     const { user, loading } = useAuth();
@@ -52,100 +56,81 @@ export function ResetPasswordPage() {
                         err.message,
                 );
             } else {
-                setError('Unable to reset password.');
+                setError(t('console.auth.unable_reset'));
             }
         }
     }
 
     if (token === '') {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-paper px-4">
-                <div className="w-full max-w-md border border-mist bg-paper-elevated p-8">
-                    <p className="text-sm text-danger" role="alert">
-                        This reset link is missing a token. Request a new password reset.
-                    </p>
-                    <Link
-                        to="/forgot-password"
-                        className="mt-4 inline-block text-sm font-medium text-teal"
-                    >
-                        Request reset
-                    </Link>
-                </div>
-            </div>
+            <AuthLayout icon={KeyRound} title={t('console.auth.reset_title')}>
+                <p className="mt-8 text-sm text-danger" role="alert">
+                    {t('console.auth.reset_missing_token')}
+                </p>
+                <Link
+                    to="/forgot-password"
+                    className="mt-4 inline-block text-sm font-medium text-teal"
+                >
+                    {t('console.auth.request_reset')}
+                </Link>
+            </AuthLayout>
         );
     }
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-paper px-4 py-10">
-            <div className="w-full max-w-md border border-mist bg-paper-elevated p-6 sm:p-8">
-                <div className="mb-8 flex items-center gap-2.5">
-                    <img src="/images/logo.svg" alt="" className="size-7" width={40} height={40} />
-                    <span className="font-display text-xl font-bold tracking-tight">Authzio</span>
-                </div>
+        <AuthLayout
+            icon={KeyRound}
+            title={t('console.auth.reset_title')}
+            subtitle={t('console.auth.reset_desc')}
+        >
+            <form className="mt-8 space-y-4" onSubmit={onSubmit} noValidate>
+                <label className="block text-sm">
+                    <span className="mb-1.5 block font-medium text-ink">
+                        {t('console.common.email')}
+                    </span>
+                    <input
+                        type="email"
+                        autoComplete="username"
+                        required
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        className={cx(inputClass, 'w-full px-3 py-3 text-ink')}
+                    />
+                </label>
 
-                <h1 className="font-display text-2xl font-bold text-ink">
-                    {t('console.auth.reset_title')}
-                </h1>
-                <p className="mt-2 text-sm text-ink-soft/65">{t('console.auth.reset_desc')}</p>
+                <PasswordField
+                    label={t('console.common.password')}
+                    value={password}
+                    onChange={setPassword}
+                    autoComplete="new-password"
+                />
 
-                <form className="mt-8 space-y-4" onSubmit={onSubmit} noValidate>
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">
-                            {t('console.common.email')}
-                        </span>
-                        <input
-                            type="email"
-                            autoComplete="username"
-                            required
-                            value={email}
-                            onChange={(event) => setEmail(event.target.value)}
-                            className="w-full border border-mist bg-paper px-3 py-2.5 text-ink outline-none focus:border-teal"
-                        />
-                    </label>
+                <PasswordField
+                    label={t('console.auth.confirm_password')}
+                    value={passwordConfirmation}
+                    onChange={setPasswordConfirmation}
+                    autoComplete="new-password"
+                />
 
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">
-                            {t('console.common.password')}
-                        </span>
-                        <input
-                            type="password"
-                            autoComplete="new-password"
-                            required
-                            value={password}
-                            onChange={(event) => setPassword(event.target.value)}
-                            className="w-full border border-mist bg-paper px-3 py-2.5 text-ink outline-none focus:border-teal"
-                        />
-                    </label>
+                {error !== null && (
+                    <p className="text-sm text-danger" role="alert">
+                        {error}
+                    </p>
+                )}
 
-                    <label className="block text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">Confirm password</span>
-                        <input
-                            type="password"
-                            autoComplete="new-password"
-                            required
-                            value={passwordConfirmation}
-                            onChange={(event) => setPasswordConfirmation(event.target.value)}
-                            className="w-full border border-mist bg-paper px-3 py-2.5 text-ink outline-none focus:border-teal"
-                        />
-                    </label>
-
-                    {error !== null && (
-                        <p className="text-sm text-danger" role="alert">
-                            {error}
-                        </p>
+                <button
+                    type="submit"
+                    disabled={resetPasswordMutation.isPending}
+                    className={cx(
+                        btnPrimaryClass,
+                        'w-full px-4 py-3 text-sm font-semibold text-paper',
                     )}
-
-                    <button
-                        type="submit"
-                        disabled={resetPasswordMutation.isPending}
-                        className="w-full bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-colors hover:bg-ink-soft disabled:opacity-60"
-                    >
-                        {resetPasswordMutation.isPending
-                            ? t('console.common.saving')
-                            : t('console.auth.reset_submit')}
-                    </button>
-                </form>
-            </div>
-        </div>
+                >
+                    {resetPasswordMutation.isPending
+                        ? t('console.common.saving')
+                        : t('console.auth.reset_submit')}
+                </button>
+            </form>
+        </AuthLayout>
     );
 }

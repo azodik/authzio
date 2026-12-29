@@ -1,5 +1,6 @@
 import { CreditCard, Download, TrendingUp } from 'lucide-react';
 import { useI18n } from '@/hooks/useI18n';
+import { btnPrimaryClass, btnSecondaryClass, cx } from '@/lib/ui';
 import type { BillingDashboard, BillingInvoice, BillingPlan } from '@/types';
 
 export function formatMoney(cents: number, currency: string, slug?: string): string {
@@ -21,7 +22,7 @@ export function UsageCard({ dashboard }: { dashboard: BillingDashboard }) {
     const max = Math.max(1, ...usage.daily.map((day) => day.mau));
     return (
         <div className="grid gap-4 lg:grid-cols-3">
-            <section className="border border-mist bg-paper-elevated p-5 lg:col-span-2">
+            <section className="rounded-xl border border-mist bg-paper-elevated p-5 shadow-card lg:col-span-2">
                 <div className="flex justify-between">
                     <div>
                         <p className="text-sm text-ink-soft/65">
@@ -30,7 +31,7 @@ export function UsageCard({ dashboard }: { dashboard: BillingDashboard }) {
                         <p className="mt-2 font-display text-4xl font-semibold">
                             {usage.mau.toLocaleString()}
                         </p>
-                        <p className="text-sm text-ink-soft/55">
+                        <p className="text-sm text-ink-soft/65">
                             {t('console.page.billing.mau_of_plan', {
                                 mau: usage.mau_limit.toLocaleString(),
                                 plan: plan.name,
@@ -40,9 +41,12 @@ export function UsageCard({ dashboard }: { dashboard: BillingDashboard }) {
                     </div>
                     <TrendingUp className="size-5 text-teal" />
                 </div>
-                <div className="mt-5 h-2 bg-fog">
+                <div className="mt-5 h-2 overflow-hidden rounded-full bg-fog">
                     <div
-                        className={usage.over_limit ? 'h-2 bg-danger' : 'h-2 bg-teal'}
+                        className={cx(
+                            'h-2 rounded-full',
+                            usage.over_limit ? 'bg-danger' : 'bg-teal',
+                        )}
                         style={{ width: `${Math.min(100, usage.utilization_percent)}%` }}
                     />
                 </div>
@@ -50,14 +54,14 @@ export function UsageCard({ dashboard }: { dashboard: BillingDashboard }) {
                     {usage.daily.map((day) => (
                         <div
                             key={day.date}
-                            className="flex-1 bg-teal/80"
+                            className="flex-1 rounded-sm bg-teal/80"
                             style={{ height: `${Math.max(4, (day.mau / max) * 100)}%` }}
                             title={`${day.date}: ${day.mau} MAU`}
                         />
                     ))}
                 </div>
             </section>
-            <section className="border border-mist bg-paper-elevated p-5">
+            <section className="rounded-xl border border-mist bg-paper-elevated p-5 shadow-card">
                 <div className="flex justify-between">
                     <p className="text-sm text-ink-soft/65">
                         {t('console.page.billing.current_plan')}
@@ -68,7 +72,7 @@ export function UsageCard({ dashboard }: { dashboard: BillingDashboard }) {
                 <p className="text-sm text-ink-soft/60">
                     {formatMoney(plan.price_cents_monthly, plan.currency, plan.slug)}
                 </p>
-                <p className="mt-4 text-xs text-ink-soft/55">
+                <p className="mt-4 text-xs text-ink-soft/65">
                     {t('console.page.billing.status_period', {
                         status: subscription.status,
                         date: formatDate(subscription.current_period_end),
@@ -103,12 +107,15 @@ export function PlanPicker({
                     return (
                         <article
                             key={plan.id}
-                            className={`border bg-paper-elevated p-5 ${current ? 'border-teal' : 'border-mist'}`}
+                            className={cx(
+                                'rounded-xl border bg-paper-elevated p-5 shadow-card transition-shadow',
+                                current ? 'border-teal' : 'border-mist',
+                            )}
                         >
                             <div className="flex justify-between">
                                 <h3 className="font-display text-lg font-semibold">{plan.name}</h3>
                                 {current && (
-                                    <span className="text-xs text-teal">
+                                    <span className="rounded-full bg-teal/10 px-2.5 py-0.5 text-xs font-medium text-teal">
                                         {t('console.page.billing.current_badge')}
                                     </span>
                                 )}
@@ -116,7 +123,7 @@ export function PlanPicker({
                             <p className="mt-2 font-display text-2xl font-semibold">
                                 {formatMoney(plan.price_cents_monthly, plan.currency, plan.slug)}
                             </p>
-                            <p className="text-sm text-ink-soft/55">
+                            <p className="text-sm text-ink-soft/65">
                                 {t('console.page.billing.mau_limit', {
                                     mau: plan.mau_limit.toLocaleString(),
                                 })}
@@ -132,7 +139,10 @@ export function PlanPicker({
                                     type="button"
                                     disabled={locked || pendingSlug !== null}
                                     onClick={() => onSelect(plan)}
-                                    className="mt-5 bg-ink px-3 py-2 text-sm font-semibold text-paper disabled:opacity-50"
+                                    className={cx(
+                                        btnPrimaryClass,
+                                        'mt-5 px-3 py-2 text-sm font-semibold text-paper disabled:opacity-50',
+                                    )}
                                 >
                                     {pendingSlug === plan.slug
                                         ? t('console.page.billing.working')
@@ -144,7 +154,7 @@ export function PlanPicker({
                                 </button>
                             )}
                             {!current && !plan.is_self_serve && (
-                                <p className="mt-5 text-sm text-ink-soft/55">
+                                <p className="mt-5 text-sm text-ink-soft/65">
                                     {t('console.page.billing.contact_sales')}
                                 </p>
                             )}
@@ -172,11 +182,11 @@ export function Invoices({
                 {t('console.page.billing.invoices_heading')}
             </h2>
             {invoices.length === 0 ? (
-                <p className="mt-4 text-sm text-ink-soft/55">
+                <p className="mt-4 text-sm text-ink-soft/65">
                     {t('console.page.billing.no_invoices')}
                 </p>
             ) : (
-                <ul className="mt-4 divide-y divide-mist border border-mist">
+                <ul className="mt-4 divide-y divide-mist overflow-hidden rounded-xl border border-mist bg-paper-elevated shadow-card">
                     {invoices.map((invoice) => (
                         <li
                             key={invoice.payment_id}
@@ -186,7 +196,7 @@ export function Invoices({
                                 <p className="text-sm font-medium">
                                     {formatMoney(invoice.amount_cents, invoice.currency)}
                                 </p>
-                                <p className="text-xs text-ink-soft/55">
+                                <p className="text-xs text-ink-soft/65">
                                     {formatDate(invoice.created_at)} · {invoice.payment_id}
                                 </p>
                             </div>
@@ -194,7 +204,10 @@ export function Invoices({
                                 type="button"
                                 disabled={downloadingId === invoice.payment_id}
                                 onClick={() => onDownload(invoice)}
-                                className="inline-flex items-center gap-1 border border-mist px-3 py-1.5 text-sm"
+                                className={cx(
+                                    btnSecondaryClass,
+                                    'inline-flex items-center gap-1 px-3 py-1.5 text-sm text-ink',
+                                )}
                             >
                                 <Download className="size-3.5" />
                                 {downloadingId === invoice.payment_id

@@ -1,12 +1,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
+import { SkeletonRows } from '@/components/Skeleton';
 import { useActiveOrganization } from '@/hooks/useActiveOrganization';
 import { useI18n } from '@/hooks/useI18n';
 import { apiGet } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
+import { inputClass } from '@/lib/ui';
 import type { EndUser, OAuthClient } from '@/types';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
 
@@ -82,7 +85,7 @@ export function UsersPage() {
                         value={q}
                         onChange={(event) => setQ(event.target.value)}
                         placeholder={t('console.page.users.search_placeholder')}
-                        className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                        className={`${inputClass} w-full px-3 py-2.5`}
                     />
                 </label>
                 <label className="text-sm">
@@ -92,7 +95,7 @@ export function UsersPage() {
                     <select
                         value={applicationId}
                         onChange={(event) => setApplicationId(event.target.value)}
-                        className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                        className={`${inputClass} w-full px-3 py-2.5`}
                     >
                         <option value="">{t('console.page.users.all_apps')}</option>
                         {applications.map((app: OAuthClient) => (
@@ -111,7 +114,7 @@ export function UsersPage() {
                         onChange={(event) =>
                             setVerified(event.target.value as 'all' | 'true' | 'false')
                         }
-                        className="w-full border border-mist bg-paper px-3 py-2.5 outline-none focus:border-teal"
+                        className={`${inputClass} w-full px-3 py-2.5`}
                     >
                         <option value="all">{t('console.common.all')}</option>
                         <option value="true">{t('console.common.verified')}</option>
@@ -127,16 +130,17 @@ export function UsersPage() {
             )}
 
             {isLoading && users.length === 0 ? (
-                <p className="text-sm text-ink-soft/60">{t('console.page.users.loading')}</p>
+                <SkeletonRows rows={5} />
             ) : users.length === 0 ? (
                 <EmptyState
+                    icon={Users}
                     title={t('console.page.users.empty_title')}
                     description={t('console.page.users.empty_description')}
                 />
             ) : (
-                <div className="overflow-x-auto border border-mist">
+                <div className="overflow-x-auto rounded-xl border border-mist bg-paper-elevated shadow-card">
                     <table className="w-full text-left text-sm">
-                        <thead className="border-b border-mist bg-fog text-ink-soft/70">
+                        <thead className="border-b border-mist bg-fog/60 text-xs uppercase tracking-wide text-ink-soft/70">
                             <tr>
                                 <th className="px-4 py-3 font-medium">
                                     {t('console.common.name')}
@@ -155,11 +159,11 @@ export function UsersPage() {
                                 </th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="divide-y divide-mist">
                             {users.map((user) => (
                                 <tr
                                     key={`${user.id}-${user.email}`}
-                                    className="border-b border-fog last:border-0"
+                                    className="transition-colors hover:bg-fog/40"
                                 >
                                     <td className="px-4 py-3 font-medium text-ink">
                                         {user.name ?? '—'}
@@ -170,12 +174,12 @@ export function UsersPage() {
                                     <td className="px-4 py-3">
                                         <div className="flex flex-wrap gap-1.5">
                                             {user.applications.length === 0 ? (
-                                                <span className="text-ink-soft/45">—</span>
+                                                <span className="text-ink-soft/60">—</span>
                                             ) : (
                                                 user.applications.map((app) => (
                                                     <span
                                                         key={app.id}
-                                                        className="border border-mist bg-fog px-2 py-0.5 text-xs text-ink-soft/80"
+                                                        className="rounded-full border border-mist bg-fog px-2 py-0.5 text-xs text-ink-soft/80"
                                                     >
                                                         {app.name ?? app.id}
                                                     </span>

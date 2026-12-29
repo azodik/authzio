@@ -76,6 +76,7 @@ Route::prefix('v1')->group(function (): void {
 
         Route::prefix('organizations/{organization}')->group(function (): void {
             Route::get('overview/stats', [OverviewController::class, 'stats']);
+            Route::get('overview/analytics', [OverviewController::class, 'analytics']);
 
             Route::get('members', [MemberController::class, 'index']);
             Route::post('invitations', [MemberController::class, 'invite']);

@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { useI18n } from '@/hooks/useI18n';
+import { btnDangerClass, btnSecondaryClass, cx, inputClass } from '@/lib/ui';
 
 export const CONFIRM_DELETE_WORD = 'confirm';
 
@@ -69,7 +70,7 @@ export function ConfirmDeleteDialog({
             <button
                 type="button"
                 aria-label={t('console.common.cancel')}
-                className="absolute inset-0 bg-ink/40"
+                className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
                 disabled={pending}
                 onClick={() => {
                     if (!pending) {
@@ -81,7 +82,7 @@ export function ConfirmDeleteDialog({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative z-10 w-full max-w-md border border-mist bg-paper-elevated p-6 shadow-lg"
+                className="relative z-10 w-full max-w-md rounded-xl border border-mist bg-paper-elevated p-6 shadow-overlay"
             >
                 <h2 id={titleId} className="font-display text-lg font-semibold text-ink">
                     {title}
@@ -103,7 +104,10 @@ export function ConfirmDeleteDialog({
                             spellCheck={false}
                             onChange={(event) => setTyped(event.target.value)}
                             placeholder={CONFIRM_DELETE_WORD}
-                            className="w-full border border-mist bg-paper px-3 py-2.5 font-mono text-sm text-ink outline-none focus:border-teal disabled:opacity-60"
+                            className={cx(
+                                inputClass,
+                                'w-full px-3 py-2.5 font-mono text-sm text-ink disabled:opacity-60',
+                            )}
                         />
                     </label>
                     <div className="mt-6 flex justify-end gap-3">
@@ -111,14 +115,20 @@ export function ConfirmDeleteDialog({
                             type="button"
                             disabled={pending}
                             onClick={onCancel}
-                            className="border border-mist px-3.5 py-2 text-sm font-medium text-ink hover:bg-fog disabled:opacity-60"
+                            className={cx(
+                                btnSecondaryClass,
+                                'px-3.5 py-2 text-sm font-medium text-ink',
+                            )}
                         >
                             {t('console.common.cancel')}
                         </button>
                         <button
                             type="submit"
                             disabled={!matched || pending}
-                            className="bg-danger px-3.5 py-2 text-sm font-semibold text-paper hover:opacity-90 disabled:opacity-50"
+                            className={cx(
+                                btnDangerClass,
+                                'px-3.5 py-2 text-sm font-semibold text-paper disabled:opacity-50',
+                            )}
                         >
                             {pending
                                 ? t('console.common.working')

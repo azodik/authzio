@@ -7,6 +7,7 @@ export const queryKeys = {
     org: (orgId: string) => ({
         all: ['org', orgId] as const,
         overview: () => ['org', orgId, 'overview'] as const,
+        overviewAnalytics: () => ['org', orgId, 'overview', 'analytics'] as const,
         members: () => ['org', orgId, 'members'] as const,
         invitations: () => ['org', orgId, 'invitations'] as const,
         invitationHistory: () => ['org', orgId, 'invitation-history'] as const,

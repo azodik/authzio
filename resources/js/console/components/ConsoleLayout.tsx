@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
     ArrowLeft,
     Building2,
+    Check,
     CreditCard,
     FileText,
     Globe,
@@ -21,7 +22,7 @@ import {
     Users,
     X,
 } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../hooks/useI18n';
@@ -29,8 +30,10 @@ import { useWorkspacePaths } from '../hooks/useWorkspacePaths';
 import { ApiError, apiPatch } from '../lib/api';
 import { readBuildInfo } from '../lib/buildInfo';
 import { ACCOUNT_PATHS, isGlobalPath, ORG_ROUTE_SEGMENTS } from '../lib/paths';
+import { cx } from '../lib/ui';
 import type { AuthUser, UserPreferences } from '../types';
 import { useWorkspace } from '../workspace/WorkspaceContext';
+import { Skeleton } from './Skeleton';
 import { WorkspaceSwitchers } from './WorkspaceSwitchers';
 
 type NavItem = {
@@ -42,12 +45,12 @@ type NavItem = {
 };
 
 function navClassName(isActive: boolean): string {
-    return [
-        'flex min-h-10 items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors',
+    return cx(
+        'relative flex min-h-10 items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] transition-colors',
         isActive
-            ? 'bg-fog font-medium text-ink'
+            ? 'bg-fog font-medium text-ink before:absolute before:top-1/2 before:left-0 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-teal'
             : 'text-ink-soft/70 hover:bg-fog/70 hover:text-ink',
-    ].join(' ');
+    );
 }
 
 function NavSection({
@@ -65,10 +68,10 @@ function NavSection({
 
     return (
         <div className="px-3 pb-4">
-            <p className="mb-1.5 px-2.5 text-[10px] font-semibold tracking-[0.14em] text-ink-soft/40 uppercase">
+            <p className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-ink-soft/65 uppercase">
                 {title}
             </p>
-            <nav className="flex flex-col gap-0.5" aria-label={title}>
+            <nav className="flex flex-col gap-1" aria-label={title}>
                 {items.map((item) => (
                     <NavLink
                         key={`${item.to}:${item.label}`}
@@ -245,7 +248,7 @@ function ApplicationNav({
                 <Link
                     to={`/${orgId}`}
                     onClick={onNavigate}
-                    className="flex items-center gap-1.5 px-2.5 py-2 text-[12px] font-medium text-ink-soft/55 transition-colors hover:text-teal"
+                    className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-medium text-ink-soft/65 transition-colors hover:text-teal"
                 >
                     <ArrowLeft className="size-3.5" strokeWidth={2} />
                     {t('console.nav.back_org')}
@@ -253,7 +256,7 @@ function ApplicationNav({
             </div>
 
             <div className="px-3 pt-4 pb-2">
-                <p className="mb-1 px-2.5 text-[10px] font-semibold tracking-[0.14em] text-ink-soft/40 uppercase">
+                <p className="mb-1 px-2.5 text-[11px] font-semibold tracking-wider text-ink-soft/65 uppercase">
                     {t('console.section.application')}
                 </p>
                 <p className="truncate px-2.5 text-sm font-semibold text-ink">{appName}</p>
@@ -285,7 +288,7 @@ function OrganizationChrome({ onNavigate }: { onNavigate?: () => void }) {
             <Link
                 to={ACCOUNT_PATHS.organizations}
                 onClick={onNavigate}
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2.5 text-[13px] font-medium text-ink-soft/70 transition-colors hover:bg-fog/70 hover:text-teal"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2.5 text-[13px] font-medium text-ink-soft/70 transition-colors hover:bg-fog/70 hover:text-teal"
             >
                 <ArrowLeft className="size-4 shrink-0" strokeWidth={2} />
                 {t('console.nav.back_account')}
@@ -309,14 +312,18 @@ function SidebarBody({
 
     if (mode === 'boot') {
         return (
-            <p className="px-5 py-4 text-sm leading-relaxed text-ink-soft/55">Loading workspace…</p>
+            <div className="space-y-3 px-5 py-4">
+                <Skeleton className="h-9 w-full rounded-lg" />
+                <Skeleton className="h-9 w-full rounded-lg" />
+                <Skeleton className="h-9 w-3/4 rounded-lg" />
+            </div>
         );
     }
 
     if (mode === 'onboarding') {
         return (
             <div className="flex flex-col gap-4 px-3 pb-4 pt-1">
-                <p className="px-2.5 text-sm leading-relaxed text-ink-soft/55">
+                <p className="px-2.5 text-sm leading-relaxed text-ink-soft/65">
                     {t('console.onboarding_hint')}
                 </p>
                 <NavSection
@@ -438,6 +445,9 @@ export function ConsoleLayout() {
     const location = useLocation();
     const params = useParams<{ orgId?: string; appId?: string }>();
     const [menuOpen, setMenuOpen] = useState(false);
+    const [localeOpen, setLocaleOpen] = useState(false);
+    const [themeOpen, setThemeOpen] = useState(false);
+    const headerMenusRef = useRef<HTMLDivElement>(null);
     const [prefsError, setPrefsError] = useState<string | null>(null);
     const initial = (user?.name?.charAt(0) ?? 'U').toUpperCase();
 
@@ -513,6 +523,33 @@ export function ConsoleLayout() {
     }, [userPreferences.theme]);
 
     useEffect(() => {
+        if (!localeOpen && !themeOpen) {
+            return;
+        }
+
+        const onPointerDown = (event: PointerEvent): void => {
+            if (!headerMenusRef.current?.contains(event.target as Node)) {
+                setLocaleOpen(false);
+                setThemeOpen(false);
+            }
+        };
+        const onKeyDown = (event: KeyboardEvent): void => {
+            if (event.key === 'Escape') {
+                setLocaleOpen(false);
+                setThemeOpen(false);
+            }
+        };
+
+        document.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('keydown', onKeyDown);
+
+        return () => {
+            document.removeEventListener('pointerdown', onPointerDown);
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [localeOpen, themeOpen]);
+
+    useEffect(() => {
         if (!menuOpen) {
             return;
         }
@@ -553,6 +590,15 @@ export function ConsoleLayout() {
         }
     }
 
+    const themeOptions = [
+        { value: 'light', label: t('console.theme.light'), icon: Sun },
+        { value: 'dark', label: t('console.theme.dark'), icon: Moon },
+        { value: 'system', label: t('console.theme.system'), icon: Monitor },
+    ] as const;
+    const CurrentThemeIcon = (
+        themeOptions.find((option) => option.value === userPreferences.theme) ?? themeOptions[2]
+    ).icon;
+
     const buildInfo = readBuildInfo();
     const buildLabel =
         buildInfo.build.toLowerCase() === 'dev'
@@ -563,23 +609,9 @@ export function ConsoleLayout() {
               });
 
     const sidebarFooter = (
-        <div className="shrink-0 border-t border-mist p-4">
-            {sidebarMode === 'org' || sidebarMode === 'app' ? (
-                <>
-                    <p className="truncate text-xs font-medium text-ink">
-                        {organization?.name ?? t('console.no_organization')}
-                    </p>
-                    <p className="mt-0.5 truncate text-[11px] text-ink-soft/45">
-                        {sidebarMode === 'app'
-                            ? (application?.name ?? t('console.context.application'))
-                            : t('console.no_application')}
-                    </p>
-                </>
-            ) : null}
+        <div className="shrink-0 border-t border-mist px-4 py-3">
             <p
-                className={`truncate text-[10px] text-ink-soft/40 ${
-                    sidebarMode === 'org' || sidebarMode === 'app' ? 'mt-2' : ''
-                }`}
+                className="truncate text-[10px] text-ink-soft/65"
                 title={
                     buildInfo.commit !== 'unknown'
                         ? `${buildLabel} · ${buildInfo.commit}`
@@ -597,6 +629,12 @@ export function ConsoleLayout() {
 
     return (
         <div className="min-h-screen bg-paper md:pl-64">
+            <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-paper-elevated focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-pop focus:ring-2 focus:ring-teal/40 focus:outline-none"
+            >
+                {t('console.skip_to_content')}
+            </a>
             {/* Fixed desktop sidebar */}
             <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-mist bg-paper-elevated md:flex">
                 <SidebarShell footer={sidebarFooter}>{sidebarContent}</SidebarShell>
@@ -611,11 +649,11 @@ export function ConsoleLayout() {
                 >
                     <button
                         type="button"
-                        className="absolute inset-0 bg-ink/40"
+                        className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
                         aria-label={t('console.menu')}
                         onClick={() => setMenuOpen(false)}
                     />
-                    <div className="relative flex h-full w-[min(100%,18rem)] flex-col bg-paper-elevated shadow-xl">
+                    <div className="relative flex h-full w-[min(100%,18rem)] flex-col bg-paper-elevated shadow-overlay">
                         <div className="flex h-14 shrink-0 items-center justify-between border-b border-mist px-4">
                             <span className="font-display text-sm font-bold tracking-tight text-ink">
                                 {t('console.menu')}
@@ -638,12 +676,12 @@ export function ConsoleLayout() {
             ) : null}
 
             <div className="flex min-h-screen min-w-0 flex-col">
-                <header className="sticky top-0 z-20 border-b border-mist bg-paper-elevated/95 backdrop-blur-sm">
+                <header className="sticky top-0 z-20 border-b border-mist bg-paper/80 backdrop-blur">
                     <div className="flex h-14 items-center justify-between gap-3 px-3 sm:px-6">
                         <div className="flex min-w-0 items-center gap-1 md:gap-3">
                             <button
                                 type="button"
-                                className="inline-flex size-10 items-center justify-center text-ink md:hidden"
+                                className="inline-flex size-10 items-center justify-center rounded-lg text-ink transition-colors hover:bg-fog md:hidden"
                                 aria-label={t('console.menu')}
                                 aria-expanded={menuOpen}
                                 onClick={() => setMenuOpen(true)}
@@ -652,7 +690,7 @@ export function ConsoleLayout() {
                             </button>
                             <div className="min-w-0">
                                 <p className="truncate text-[13px] font-medium text-ink">{crumb}</p>
-                                <p className="hidden text-[11px] text-ink-soft/45 sm:block">
+                                <p className="hidden text-[11px] text-ink-soft/60 sm:block">
                                     {sidebarMode === 'app'
                                         ? t('console.context.application')
                                         : sidebarMode === 'org'
@@ -665,78 +703,140 @@ export function ConsoleLayout() {
                         </div>
 
                         <div className="flex items-center gap-2 sm:gap-3">
-                            <label className="relative hidden items-center sm:flex">
-                                <Languages
-                                    className="pointer-events-none absolute left-2.5 size-3.5 text-ink-soft/50"
-                                    strokeWidth={1.75}
-                                    aria-hidden="true"
-                                />
-                                <select
-                                    value={userPreferences.preferred_locale}
-                                    onChange={(event) => {
-                                        const nextLocale = event.target.value;
-                                        try {
-                                            localStorage.setItem(
-                                                'authzio_preferred_locale',
-                                                nextLocale,
-                                            );
-                                        } catch {
-                                            /* ignore */
-                                        }
-                                        void updatePreferences({
-                                            preferred_locale: nextLocale,
-                                        });
-                                    }}
-                                    className="max-w-[8.5rem] appearance-none border border-mist bg-paper py-1.5 pr-2 pl-8 text-[12px] text-ink outline-none focus:border-teal"
-                                    aria-label={t('console.language')}
-                                >
-                                    {locales.map((locale) => (
-                                        <option key={locale} value={locale}>
-                                            {localeLabels[locale] ?? locale}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                            <label className="relative hidden items-center sm:flex">
-                                {userPreferences.theme === 'dark' ? (
-                                    <Moon
-                                        className="pointer-events-none absolute left-2.5 size-3.5 text-ink-soft/50"
-                                        strokeWidth={1.75}
-                                        aria-hidden="true"
-                                    />
-                                ) : userPreferences.theme === 'light' ? (
-                                    <Sun
-                                        className="pointer-events-none absolute left-2.5 size-3.5 text-ink-soft/50"
-                                        strokeWidth={1.75}
-                                        aria-hidden="true"
-                                    />
-                                ) : (
-                                    <Monitor
-                                        className="pointer-events-none absolute left-2.5 size-3.5 text-ink-soft/50"
-                                        strokeWidth={1.75}
-                                        aria-hidden="true"
-                                    />
-                                )}
-                                <select
-                                    value={userPreferences.theme}
-                                    onChange={(event) => {
-                                        void updatePreferences({
-                                            theme: event.target.value as UserPreferences['theme'],
-                                        });
-                                    }}
-                                    className="appearance-none border border-mist bg-paper py-1.5 pr-2 pl-8 text-[12px] text-ink outline-none focus:border-teal"
-                                    aria-label={t('console.theme')}
-                                >
-                                    <option value="light">{t('console.theme.light')}</option>
-                                    <option value="dark">{t('console.theme.dark')}</option>
-                                    <option value="system">{t('console.theme.system')}</option>
-                                </select>
-                            </label>
+                            <div ref={headerMenusRef} className="flex items-center gap-0.5">
+                                <div className="relative">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setLocaleOpen((open) => !open);
+                                            setThemeOpen(false);
+                                        }}
+                                        aria-label={t('console.language')}
+                                        aria-haspopup="menu"
+                                        aria-expanded={localeOpen}
+                                        title={t('console.language')}
+                                        className="inline-flex size-9 items-center justify-center rounded-lg text-ink-soft/60 transition-colors hover:bg-fog hover:text-ink focus-visible:ring-2 focus-visible:ring-teal/40 focus-visible:outline-none"
+                                    >
+                                        <Languages className="size-4" strokeWidth={1.75} />
+                                    </button>
+                                    {localeOpen ? (
+                                        <div
+                                            role="menu"
+                                            aria-label={t('console.language')}
+                                            className="absolute right-0 z-30 mt-1.5 w-44 rounded-xl border border-mist bg-paper-elevated p-1 shadow-pop"
+                                        >
+                                            {locales.map((locale) => {
+                                                const active =
+                                                    userPreferences.preferred_locale === locale;
+                                                return (
+                                                    <button
+                                                        key={locale}
+                                                        type="button"
+                                                        role="menuitemradio"
+                                                        aria-checked={active}
+                                                        onClick={() => {
+                                                            try {
+                                                                localStorage.setItem(
+                                                                    'authzio_preferred_locale',
+                                                                    locale,
+                                                                );
+                                                            } catch {
+                                                                /* ignore */
+                                                            }
+                                                            void updatePreferences({
+                                                                preferred_locale: locale,
+                                                            });
+                                                            setLocaleOpen(false);
+                                                        }}
+                                                        className={cx(
+                                                            'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+                                                            active
+                                                                ? 'bg-fog font-medium text-ink'
+                                                                : 'text-ink-soft/80 hover:bg-fog/70 hover:text-ink',
+                                                        )}
+                                                    >
+                                                        {localeLabels[locale] ?? locale}
+                                                        {active ? (
+                                                            <Check
+                                                                className="size-3.5 text-teal"
+                                                                strokeWidth={2}
+                                                            />
+                                                        ) : null}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : null}
+                                </div>
+                                <div className="relative">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setThemeOpen((open) => !open);
+                                            setLocaleOpen(false);
+                                        }}
+                                        aria-label={t('console.theme')}
+                                        aria-haspopup="menu"
+                                        aria-expanded={themeOpen}
+                                        title={t('console.theme')}
+                                        className="inline-flex size-9 items-center justify-center rounded-lg text-ink-soft/60 transition-colors hover:bg-fog hover:text-ink focus-visible:ring-2 focus-visible:ring-teal/40 focus-visible:outline-none"
+                                    >
+                                        <CurrentThemeIcon className="size-4" strokeWidth={1.75} />
+                                    </button>
+                                    {themeOpen ? (
+                                        <div
+                                            role="menu"
+                                            aria-label={t('console.theme')}
+                                            className="absolute right-0 z-30 mt-1.5 w-40 rounded-xl border border-mist bg-paper-elevated p-1 shadow-pop"
+                                        >
+                                            {themeOptions.map((option) => {
+                                                const OptionIcon = option.icon;
+                                                const active =
+                                                    userPreferences.theme === option.value;
+                                                return (
+                                                    <button
+                                                        key={option.value}
+                                                        type="button"
+                                                        role="menuitemradio"
+                                                        aria-checked={active}
+                                                        onClick={() => {
+                                                            void updatePreferences({
+                                                                theme: option.value,
+                                                            });
+                                                            setThemeOpen(false);
+                                                        }}
+                                                        className={cx(
+                                                            'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+                                                            active
+                                                                ? 'bg-fog font-medium text-ink'
+                                                                : 'text-ink-soft/80 hover:bg-fog/70 hover:text-ink',
+                                                        )}
+                                                    >
+                                                        <span className="flex items-center gap-2">
+                                                            <OptionIcon
+                                                                className="size-4"
+                                                                strokeWidth={1.75}
+                                                            />
+                                                            {option.label}
+                                                        </span>
+                                                        {active ? (
+                                                            <Check
+                                                                className="size-3.5 text-teal"
+                                                                strokeWidth={2}
+                                                            />
+                                                        ) : null}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : null}
+                                </div>
+                            </div>
                             <div className="hidden text-right sm:block">
                                 <p className="max-w-[14rem] truncate text-[13px] font-medium text-ink">
                                     {user?.name}
                                 </p>
-                                <p className="max-w-[14rem] truncate text-[11px] text-ink-soft/45">
+                                <p className="max-w-[14rem] truncate text-[11px] text-ink-soft/60">
                                     {user?.email}
                                 </p>
                             </div>
@@ -759,7 +859,7 @@ export function ConsoleLayout() {
                                 onClick={() => {
                                     void logout();
                                 }}
-                                className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-md border border-mist bg-paper px-2.5 text-sm text-ink-soft/70 transition-colors hover:border-ink/20 hover:text-ink"
+                                className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg border border-mist bg-paper px-2.5 text-sm text-ink-soft/70 shadow-sm transition-colors hover:border-ink/20 hover:bg-fog hover:text-ink"
                                 aria-label={t('console.sign_out')}
                             >
                                 <LogOut className="size-4" strokeWidth={1.75} />
@@ -796,15 +896,18 @@ export function ConsoleLayout() {
                     </div>
                 ) : null}
 
-                <main className="flex-1 overflow-auto">
-                    <div className="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">
+                <main id="main-content" className="flex-1 overflow-auto">
+                    <div
+                        key={location.pathname}
+                        className="reveal mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8"
+                    >
                         {loading ? (
-                            <div className="animate-pulse space-y-4">
-                                <div className="h-8 w-48 rounded bg-mist/70" />
-                                <div className="h-24 rounded-lg bg-mist/50" />
+                            <div className="space-y-4">
+                                <Skeleton className="h-8 w-48" />
+                                <Skeleton className="h-24 rounded-xl" />
                                 <div className="grid gap-4 sm:grid-cols-2">
-                                    <div className="h-28 rounded-lg bg-mist/40" />
-                                    <div className="h-28 rounded-lg bg-mist/40" />
+                                    <Skeleton className="h-28 rounded-xl" />
+                                    <Skeleton className="h-28 rounded-xl" />
                                 </div>
                             </div>
                         ) : (

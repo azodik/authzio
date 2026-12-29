@@ -64,3 +64,34 @@ function setupMobileNav() {
 }
 
 setupMobileNav();
+
+function setupThemeToggle() {
+    const toggle = document.getElementById('mkt-theme-toggle');
+    if (!(toggle instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    const apply = (theme) => {
+        const dark =
+            theme === 'dark' ||
+            (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+    };
+
+    const current = () => localStorage.getItem('authzio-mkt-theme') || 'system';
+
+    toggle.addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        localStorage.setItem('authzio-mkt-theme', next);
+        apply(next);
+        toggle.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+    });
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (current() === 'system') {
+            apply('system');
+        }
+    });
+}
+
+setupThemeToggle();

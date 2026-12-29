@@ -41,7 +41,7 @@ function ToolbarButton({
                 event.preventDefault();
                 onClick();
             }}
-            className="inline-flex size-8 items-center justify-center rounded-sm text-ink-soft hover:bg-fog hover:text-ink disabled:cursor-not-allowed disabled:bg-transparent disabled:text-ink-soft disabled:opacity-100"
+            className="inline-flex size-8 items-center justify-center rounded-md text-ink-soft transition-colors hover:bg-fog hover:text-ink disabled:cursor-not-allowed disabled:bg-transparent disabled:text-ink-soft disabled:opacity-100"
         >
             {children}
         </button>
@@ -102,7 +102,7 @@ export function EmailTemplateEditor({ value, disabled = false, onChange }: Props
     }
 
     return (
-        <div className="email-template-editor border border-mist bg-paper">
+        <div className="email-template-editor overflow-hidden rounded-lg border border-mist bg-paper transition-colors focus-within:border-teal">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fog px-2 py-1.5">
                 <div className="flex flex-wrap items-center">
                     <ToolbarButton
@@ -168,7 +168,7 @@ export function EmailTemplateEditor({ value, disabled = false, onChange }: Props
                     onClick={() =>
                         setMode((current) => (current === 'visual' ? 'source' : 'visual'))
                     }
-                    className="inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-xs font-medium text-ink-soft hover:bg-fog hover:text-ink disabled:cursor-not-allowed disabled:text-ink-soft disabled:opacity-100"
+                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-ink-soft transition-colors hover:bg-fog hover:text-ink disabled:cursor-not-allowed disabled:text-ink-soft disabled:opacity-100"
                 >
                     <Code2 className="size-3.5" />
                     {mode === 'visual'

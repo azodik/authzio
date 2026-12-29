@@ -31,6 +31,9 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
     const line = dark ? '#2a3531' : '#e5e7eb';
     const field = dark ? '#1c2622' : '#f9fafb';
     const paper = dark ? '#151c19' : '#ffffff';
+    const shadowCard = dark
+        ? '0 1px 2px rgba(0, 0, 0, 0.5), 0 20px 48px -20px rgba(0, 0, 0, 0.7)'
+        : '0 1px 2px rgba(16, 24, 40, 0.05), 0 16px 40px -20px rgba(16, 24, 40, 0.22)';
     const layout = props.loginLayout || 'form_right';
     const centered = layout === 'centered';
     const formLeft = layout === 'form_left';
@@ -39,7 +42,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
         <aside
             className="relative flex min-h-[220px] flex-col justify-between p-5 text-white"
             style={{
-                background: `linear-gradient(160deg, color-mix(in srgb, ${primary} 88%, #000) 0%, ${primary} 55%, color-mix(in srgb, ${primary} 75%, #fff) 100%)`,
+                background: `radial-gradient(120% 90% at 88% -12%, color-mix(in srgb, ${primary} 55%, #fff) 0%, transparent 55%), linear-gradient(158deg, color-mix(in srgb, ${primary} 82%, #000) 0%, ${primary} 52%, color-mix(in srgb, ${primary} 68%, #fff) 135%)`,
             }}
         >
             <div>
@@ -47,11 +50,11 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                     <img
                         src={props.logoUrl}
                         alt=""
-                        className="size-10 rounded-xl bg-white object-contain"
+                        className="size-10 rounded-[14px] bg-white object-contain"
                     />
                 ) : (
                     <div
-                        className="grid size-10 place-items-center rounded-xl text-base font-bold"
+                        className="grid size-10 place-items-center rounded-[14px] text-base font-bold"
                         style={{
                             background: 'rgba(255,255,255,0.16)',
                             border: '1px solid rgba(255,255,255,0.22)',
@@ -79,23 +82,24 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
         <div
             className="flex items-center justify-center p-5"
             style={{
-                background: dark
-                    ? `linear-gradient(180deg, ${paper} 0%, color-mix(in srgb, ${background} 55%, ${paper}) 100%)`
-                    : `linear-gradient(180deg, ${paper} 0%, color-mix(in srgb, ${background} 70%, ${paper}) 100%)`,
+                background: `radial-gradient(600px 320px at 72% -8%, color-mix(in srgb, ${primary} 6%, transparent) 0%, transparent 60%), linear-gradient(180deg, color-mix(in srgb, ${background} 28%, ${paper}) 0%, color-mix(in srgb, ${background} 68%, ${paper}) 100%)`,
             }}
         >
-            <div className="w-full max-w-[280px]">
+            <div
+                className="w-full max-w-[300px] rounded-[18px] p-4"
+                style={{ background: paper, border: `1px solid ${line}`, boxShadow: shadowCard }}
+            >
                 {centered && (
                     <div className="mb-5 flex items-center gap-3">
                         {props.logoUrl !== '' ? (
                             <img
                                 src={props.logoUrl}
                                 alt=""
-                                className="size-9 rounded-[10px] object-contain"
+                                className="size-9 rounded-[12px] object-contain"
                             />
                         ) : (
                             <div
-                                className="grid size-9 place-items-center rounded-[10px] text-sm font-bold text-white"
+                                className="grid size-9 place-items-center rounded-[12px] text-sm font-bold text-white"
                                 style={{ background: primary }}
                             >
                                 {initial}
@@ -121,7 +125,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                         <input
                             readOnly
                             value="alex@example.com"
-                            className="mt-1.5 w-full rounded-lg px-3 py-2 text-sm outline-none"
+                            className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
                             style={{ border: `1px solid ${line}`, background: field, color: ink }}
                         />
                     </label>
@@ -131,7 +135,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                             readOnly
                             type="password"
                             value="passwordpassword"
-                            className="mt-1.5 w-full rounded-lg px-3 py-2 text-sm outline-none"
+                            className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
                             style={{ border: `1px solid ${line}`, background: field, color: ink }}
                         />
                     </label>
@@ -175,8 +179,12 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
 
                 <button
                     type="button"
-                    className="mt-5 w-full rounded-lg py-2.5 text-sm font-bold text-white"
-                    style={{ background: primary }}
+                    className="mt-5 w-full rounded-[11px] py-2.5 text-sm font-bold text-white"
+                    style={{
+                        background: primary,
+                        boxShadow:
+                            '0 1px 2px rgba(16, 24, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+                    }}
                 >
                     {props.buttonLabel || 'Continue'}
                 </button>
