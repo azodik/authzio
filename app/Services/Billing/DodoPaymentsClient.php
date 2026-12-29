@@ -603,7 +603,7 @@ class DodoPaymentsClient
         $configured = (string) config('billing.dodo.return_url');
         $template = filled($configured)
             ? $configured
-            : rtrim((string) config('app.url'), '/').'/console/{organization_id}/billing';
+            : rtrim((string) config('app.url'), '/').'/console/org/{organization_id}/billing';
 
         $base = str_replace(
             ['{organization_id}', '{organizationId}'],

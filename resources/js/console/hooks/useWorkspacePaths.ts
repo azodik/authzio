@@ -41,7 +41,7 @@ export function useWorkspacePaths() {
             orgId,
             appId,
             overview: orgPath(orgId),
-            applications: orgPath(orgId, 'applications'),
+            applications: orgPath(orgId, 'apps'),
             members: orgPath(orgId, 'members'),
             roles: orgPath(orgId, 'roles'),
             domains: orgPath(orgId, 'domains'),

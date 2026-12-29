@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, useParams } from 'react-router';
 import { isOrganizationId } from '../lib/consolePaths';
-import { ORG_ROUTE_SEGMENTS } from '../lib/paths';
+import { orgPath } from '../lib/paths';
 import { NotFoundPage } from '../routes/NotFoundPage';
 import { useWorkspace } from './WorkspaceContext';
 
@@ -21,7 +21,7 @@ export function WorkspaceUrlSync() {
     } = useWorkspace();
 
     const orgIdValid = orgId !== undefined && isOrganizationId(orgId);
-    const resolvedAppId = appId && !ORG_ROUTE_SEGMENTS.has(appId) ? appId : undefined;
+    const resolvedAppId = appId;
 
     useEffect(() => {
         if (!orgIdValid || !orgId || loading) {
@@ -77,18 +77,19 @@ export function WorkspaceUrlSync() {
     if (!loading && orgId && organizations.length > 0) {
         const knownOrg = organizations.some((item) => item.id === orgId);
         if (!knownOrg) {
-            return <Navigate to={`/${organizations[0]!.id}`} replace />;
+            return <Navigate to={orgPath(organizations[0]!.id)} replace />;
         }
     }
 
     if (
         !loading &&
+        orgId &&
         resolvedAppId &&
         organization?.id === orgId &&
         applications.length > 0 &&
         !applications.some((item) => item.id === resolvedAppId)
     ) {
-        return <Navigate to={`/${orgId}/applications`} replace />;
+        return <Navigate to={orgPath(orgId, 'apps')} replace />;
     }
 
     return <Outlet />;

@@ -1,6 +1,11 @@
-import type { ReactNode } from 'react';
+import { RotateCcw } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 import { inputClass as baseInputClass, cx } from '@/lib/ui';
-import type { ApplicationDraft, SetApplicationDraft } from './applicationEditor';
+import {
+    type ApplicationDraft,
+    defaultLoginThemeTokens,
+    type SetApplicationDraft,
+} from './applicationEditor';
 
 const inputClass = cx(baseInputClass, 'w-full px-3 py-2.5 text-sm');
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -25,6 +30,35 @@ export function LoginSection({
     onUpload: (file: File) => void;
     onRemove: () => void;
 }) {
+    const [tokenText, setTokenText] = useState(() =>
+        JSON.stringify(draft.loginThemeTokens, null, 2),
+    );
+    const [tokenError, setTokenError] = useState<string | null>(null);
+
+    function onTokenTextChange(next: string): void {
+        setTokenText(next);
+        try {
+            const parsed = JSON.parse(next) as unknown;
+            if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                setTokenError('Theme tokens must be a JSON object.');
+                return;
+            }
+            setTokenError(null);
+            setDraft({
+                ...draft,
+                loginThemeTokens: parsed as ApplicationDraft['loginThemeTokens'],
+            });
+        } catch {
+            setTokenError('Invalid JSON. Fix the syntax to apply these tokens.');
+        }
+    }
+
+    function resetTokens(): void {
+        setTokenError(null);
+        setTokenText(JSON.stringify(defaultLoginThemeTokens, null, 2));
+        setDraft({ ...draft, loginThemeTokens: { ...defaultLoginThemeTokens } });
+    }
+
     return (
         <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
             <h2 className="font-display text-lg font-semibold">Login web UI</h2>
@@ -161,6 +195,49 @@ export function LoginSection({
                             );
                         })}
                     </div>
+                </Field>
+                <Field label="Custom theme tokens (JSON)">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                        <p className="max-w-md text-xs leading-relaxed text-ink-soft/70">
+                            CSS custom properties for the hosted login, without the{' '}
+                            <code className="font-mono">--</code> prefix. Each value is a string or{' '}
+                            <code className="font-mono">{'{ light, dark }'}</code>. Defaults are
+                            pre-filled; edit only what you want to override.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={resetTokens}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-mist px-2.5 py-1.5 text-xs font-semibold text-ink-soft/80 transition-colors hover:bg-fog hover:text-ink"
+                        >
+                            <RotateCcw className="size-3.5" />
+                            Reset to defaults
+                        </button>
+                    </div>
+                    <textarea
+                        value={tokenText}
+                        onChange={(event) => onTokenTextChange(event.target.value)}
+                        spellCheck={false}
+                        aria-label="Theme tokens JSON"
+                        className={cx(
+                            inputClass,
+                            'mt-2 min-h-56 w-full resize-y font-mono text-xs leading-relaxed',
+                            tokenError !== null ? 'border-danger' : '',
+                        )}
+                    />
+                    {tokenError !== null ? (
+                        <p className="mt-1.5 text-xs text-danger" role="alert">
+                            {tokenError}
+                        </p>
+                    ) : (
+                        <p className="mt-1.5 text-xs text-ink-soft/60">
+                            Example:{' '}
+                            <code className="font-mono">
+                                {
+                                    '{ "primary": "#0F766E", "paper": { "light": "#FFFFFF", "dark": "#151C19" } }'
+                                }
+                            </code>
+                        </p>
+                    )}
                 </Field>
                 <Field label="Headline">
                     <input

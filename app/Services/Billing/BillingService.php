@@ -465,7 +465,7 @@ class BillingService
             ]);
 
             return [
-                'checkout_url' => url('/console/'.$organization->id.'/billing'),
+                'checkout_url' => url('/console/org/'.$organization->id.'/billing'),
                 'session_id' => 'plan-change-scheduled',
                 'mode' => 'plan_change_scheduled',
             ];
@@ -607,7 +607,7 @@ class BillingService
         }
 
         return [
-            'checkout_url' => url('/console/'.$organization->id.'/billing'),
+            'checkout_url' => url('/console/org/'.$organization->id.'/billing'),
             'session_id' => 'plan-change-pending',
             'mode' => 'plan_change_pending',
         ];
@@ -643,7 +643,7 @@ class BillingService
         }
 
         $returnUrl = rtrim((string) config('app.url'), '/')
-            .'/console/'.$organization->id.'/billing?checkout=pending';
+            .'/console/org/'.$organization->id.'/billing?checkout=pending';
 
         try {
             $session = $this->dodo->createPaymentMethodUpdateSession($dodoSubscriptionId, $returnUrl);
@@ -733,7 +733,7 @@ class BillingService
             }
 
             return [
-                'checkout_url' => url('/console/'.$organization->id.'/billing'),
+                'checkout_url' => url('/console/org/'.$organization->id.'/billing'),
                 'session_id' => 'plan-change-pending',
                 'mode' => 'plan_change_pending',
             ];
@@ -871,7 +871,7 @@ class BillingService
         }
 
         return [
-            'checkout_url' => url('/console/'.$organization->id.'/billing'),
+            'checkout_url' => url('/console/org/'.$organization->id.'/billing'),
             'session_id' => 'plan-changed',
             'mode' => 'plan_changed',
         ];
@@ -968,7 +968,7 @@ class BillingService
         ]);
 
         return [
-            'checkout_url' => url('/console/'.$subscription->organization_id.'/billing'),
+            'checkout_url' => url('/console/org/'.$subscription->organization_id.'/billing'),
             'session_id' => 'plan-resumed',
             'mode' => 'plan_changed',
         ];
@@ -1070,7 +1070,7 @@ class BillingService
 
         if ($previousPlan?->slug === 'free') {
             return [
-                'checkout_url' => url('/console/'.$organization->id.'/billing'),
+                'checkout_url' => url('/console/org/'.$organization->id.'/billing'),
                 'session_id' => 'already-free',
                 'mode' => 'already_on_plan',
             ];
@@ -1078,7 +1078,7 @@ class BillingService
 
         if ((bool) ($metadata['cancel_at_period_end'] ?? false)) {
             return [
-                'checkout_url' => url('/console/'.$organization->id.'/billing'),
+                'checkout_url' => url('/console/org/'.$organization->id.'/billing'),
                 'session_id' => 'cancel-at-period-end',
                 'mode' => 'cancel_at_period_end',
             ];
@@ -1116,7 +1116,7 @@ class BillingService
         ]);
 
         return [
-            'checkout_url' => url('/console/'.$organization->id.'/billing'),
+            'checkout_url' => url('/console/org/'.$organization->id.'/billing'),
             'session_id' => 'cancel-at-period-end',
             'mode' => 'cancel_at_period_end',
         ];

@@ -37,7 +37,7 @@ class PlatformMailLocaleTest extends TestCase
                 'mau_limit' => '10',
                 'utilization_percent' => '80.0',
                 'threshold_percent' => '80',
-                'billing_url' => 'http://localhost/console/org-id/billing',
+                'billing_url' => 'http://localhost/console/org/org-id/billing',
                 'user_name' => $user->name,
             ],
         );
@@ -69,7 +69,7 @@ class PlatformMailLocaleTest extends TestCase
                 'mau_limit' => '10',
                 'utilization_percent' => '100.0',
                 'threshold_percent' => '100',
-                'billing_url' => 'http://localhost/console/org-id/billing',
+                'billing_url' => 'http://localhost/console/org/org-id/billing',
             ],
         );
 
@@ -102,7 +102,7 @@ class PlatformMailLocaleTest extends TestCase
                 'mau_limit' => '10',
                 'utilization_percent' => '80.0',
                 'threshold_percent' => '80',
-                'billing_url' => 'http://localhost/console/org-id/billing',
+                'billing_url' => 'http://localhost/console/org/org-id/billing',
             ],
             locale: SupportedLocale::Fr->value,
         );

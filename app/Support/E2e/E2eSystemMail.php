@@ -98,7 +98,7 @@ final class E2eSystemMail
             'threshold_percent' => '80',
             'metric_label' => 'mail.metric.daily_platform_email_sends',
             'period_label' => 'mail.metric.period_today',
-            'billing_url' => 'http://127.0.0.1:8000/console/demo-org/billing',
+            'billing_url' => 'http://127.0.0.1:8000/console/org/demo-org/billing',
             'console_url' => 'http://127.0.0.1:8000/console',
         ];
 

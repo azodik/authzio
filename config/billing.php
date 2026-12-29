@@ -74,7 +74,7 @@ return [
                 : 'https://test.dodopayments.com',
         ),
         'environment' => env('DODO_PAYMENTS_ENVIRONMENT', 'test_mode'), // test_mode|live_mode
-        'return_url' => env('DODO_PAYMENTS_RETURN_URL', env('APP_URL').'/console/{organization_id}/billing'),
+        'return_url' => env('DODO_PAYMENTS_RETURN_URL', env('APP_URL').'/console/org/{organization_id}/billing'),
         'products' => [
             'starter' => env('DODO_PRODUCT_STARTER'),
             'growth' => env('DODO_PRODUCT_GROWTH'),

@@ -82,7 +82,7 @@ class SetupDodoCommand extends Command
         $this->writeEnv(
             $envPath,
             'DODO_PAYMENTS_RETURN_URL',
-            rtrim((string) config('app.url'), '/').'/console/{organization_id}/billing',
+            rtrim((string) config('app.url'), '/').'/console/org/{organization_id}/billing',
         );
 
         $this->components->twoColumnDetail('Environment', $environment);

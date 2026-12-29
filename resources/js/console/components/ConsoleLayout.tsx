@@ -29,7 +29,7 @@ import { useI18n } from '../hooks/useI18n';
 import { useWorkspacePaths } from '../hooks/useWorkspacePaths';
 import { ApiError, apiPatch } from '../lib/api';
 import { readBuildInfo } from '../lib/buildInfo';
-import { ACCOUNT_PATHS, isGlobalPath, ORG_ROUTE_SEGMENTS } from '../lib/paths';
+import { ACCOUNT_PATHS, isGlobalPath, orgPath } from '../lib/paths';
 import { cx } from '../lib/ui';
 import type { AuthUser, UserPreferences } from '../types';
 import { useWorkspace } from '../workspace/WorkspaceContext';
@@ -246,7 +246,7 @@ function ApplicationNav({
         <div className="flex flex-col pb-4">
             <div className="border-b border-mist px-3 pb-3">
                 <Link
-                    to={`/${orgId}`}
+                    to={orgPath(orgId)}
                     onClick={onNavigate}
                     className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-medium text-ink-soft/65 transition-colors hover:text-teal"
                 >
@@ -451,7 +451,7 @@ export function ConsoleLayout() {
     const [prefsError, setPrefsError] = useState<string | null>(null);
     const initial = (user?.name?.charAt(0) ?? 'U').toUpperCase();
 
-    const urlAppId = params.appId && !ORG_ROUTE_SEGMENTS.has(params.appId) ? params.appId : null;
+    const urlAppId = params.appId ?? null;
 
     const appMode =
         params.orgId && urlAppId

@@ -372,6 +372,6 @@ class BillingNotifier
 
     private function billingUrl(Organization $organization): string
     {
-        return rtrim((string) config('app.url'), '/').'/console/'.$organization->id.'/billing';
+        return rtrim((string) config('app.url'), '/').'/console/org/'.$organization->id.'/billing';
     }
 }

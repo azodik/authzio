@@ -55,8 +55,12 @@ class EmailTemplateController extends Controller
             'variables' => collect(EmailTemplateSlug::organizationCustomizable())
                 ->mapWithKeys(fn (EmailTemplateSlug $slug) => [$slug->value => $slug->variables()])
                 ->all(),
-            'previews' => $templates->mapWithKeys(function (EmailTemplate $template) use ($organization) {
-                $preview = $this->renderer->preview($template, $organization);
+            'previews' => $templates->mapWithKeys(function (EmailTemplate $template) use ($request, $organization) {
+                $preview = $this->renderer->preview(
+                    $template,
+                    $organization,
+                    $this->legalClient($request, $organization),
+                );
 
                 return [$template->id => $preview];
             }),
@@ -83,7 +87,11 @@ class EmailTemplateController extends Controller
         $draft->body_html = $bodyHtml;
 
         return response()->json([
-            'data' => $this->renderer->preview($draft, $organization),
+            'data' => $this->renderer->preview(
+                $draft,
+                $organization,
+                $this->legalClient($request, $organization),
+            ),
         ]);
     }
 
@@ -129,8 +137,34 @@ class EmailTemplateController extends Controller
 
         return response()->json([
             'data' => $fresh,
-            'preview' => $this->renderer->preview($fresh, $organization),
+            'preview' => $this->renderer->preview(
+                $fresh,
+                $organization,
+                $this->legalClient($request, $organization),
+            ),
         ]);
+    }
+
+    private function legalClient(Request $request, Organization $organization): ?\App\Models\OAuthClient
+    {
+        $client = $organization->oauthClients()
+            ->whereNull('revoked_at')
+            ->orderBy('created_at')
+            ->first();
+
+        if ($client === null) {
+            return null;
+        }
+
+        $overlay = $this->demoOverlay->get(
+            $request,
+            $this->demoOverlay->applicationKey($client->id),
+        );
+        if ($overlay !== null) {
+            $client->fill($overlay);
+        }
+
+        return $client;
     }
 
     private function applyOverlay(Request $request, EmailTemplate $template): void

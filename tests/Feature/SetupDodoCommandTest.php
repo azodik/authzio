@@ -58,7 +58,7 @@ class SetupDodoCommandTest extends TestCase
         $this->assertStringContainsString('DODO_PRODUCT_STARTER=pdt_test_starter', $env);
         $this->assertStringContainsString('DODO_PRODUCT_GROWTH=pdt_test_growth', $env);
         $this->assertStringContainsString('DODO_PRODUCT_SCALE=pdt_test_scale', $env);
-        $this->assertStringContainsString('DODO_PAYMENTS_RETURN_URL=https://authzio.test/console/{organization_id}/billing', $env);
+        $this->assertStringContainsString('DODO_PAYMENTS_RETURN_URL=https://authzio.test/console/org/{organization_id}/billing', $env);
 
         $this->assertSame('pdt_test_starter', BillingPlan::query()->where('slug', 'starter')->value('dodo_product_id'));
         $this->assertSame('pdt_test_growth', BillingPlan::query()->where('slug', 'growth')->value('dodo_product_id'));

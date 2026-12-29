@@ -1,4 +1,17 @@
-import type { LoginLayout, LoginTheme, PasswordPolicy, SecurityPolicy } from '../types';
+import { useState } from 'react';
+import type {
+    LoginLayout,
+    LoginMethods,
+    LoginTheme,
+    LoginThemeTokenValue,
+    PasswordPolicy,
+    SecurityPolicy,
+} from '../types';
+
+type PreviewSocialButton = {
+    provider: string;
+    label: string;
+};
 
 type LoginPreviewProps = {
     appName: string;
@@ -17,26 +30,101 @@ type LoginPreviewProps = {
     requireLegalAccept: boolean;
     passwordPolicy: PasswordPolicy;
     securityPolicy: SecurityPolicy;
+    loginMethods: LoginMethods;
+    socialProviders: PreviewSocialButton[];
+    themeTokens: Record<string, LoginThemeTokenValue>;
 };
+
+type PreviewView = 'login' | 'signup' | 'forgot';
+type LoginMethod = 'password' | 'otp' | 'passkey';
 
 /** Hosted-login preview: mirrors authorize layout; follows selected login theme, not console theme. */
 export function LoginBoxPreview(props: LoginPreviewProps) {
     const initial = (props.appName.charAt(0) || 'A').toUpperCase();
-    const primary = props.primaryColor || '#0F766E';
-    const background = props.backgroundColor || '#F3F4F6';
     const dark = props.loginTheme === 'dark';
-    const ink = dark ? '#edf2ef' : '#111827';
-    const muted = dark ? '#a8b3ac' : '#5b6572';
-    const faint = dark ? '#7a8680' : '#8b95a1';
-    const line = dark ? '#2a3531' : '#e5e7eb';
-    const field = dark ? '#1c2622' : '#f9fafb';
-    const paper = dark ? '#151c19' : '#ffffff';
+    const tokens = Object.fromEntries(
+        Object.entries(props.themeTokens ?? {}).map(([key, value]) => [
+            key.replace(/^--/, ''),
+            value,
+        ]),
+    );
+    const pickToken = (name: string, fallback: string): string => {
+        const value = tokens[name];
+        if (typeof value === 'string') {
+            return value;
+        }
+        if (value && typeof value === 'object') {
+            const themeValue = dark ? value.dark : value.light;
+            return typeof themeValue === 'string' && themeValue !== '' ? themeValue : fallback;
+        }
+        return fallback;
+    };
+    const primary = pickToken('primary', props.primaryColor || '#0F766E');
+    const background = pickToken('bg', props.backgroundColor || '#F3F4F6');
+    const ink = pickToken('ink', dark ? '#EDF2EF' : '#111827');
+    const muted = pickToken('muted', dark ? '#A8B3AC' : '#5B6572');
+    const faint = pickToken('faint', dark ? '#7A8680' : '#8B95A1');
+    const line = pickToken('line', dark ? '#2A3531' : '#E5E7EB');
+    const field = pickToken('field', dark ? '#1C2622' : '#F9FAFB');
+    const paper = pickToken('paper', dark ? '#151C19' : '#FFFFFF');
     const shadowCard = dark
         ? '0 1px 2px rgba(0, 0, 0, 0.5), 0 20px 48px -20px rgba(0, 0, 0, 0.7)'
         : '0 1px 2px rgba(16, 24, 40, 0.05), 0 16px 40px -20px rgba(16, 24, 40, 0.22)';
     const layout = props.loginLayout || 'form_right';
     const centered = layout === 'centered';
     const formLeft = layout === 'form_left';
+
+    const [view, setView] = useState<PreviewView>('login');
+    const [forgotSent, setForgotSent] = useState(false);
+
+    const enabledMethods: { id: LoginMethod; label: string }[] = [
+        ...(props.loginMethods.password ? [{ id: 'password' as const, label: 'Password' }] : []),
+        ...(props.loginMethods.email_otp ? [{ id: 'otp' as const, label: 'Email code' }] : []),
+        ...(props.loginMethods.passkey ? [{ id: 'passkey' as const, label: 'Passkey' }] : []),
+    ];
+    const [method, setMethod] = useState<LoginMethod>(enabledMethods[0]?.id ?? 'password');
+
+    const inputStyle = { border: `1px solid ${line}`, background: field, color: ink };
+    const linkStyle = { color: primary };
+    const title =
+        view === 'signup'
+            ? 'Create account'
+            : view === 'forgot'
+              ? 'Forgot password'
+              : props.headline || 'Sign in';
+    const subtitle =
+        view === 'signup'
+            ? `Create your ${props.appName} account.`
+            : view === 'forgot'
+              ? 'Enter your email and we’ll send a reset link if an account exists.'
+              : props.description || `Continue to ${props.appName}`;
+
+    const legalBlock = props.requireLegalAccept ? (
+        <label
+            className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed"
+            style={{ color: muted }}
+        >
+            <input type="checkbox" checked readOnly className="mt-0.5" />
+            <span>
+                I agree to the{' '}
+                {props.termsUrl !== '' ? (
+                    <a href={props.termsUrl} style={{ color: primary }}>
+                        Terms
+                    </a>
+                ) : (
+                    'Terms'
+                )}{' '}
+                and{' '}
+                {props.privacyUrl !== '' ? (
+                    <a href={props.privacyUrl} style={{ color: primary }}>
+                        Privacy Policy
+                    </a>
+                ) : (
+                    'Privacy Policy'
+                )}
+            </span>
+        </label>
+    ) : null;
 
     const brandPanel = (
         <aside
@@ -58,7 +146,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                         style={{
                             background: 'rgba(255,255,255,0.16)',
                             border: '1px solid rgba(255,255,255,0.22)',
-                            fontFamily: 'Space Grotesk, Plus Jakarta Sans, sans-serif',
+                            fontFamily: 'Syne, Source Sans 3, sans-serif',
                         }}
                     >
                         {initial}
@@ -66,12 +154,12 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                 )}
                 <h3
                     className="mt-5 text-xl font-semibold leading-tight tracking-tight"
-                    style={{ fontFamily: 'Space Grotesk, Plus Jakarta Sans, sans-serif' }}
+                    style={{ fontFamily: 'Syne, Source Sans 3, sans-serif' }}
                 >
                     {props.appName}
                 </h3>
                 <p className="mt-2 max-w-[22ch] text-xs leading-relaxed text-white/80">
-                    {props.description || 'Sign in to continue to your account securely.'}
+                    {moduleDescription(view, props.description)}
                 </p>
             </div>
             <p className="text-[11px] text-white/70">Hosted authentication</p>
@@ -111,98 +199,292 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
 
                 <h3
                     className="text-xl font-semibold tracking-tight"
-                    style={{ fontFamily: 'Space Grotesk, Plus Jakarta Sans, sans-serif' }}
+                    style={{ fontFamily: 'Syne, Source Sans 3, sans-serif' }}
                 >
-                    {props.headline || 'Sign in'}
+                    {title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed" style={{ color: muted }}>
-                    {props.description || `Continue to ${props.appName}`}
+                    {subtitle}
                 </p>
 
-                <div className="mt-5 space-y-3">
-                    <label className="block text-[12px] font-semibold">
-                        Email
-                        <input
-                            readOnly
-                            value="alex@example.com"
-                            className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
-                            style={{ border: `1px solid ${line}`, background: field, color: ink }}
-                        />
-                    </label>
-                    <label className="block text-[12px] font-semibold">
-                        Password
-                        <input
-                            readOnly
-                            type="password"
-                            value="passwordpassword"
-                            className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
-                            style={{ border: `1px solid ${line}`, background: field, color: ink }}
-                        />
-                    </label>
-                </div>
+                {view === 'login' && (
+                    <>
+                        {props.socialProviders.length > 0 && (
+                            <>
+                                <div className="mt-5 space-y-2">
+                                    {props.socialProviders.map((provider) => (
+                                        <button
+                                            key={provider.provider}
+                                            type="button"
+                                            className="w-full rounded-[11px] px-3 py-2 text-xs font-semibold"
+                                            style={{
+                                                border: `1px solid ${line}`,
+                                                background: 'transparent',
+                                                color: ink,
+                                            }}
+                                        >
+                                            Continue with {provider.label}
+                                        </button>
+                                    ))}
+                                </div>
+                                {enabledMethods.length > 0 && (
+                                    <div
+                                        className="my-3 flex items-center gap-2 text-[10px] uppercase tracking-wide"
+                                        style={{ color: faint }}
+                                    >
+                                        <span style={{ flex: 1, height: 1, background: line }} />
+                                        or
+                                        <span style={{ flex: 1, height: 1, background: line }} />
+                                    </div>
+                                )}
+                            </>
+                        )}
 
-                {props.showForgotPasswordLink && (
-                    <p
-                        className="mt-2 text-right text-[12px] font-semibold"
-                        style={{ color: primary }}
-                    >
-                        Forgot password?
+                        {enabledMethods.length > 1 && (
+                            <div
+                                className="mt-4 flex gap-1 rounded-[10px] p-1"
+                                style={{ background: field, border: `1px solid ${line}` }}
+                            >
+                                {enabledMethods.map((option) => (
+                                    <button
+                                        key={option.id}
+                                        type="button"
+                                        onClick={() => setMethod(option.id)}
+                                        className="flex-1 rounded-[8px] px-2 py-1.5 text-[11px] font-semibold transition-colors"
+                                        style={
+                                            method === option.id
+                                                ? { background: paper, color: ink }
+                                                : { color: muted }
+                                        }
+                                    >
+                                        {option.label}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
+                        {method === 'password' && props.loginMethods.password && (
+                            <div className="mt-4 space-y-3">
+                                <label className="block text-[12px] font-semibold">
+                                    Email
+                                    <input
+                                        readOnly
+                                        value="alex@example.com"
+                                        className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
+                                        style={inputStyle}
+                                    />
+                                </label>
+                                <label className="block text-[12px] font-semibold">
+                                    Password
+                                    <input
+                                        readOnly
+                                        type="password"
+                                        value="passwordpassword"
+                                        className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
+                                        style={inputStyle}
+                                    />
+                                </label>
+                            </div>
+                        )}
+
+                        {method === 'otp' && props.loginMethods.email_otp && (
+                            <div className="mt-4 space-y-3">
+                                <label className="block text-[12px] font-semibold">
+                                    Email
+                                    <input
+                                        readOnly
+                                        value="alex@example.com"
+                                        className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
+                                        style={inputStyle}
+                                    />
+                                </label>
+                                <p className="text-[11px]" style={{ color: muted }}>
+                                    We’ll email you a one-time code. No password needed.
+                                </p>
+                            </div>
+                        )}
+
+                        {method === 'passkey' && props.loginMethods.passkey && (
+                            <p className="mt-4 text-[11px]" style={{ color: muted }}>
+                                Use Face ID, Touch ID, or a security key.
+                            </p>
+                        )}
+
+                        {props.showForgotPasswordLink && (
+                            <p className="mt-2 text-right">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setForgotSent(false);
+                                        setView('forgot');
+                                    }}
+                                    className="text-[12px] font-semibold"
+                                    style={linkStyle}
+                                >
+                                    Forgot password?
+                                </button>
+                            </p>
+                        )}
+
+                        {legalBlock}
+
+                        <button
+                            type="button"
+                            className="mt-5 w-full rounded-[11px] py-2.5 text-sm font-bold text-white"
+                            style={{
+                                background: primary,
+                                boxShadow:
+                                    '0 1px 2px rgba(16, 24, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+                            }}
+                        >
+                            {method === 'password'
+                                ? props.buttonLabel || 'Continue'
+                                : method === 'otp'
+                                  ? 'Send code'
+                                  : 'Continue with passkey'}
+                        </button>
+
+                        {props.showSignupLink && (
+                            <p className="mt-4 text-sm" style={{ color: muted }}>
+                                Need an account?{' '}
+                                <button
+                                    type="button"
+                                    onClick={() => setView('signup')}
+                                    className="font-semibold"
+                                    style={linkStyle}
+                                >
+                                    Sign up
+                                </button>
+                            </p>
+                        )}
+                    </>
+                )}
+
+                {view === 'signup' && (
+                    <>
+                        <div className="mt-5 space-y-3">
+                            <label className="block text-[12px] font-semibold">
+                                Name
+                                <input
+                                    readOnly
+                                    value="Alex Rivera"
+                                    className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
+                                    style={inputStyle}
+                                />
+                            </label>
+                            <label className="block text-[12px] font-semibold">
+                                Email
+                                <input
+                                    readOnly
+                                    value="alex@example.com"
+                                    className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
+                                    style={inputStyle}
+                                />
+                            </label>
+                            <label className="block text-[12px] font-semibold">
+                                Password
+                                <input
+                                    readOnly
+                                    type="password"
+                                    value="passwordpassword"
+                                    className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
+                                    style={inputStyle}
+                                />
+                            </label>
+                        </div>
+                        {legalBlock}
+                        <button
+                            type="button"
+                            className="mt-5 w-full rounded-[11px] py-2.5 text-sm font-bold text-white"
+                            style={{
+                                background: primary,
+                                boxShadow:
+                                    '0 1px 2px rgba(16, 24, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+                            }}
+                        >
+                            Create account
+                        </button>
+                        <p className="mt-4 text-sm" style={{ color: muted }}>
+                            Already have an account?{' '}
+                            <button
+                                type="button"
+                                onClick={() => setView('login')}
+                                className="font-semibold"
+                                style={linkStyle}
+                            >
+                                Sign in
+                            </button>
+                        </p>
+                    </>
+                )}
+
+                {view === 'forgot' &&
+                    (forgotSent ? (
+                        <>
+                            <p
+                                className="mt-5 rounded-[11px] border px-3 py-2.5 text-xs"
+                                style={{
+                                    borderColor: dark ? '#1f5137' : '#b7e4c7',
+                                    background: dark ? '#13271d' : '#eefaf1',
+                                    color: dark ? '#7ad9a8' : '#166534',
+                                }}
+                            >
+                                If an account exists for that email, we sent password reset
+                                instructions.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setForgotSent(false);
+                                    setView('login');
+                                }}
+                                className="mt-5 w-full rounded-[11px] py-2.5 text-sm font-bold text-white"
+                                style={{ background: primary }}
+                            >
+                                Back to sign in
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <div className="mt-5 space-y-3">
+                                <label className="block text-[12px] font-semibold">
+                                    Email
+                                    <input
+                                        readOnly
+                                        value="alex@example.com"
+                                        className="mt-1.5 w-full rounded-[11px] px-3 py-2 text-sm outline-none"
+                                        style={inputStyle}
+                                    />
+                                </label>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setForgotSent(true)}
+                                className="mt-5 w-full rounded-[11px] py-2.5 text-sm font-bold text-white"
+                                style={{ background: primary }}
+                            >
+                                Send reset link
+                            </button>
+                            <p className="mt-4 text-sm">
+                                <button
+                                    type="button"
+                                    onClick={() => setView('login')}
+                                    className="font-semibold"
+                                    style={linkStyle}
+                                >
+                                    Back to sign in
+                                </button>
+                            </p>
+                        </>
+                    ))}
+
+                {view === 'login' && (
+                    <p className="mt-3 text-[10px]" style={{ color: faint }}>
+                        Password min {props.passwordPolicy.min_length}
+                        {props.passwordPolicy.require_mixed_case ? ' · mixed case' : ''}
+                        {props.securityPolicy.mfa_required ? ' · MFA required' : ''}
                     </p>
                 )}
-
-                {props.requireLegalAccept && (
-                    <label
-                        className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed"
-                        style={{ color: muted }}
-                    >
-                        <input type="checkbox" checked readOnly className="mt-0.5" />
-                        <span>
-                            I agree to the{' '}
-                            {props.termsUrl !== '' ? (
-                                <a href={props.termsUrl} style={{ color: primary }}>
-                                    Terms
-                                </a>
-                            ) : (
-                                'Terms'
-                            )}{' '}
-                            and{' '}
-                            {props.privacyUrl !== '' ? (
-                                <a href={props.privacyUrl} style={{ color: primary }}>
-                                    Privacy Policy
-                                </a>
-                            ) : (
-                                'Privacy Policy'
-                            )}
-                        </span>
-                    </label>
-                )}
-
-                <button
-                    type="button"
-                    className="mt-5 w-full rounded-[11px] py-2.5 text-sm font-bold text-white"
-                    style={{
-                        background: primary,
-                        boxShadow:
-                            '0 1px 2px rgba(16, 24, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
-                    }}
-                >
-                    {props.buttonLabel || 'Continue'}
-                </button>
-
-                {props.showSignupLink && (
-                    <p className="mt-4 text-sm" style={{ color: muted }}>
-                        Need an account?{' '}
-                        <span className="font-semibold" style={{ color: primary }}>
-                            Sign up
-                        </span>
-                    </p>
-                )}
-
-                <p className="mt-3 text-[10px]" style={{ color: faint }}>
-                    Password min {props.passwordPolicy.min_length}
-                    {props.passwordPolicy.require_mixed_case ? ' · mixed case' : ''}
-                    {props.securityPolicy.mfa_required ? ' · MFA required' : ''}
-                </p>
             </div>
         </div>
     );
@@ -231,4 +513,14 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
             )}
         </div>
     );
+}
+
+function moduleDescription(view: PreviewView, description: string): string {
+    if (view === 'forgot') {
+        return 'Reset your password to get back into your account.';
+    }
+    if (view === 'signup') {
+        return 'Create your account to get started.';
+    }
+    return description || 'Sign in to continue to your account securely.';
 }

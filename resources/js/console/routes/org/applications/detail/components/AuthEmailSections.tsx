@@ -111,14 +111,21 @@ export function EmailSection({
                         type="button"
                         key={template.id}
                         onClick={() => onSelect(template.id)}
-                        className="rounded-full border border-mist px-3 py-1.5 text-sm transition-colors hover:bg-fog hover:border-ink/20"
+                        className={[
+                            'rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-fog hover:border-ink/20',
+                            selectedId === template.id ? 'border-teal bg-fog' : 'border-mist',
+                        ].join(' ')}
                     >
                         {emailTemplateLabel(template.slug, template.name, t)}
                     </button>
                 ))}
             </div>
             {selected && (
-                <EmailPreviewPane subject={selected.preview_subject} html={selected.preview_html} />
+                <EmailPreviewPane
+                    subject={selected.preview_subject}
+                    html={selected.preview_html}
+                    iframeClassName="h-[min(65vh,34rem)]"
+                />
             )}
             <Link to={emailPath} className="text-sm text-teal">
                 Open email templates →

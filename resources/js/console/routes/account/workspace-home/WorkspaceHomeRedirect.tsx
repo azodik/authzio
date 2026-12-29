@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { MyInvitationsPanel } from '@/components/MyInvitationsPanel';
 import { Skeleton } from '@/components/Skeleton';
 import { useI18n } from '@/hooks/useI18n';
+import { orgPath } from '@/lib/paths';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
 
 /**
@@ -23,7 +24,7 @@ export function WorkspaceHomeRedirect() {
 
     const target = organization ?? organizations[0] ?? null;
     if (target) {
-        return <Navigate to={`/${target.id}`} replace />;
+        return <Navigate to={orgPath(target.id)} replace />;
     }
 
     return (

@@ -43,6 +43,62 @@ class UpdateOAuthClientRequest extends FormRequest
             'allow_locale_switch' => ['sometimes', 'boolean'],
             'login_layout' => ['sometimes', 'string', Rule::in(LoginLayout::values())],
             'login_theme' => ['sometimes', 'string', Rule::in(LoginTheme::values())],
+            'login_theme_tokens' => [
+                'sometimes',
+                'nullable',
+                'array',
+                'max:20',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! is_array($value)) {
+                        return;
+                    }
+                    foreach (array_keys($value) as $key) {
+                        if (! is_string($key) || preg_match('/^[a-z][a-z0-9-]{0,31}$/', $key) !== 1) {
+                            $fail('Theme token names must start with a letter and use lowercase letters, numbers, or hyphens.');
+
+                            return;
+                        }
+                    }
+                },
+            ],
+            'login_theme_tokens.*' => [
+                'required',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $safe = static fn (mixed $candidate): bool => is_string($candidate)
+                        && $candidate !== ''
+                        && strlen($candidate) <= 120
+                        && preg_match('/^[^;{}<>]*$/', $candidate) === 1;
+
+                    if (is_string($value)) {
+                        if (! $safe($value)) {
+                            $fail('Theme token values must be plain CSS values without ; { } < >.');
+                        }
+
+                        return;
+                    }
+
+                    if (is_array($value)) {
+                        foreach (array_keys($value) as $key) {
+                            if (! in_array($key, ['light', 'dark'], true)) {
+                                $fail('Theme token theme keys may only be light or dark.');
+
+                                return;
+                            }
+                        }
+                        foreach ($value as $candidate) {
+                            if (! $safe($candidate)) {
+                                $fail('Theme token values must be plain CSS values without ; { } < >.');
+
+                                return;
+                            }
+                        }
+
+                        return;
+                    }
+
+                    $fail('Theme token values must be strings or { light, dark } objects.');
+                },
+            ],
             'password_policy' => ['sometimes', 'array'],
             'password_policy.min_length' => ['sometimes', 'integer', 'min:8', 'max:128'],
             'password_policy.require_mixed_case' => ['sometimes', 'boolean'],

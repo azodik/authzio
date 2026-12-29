@@ -106,6 +106,7 @@ export type OAuthClient = {
     allow_locale_switch?: boolean;
     login_layout?: LoginLayout;
     login_theme?: LoginTheme;
+    login_theme_tokens?: Record<string, LoginThemeTokenValue> | null;
     password_policy: PasswordPolicy | null;
     security_policy: SecurityPolicy | null;
     login_methods: LoginMethods | null;
@@ -136,6 +137,8 @@ export type SecurityPolicy = {
 
 export type SocialProviderKey =
     'google' | 'github' | 'facebook' | 'gitlab' | 'linkedin' | 'x' | 'bitbucket' | 'slack';
+
+export type LoginThemeTokenValue = string | { light?: string; dark?: string };
 
 export type LoginMethods = {
     password: boolean;

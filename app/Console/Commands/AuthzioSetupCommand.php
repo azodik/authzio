@@ -117,7 +117,7 @@ class AuthzioSetupCommand extends Command
             'AUTHZIO_MAU_TIMEZONE' => 'UTC',
             'DODO_PAYMENTS_BASE_URL' => 'https://test.dodopayments.com',
             'DODO_PAYMENTS_ENVIRONMENT' => 'test_mode',
-            'DODO_PAYMENTS_RETURN_URL' => '${APP_URL}/console/{organization_id}/billing',
+            'DODO_PAYMENTS_RETURN_URL' => '${APP_URL}/console/org/{organization_id}/billing',
         ];
 
         foreach ($defaults as $key => $value) {

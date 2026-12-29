@@ -80,7 +80,7 @@ class OAuthClientController extends Controller
             'organization' => $organization->only(['id', 'name', 'slug']),
             'data' => $presented,
             'entitlements' => $this->entitlements->forOrganization($organization, $request->user()),
-            'preview_url' => route('login.preview', $oauthClient),
+            'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
             'defaults' => [
                 'password_policy' => $oauthClient->resolvedPasswordPolicy(),
                 'security_policy' => $oauthClient->resolvedSecurityPolicy(),
@@ -208,6 +208,7 @@ class OAuthClientController extends Controller
             'allow_locale_switch',
             'login_layout',
             'login_theme',
+            'login_theme_tokens',
             'password_policy',
             'security_policy',
             'login_methods',
@@ -229,7 +230,7 @@ class OAuthClientController extends Controller
 
             return $this->demoSoftResponse([
                 'data' => $presented,
-                'preview_url' => route('login.preview', $oauthClient),
+                'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
             ]);
         }
 
@@ -246,7 +247,7 @@ class OAuthClientController extends Controller
 
         return response()->json([
             'data' => $oauthClient->fresh()?->makeHidden(['secret']),
-            'preview_url' => route('login.preview', $oauthClient),
+            'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
         ]);
     }
 
@@ -279,7 +280,7 @@ class OAuthClientController extends Controller
 
             return $this->demoSoftResponse([
                 'data' => $this->presentClient($request, $oauthClient),
-                'preview_url' => route('login.preview', $oauthClient),
+                'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
             ]);
         }
 
@@ -296,7 +297,7 @@ class OAuthClientController extends Controller
 
         return response()->json([
             'data' => $oauthClient->fresh()?->makeHidden(['secret']),
-            'preview_url' => route('login.preview', $oauthClient),
+            'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
         ]);
     }
 
@@ -318,7 +319,7 @@ class OAuthClientController extends Controller
 
             return $this->demoSoftResponse([
                 'data' => $this->presentClient($request, $oauthClient),
-                'preview_url' => route('login.preview', $oauthClient),
+                'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
             ]);
         }
 
@@ -336,7 +337,7 @@ class OAuthClientController extends Controller
 
         return response()->json([
             'data' => $oauthClient->fresh()?->makeHidden(['secret']),
-            'preview_url' => route('login.preview', $oauthClient),
+            'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
         ]);
     }
 

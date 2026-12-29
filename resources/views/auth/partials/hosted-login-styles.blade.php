@@ -149,6 +149,19 @@
         margin-bottom: 8px;
         min-height: 28px;
     }
+    .locale-switch {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+    }
+    .locale-switch svg {
+        position: absolute;
+        left: 10px;
+        width: 14px;
+        height: 14px;
+        color: var(--muted);
+        pointer-events: none;
+    }
     .locale-switch select {
         appearance: none;
         border: 1px solid var(--line);
@@ -158,7 +171,7 @@
         font: inherit;
         font-size: 0.8rem;
         font-weight: 550;
-        padding: 6px 28px 6px 10px;
+        padding: 6px 28px 6px 30px;
         background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
         background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
         background-size: 5px 5px, 5px 5px;
@@ -505,4 +518,21 @@
             padding: 28px 22px;
         }
     }
+    @php
+        $customThemeTokens = is_array($client->login_theme_tokens ?? null) ? $client->login_theme_tokens : [];
+    @endphp
+    @if ($customThemeTokens !== [])
+    @foreach ($customThemeTokens as $token => $value)
+        @if (is_array($value))
+            @if (isset($value['light']) && $value['light'] !== '')
+    html.theme-light { --{{ $token }}: {{ $value['light'] }}; }
+            @endif
+            @if (isset($value['dark']) && $value['dark'] !== '')
+    html.theme-dark { --{{ $token }}: {{ $value['dark'] }}; }
+            @endif
+        @else
+    :root, html.theme-light, html.theme-dark { --{{ $token }}: {{ $value }}; }
+        @endif
+    @endforeach
+    @endif
 </style>

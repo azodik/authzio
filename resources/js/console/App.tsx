@@ -56,9 +56,11 @@ export function App() {
                         <Route path="organizations" element={<OrganizationsPage />} />
                         <Route path="settings" element={<SettingsPage />} />
 
-                        <Route path=":orgId" element={<WorkspaceUrlSync />}>
+                        <Route path="org/:orgId" element={<WorkspaceUrlSync />}>
                             <Route index element={<OverviewPage />} />
-                            <Route path="applications" element={<ApplicationsPage />} />
+                            <Route path="apps" element={<ApplicationsPage />} />
+                            <Route path="apps/:appId" element={<ApplicationDetailPage />} />
+                            <Route path="apps/:appId/oidc" element={<OidcPage />} />
                             <Route path="members" element={<MembersPage />} />
                             <Route path="roles" element={<RolesPage />} />
                             <Route path="domains" element={<DomainsPage />} />
@@ -69,8 +71,6 @@ export function App() {
                             <Route path="billing" element={<BillingPage />} />
                             <Route path="users" element={<UsersPage />} />
                             <Route path="audit-logs" element={<AuditLogsPage />} />
-                            <Route path=":appId" element={<ApplicationDetailPage />} />
-                            <Route path=":appId/oidc" element={<OidcPage />} />
                             <Route path="*" element={<NotFoundPage />} />
                         </Route>
                     </Route>

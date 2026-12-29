@@ -12,6 +12,7 @@ import { orgApiPath } from '@/lib/orgApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { toastError, toastSuccess } from '@/lib/toast';
 import { btnPrimaryClass, btnSecondaryClass, cx } from '@/lib/ui';
+import type { SocialProviderKey } from '@/types';
 import { useWorkspace } from '@/workspace/WorkspaceContext';
 import { LoginSection } from './components/ApplicationSections';
 import { AuthSection, EmailSection } from './components/AuthEmailSections';
@@ -53,6 +54,21 @@ export function ApplicationDetailPage() {
         enabled: Boolean(resolvedOrgId && appId),
         queryFn: () =>
             apiGet<ApplicationResponse>(orgApiPath(resolvedOrgId!, `applications/${appId}`)),
+    });
+    const socialProvidersQuery = useQuery({
+        queryKey: resolvedOrgId
+            ? queryKeys.org(resolvedOrgId).socialProviders()
+            : ['org', 'social-providers', 'disabled'],
+        enabled: Boolean(resolvedOrgId),
+        queryFn: () =>
+            apiGet<{
+                data: {
+                    provider: SocialProviderKey;
+                    label: string;
+                    configured: boolean;
+                    enabled: boolean;
+                }[];
+            }>(orgApiPath(resolvedOrgId!, 'social-providers')),
     });
     useEffect(() => {
         if (appId) setApplicationId(appId);
@@ -138,6 +154,14 @@ export function ApplicationDetailPage() {
             return typeof value === 'function' ? value(current) : value;
         });
     };
+    const socialProviders = (socialProvidersQuery.data?.data ?? [])
+        .filter(
+            (provider) =>
+                provider.enabled &&
+                provider.configured &&
+                draft.loginMethods[provider.provider] === true,
+        )
+        .map(({ provider, label }) => ({ provider, label }));
 
     return (
         <div>
@@ -261,6 +285,9 @@ export function ApplicationDetailPage() {
                             requireLegalAccept={draft.requireLegalAccept}
                             passwordPolicy={draft.passwordPolicy}
                             securityPolicy={draft.securityPolicy}
+                            loginMethods={draft.loginMethods}
+                            socialProviders={socialProviders}
+                            themeTokens={draft.loginThemeTokens}
                         />
                     </div>
                 </aside>

@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { useI18n } from '@/hooks/useI18n';
 import { apiGet, apiPost } from '@/lib/api';
 import { clearPendingAuthRedirect, setPendingAuthRedirect } from '@/lib/authRedirect';
+import { orgPath } from '@/lib/paths';
 import { toastSuccess } from '@/lib/toast';
 import { btnPrimaryClass, cx } from '@/lib/ui';
 
@@ -54,7 +55,7 @@ export function AcceptInvitePage() {
             const response = await acceptInvite.mutateAsync();
             toastSuccess(t('console.auth.invite_accept_success'));
             clearPendingAuthRedirect();
-            navigate(`/${response.organization_id}`, { replace: true });
+            navigate(orgPath(response.organization_id), { replace: true });
         } catch {
             // Mutation error is rendered below.
         }
