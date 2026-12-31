@@ -30,7 +30,7 @@ COPY public ./public
 COPY artisan VERSION ./
 RUN composer dump-autoload --optimize --no-dev --no-interaction
 
-FROM php:8.6-fpm-bookworm
+FROM php:8.5-fpm-bookworm
 
 ARG AUTHZIO_VERSION=0.0.0
 ARG AUTHZIO_BUILD=dev
@@ -45,7 +45,7 @@ LABEL org.opencontainers.image.title="Authzio" \
       org.opencontainers.image.revision="${AUTHZIO_COMMIT}" \
       org.opencontainers.image.description="Authzio IAM — SemVer ${AUTHZIO_VERSION}, build ${AUTHZIO_BUILD}"
 
-# PHP 8.6 ships opcache built-in (no separate .so) — do not docker-php-ext-install it.
+# PHP 8.5 ships opcache built-in (no separate .so) — do not docker-php-ext-install it.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx \
     supervisor \

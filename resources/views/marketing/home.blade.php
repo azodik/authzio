@@ -99,7 +99,7 @@
 
 <section class="border-b border-mist bg-paper-elevated">
     <div class="mkt-shell flex flex-wrap items-center justify-between gap-4 py-5 text-xs font-medium tracking-wide text-ink-soft/60 sm:gap-8">
-        <span>PHP 8.6 · Laravel 13 · React console</span>
+        <span>PHP 8.5 · Laravel 13 · React console</span>
         <span class="hidden h-4 w-px bg-mist sm:block" aria-hidden="true"></span>
         <span>Self-host under MIT or run Authzio Cloud</span>
         <span class="hidden h-4 w-px bg-mist sm:block" aria-hidden="true"></span>
@@ -329,7 +329,7 @@
                     Composer, Docker, or Compose. PostgreSQL and Redis. Turn off cloud billing with a single environment flag when you stay on-prem.
                 </p>
                 <ul class="mt-7 space-y-3 text-sm text-ink-soft/80">
-                    @foreach (['PHP 8.6 · Laravel 13', 'Docker multi-arch images', 'No vendor lock-in'] as $item)
+                    @foreach (['PHP 8.5 · Laravel 13', 'Docker multi-arch images', 'No vendor lock-in'] as $item)
                         <li class="flex gap-3">
                             <span class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true"></span>
                             <span>{{ $item }}</span>

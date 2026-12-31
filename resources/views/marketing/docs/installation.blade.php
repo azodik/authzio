@@ -9,7 +9,7 @@
 
 <h2>Requirements</h2>
 <ul>
-    <li>PHP 8.6+</li>
+    <li>PHP 8.5+</li>
     <li>Composer 2</li>
     <li>Node.js 26+</li>
     <li>PostgreSQL 15+</li>

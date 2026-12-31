@@ -15,7 +15,7 @@ Authzio gives you OAuth 2.1, OpenID Connect, hosted login, passkeys, MFA, enterp
   <a href="https://github.com/azodik/authzio/actions/workflows/main.yml"><img src="https://github.com/azodik/authzio/actions/workflows/main.yml/badge.svg" alt="CI status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0B6E6E" alt="MIT License" /></a>
   <a href="https://github.com/sponsors/azodik"><img src="https://img.shields.io/badge/Sponsor%20Authzio-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=github&logoColor=white" alt="Sponsor Authzio" /></a>
-  <img src="https://img.shields.io/badge/PHP-8.6-777BB4?logo=php&logoColor=white" alt="PHP 8.6" />
+  <img src="https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white" alt="PHP 8.5" />
   <img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white" alt="Laravel 13" />
   <img src="https://img.shields.io/badge/OpenID%20Connect-OAuth%202.1-0B6E6E" alt="OAuth 2.1 and OpenID Connect" />
 </p>
@@ -100,13 +100,13 @@ flowchart LR
     App -->|SSO discovery| IdP[Enterprise IdP]
 ```
 
-The backend is Laravel 13 on PHP 8.6 with PostgreSQL and optional Redis. The console is a React single-page application served under `/console`. Marketing pages and documentation are server-rendered Blade views.
+The backend is Laravel 13 on PHP 8.5 with PostgreSQL and optional Redis. The console is a React single-page application served under `/console`. Marketing pages and documentation are server-rendered Blade views.
 
 ## Quick start
 
 ### Requirements
 
-- PHP 8.6+ and Composer 2
+- PHP 8.5+ and Composer 2
 - Node.js 26+ and npm
 - PostgreSQL 15+
 - Redis (optional locally, recommended in production)
