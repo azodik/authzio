@@ -31,6 +31,43 @@ class ApiRequestExamples
             ],
             'auth.verifyEmail' => ['code' => '123456'],
             'auth.updatePreferences' => ['preferred_locale' => 'en', 'theme' => 'system'],
+            'auth.changePassword' => [
+                'current_password' => 'CorrectHorseBattery1!',
+                'password' => 'NewSecurePassword2!',
+                'password_confirmation' => 'NewSecurePassword2!',
+            ],
+            'endUser.store' => [
+                'name' => 'Grace Hopper',
+                'email' => 'grace@acme.test',
+                'password' => 'CorrectHorseBattery1!',
+                'email_verified' => true,
+                'is_active' => true,
+            ],
+            'endUser.update' => [
+                'name' => 'Grace Hopper',
+                'is_active' => false,
+                'email_verified' => true,
+            ],
+            'endUser.password' => [
+                'password' => 'NewSecurePassword2!',
+            ],
+            'endUser.import' => [
+                'users' => [
+                    [
+                        'name' => 'Grace Hopper',
+                        'email' => 'grace@acme.test',
+                        'password' => 'CorrectHorseBattery1!',
+                        'is_active' => true,
+                        'email_verified' => true,
+                    ],
+                    [
+                        'name' => 'Alan Turing',
+                        'email' => 'alan@acme.test',
+                        'is_active' => true,
+                        'email_verified' => false,
+                    ],
+                ],
+            ],
             'mfa.challenge' => ['code' => '123456'],
             'mfa.confirmSetup' => ['code' => '123456'],
             'mfa.disable' => ['code' => '123456'],
@@ -55,6 +92,7 @@ class ApiRequestExamples
                 'redirect_uris' => ['https://app.acme.test/auth/callback'],
                 'primary_color' => '#0F766E',
                 'background_color' => '#F4F7F6',
+                'login_background_image_url' => null,
                 'login_headline' => 'Welcome back',
                 'login_description' => 'Sign in to continue to Acme.',
                 'login_button_label' => 'Continue',
@@ -62,8 +100,10 @@ class ApiRequestExamples
                 'show_forgot_password_link' => true,
                 'default_locale' => 'en',
                 'allow_locale_switch' => true,
+                'allow_theme_switch' => true,
                 'login_layout' => 'centered',
                 'login_theme' => 'light',
+                'login_theme_preset' => 'azodik',
                 'password_policy' => [
                     'min_length' => 12,
                     'require_mixed_case' => true,
@@ -166,6 +206,7 @@ class ApiRequestExamples
             'apiKey.store' => [
                 'name' => 'CI deployment',
                 'scope' => 'organization',
+                'access' => 'read_write',
                 'expires_at' => '2026-12-31T23:59:59Z',
             ],
         ];

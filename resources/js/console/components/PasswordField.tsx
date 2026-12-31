@@ -8,10 +8,18 @@ type PasswordFieldProps = {
     value: string;
     onChange: (value: string) => void;
     autoComplete: string;
+    name?: string;
     hint?: ReactNode;
 };
 
-export function PasswordField({ label, value, onChange, autoComplete, hint }: PasswordFieldProps) {
+export function PasswordField({
+    label,
+    value,
+    onChange,
+    autoComplete,
+    name,
+    hint,
+}: PasswordFieldProps) {
     const { t } = useI18n();
     const id = useId();
     const [visible, setVisible] = useState(false);
@@ -24,6 +32,7 @@ export function PasswordField({ label, value, onChange, autoComplete, hint }: Pa
             <div className="relative">
                 <input
                     id={id}
+                    name={name}
                     type={visible ? 'text' : 'password'}
                     autoComplete={autoComplete}
                     required

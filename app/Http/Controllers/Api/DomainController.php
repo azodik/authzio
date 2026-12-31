@@ -127,6 +127,7 @@ class DomainController extends Controller
         }
 
         $domain->delete();
+        $this->organizationService->ensurePrimaryDomain($organization);
 
         $this->auditLogger->log(
             AuditAction::DomainRemoved,
@@ -168,6 +169,8 @@ class DomainController extends Controller
 
         if ($this->cloudflareDomains->enabled() && filled($domain->cloudflare_hostname_id)) {
             $domain = $this->cloudflareDomains->refreshAndVerify($domain);
+            $this->organizationService->promoteDomainToPrimary($domain);
+            $domain = $domain->fresh() ?? $domain;
 
             $this->auditLogger->log(
                 AuditAction::DomainVerified,
@@ -204,6 +207,7 @@ class DomainController extends Controller
         $domain->update([
             'verified_at' => now(),
         ]);
+        $this->organizationService->promoteDomainToPrimary($domain);
 
         $this->auditLogger->log(
             AuditAction::DomainVerified,

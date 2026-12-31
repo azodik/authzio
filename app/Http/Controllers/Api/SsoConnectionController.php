@@ -9,6 +9,7 @@ use App\Http\Controllers\Concerns\HandlesDemoSoftMutations;
 use App\Http\Controllers\Controller;
 use App\Models\Organization;
 use App\Models\OrganizationSsoConnection;
+use App\Services\Auth\SamlService;
 use App\Services\Auth\SsoIdentityService;
 use App\Services\Billing\PlanEntitlements;
 use App\Services\Demo\DemoCapability;
@@ -28,6 +29,7 @@ class SsoConnectionController extends Controller
     public function __construct(
         private readonly PlanEntitlements $entitlements,
         private readonly SsoIdentityService $sso,
+        private readonly SamlService $saml,
     ) {}
 
     /**
@@ -69,16 +71,27 @@ class SsoConnectionController extends Controller
             'organization_id' => ['required', 'uuid', 'exists:organizations,id'],
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['nullable', 'string', 'max:80', 'alpha_dash'],
-            'issuer' => ['required', 'url', 'max:500'],
-            'client_id' => ['required', 'string', 'max:255'],
-            'client_secret' => ['required', 'string', 'max:2000'],
+            'protocol' => ['sometimes', 'string', 'in:oidc,saml'],
+            'issuer' => ['nullable', 'required_if:protocol,oidc', 'url', 'max:500'],
+            'client_id' => ['nullable', 'required_if:protocol,oidc', 'string', 'max:255'],
+            'client_secret' => ['nullable', 'required_if:protocol,oidc', 'string', 'max:2000'],
             'scopes' => ['sometimes', 'array'],
             'scopes.*' => ['string', 'max:100'],
             'email_domains' => ['sometimes', 'array'],
             'email_domains.*' => ['string', 'max:255'],
             'enabled' => ['sometimes', 'boolean'],
             'discover' => ['sometimes', 'boolean'],
+            'saml_entity_id' => ['nullable', 'string', 'max:512'],
+            'saml_sso_url' => ['nullable', 'required_if:protocol,saml', 'url', 'max:2048'],
+            'saml_slo_url' => ['nullable', 'url', 'max:2048'],
+            'saml_x509_cert' => ['nullable', 'required_if:protocol,saml', 'string'],
+            'saml_metadata_url' => ['nullable', 'url', 'max:2048'],
+            'attribute_mappings' => ['sometimes', 'nullable', 'array'],
+            'role_mappings' => ['sometimes', 'nullable', 'array'],
+            'jit_enabled' => ['sometimes', 'boolean'],
         ]);
+
+        $protocol = (string) ($validated['protocol'] ?? 'oidc');
 
         $organization = $this->organizationForUser(
             $request,
@@ -106,29 +119,48 @@ class SsoConnectionController extends Controller
             'token_endpoint' => null,
             'userinfo_endpoint' => null,
             'jwks_uri' => null,
-            'issuer' => rtrim($validated['issuer'], '/'),
+            'issuer' => $protocol === 'oidc' ? rtrim((string) $validated['issuer'], '/') : (string) ($validated['saml_entity_id'] ?? $validated['name']),
+            'saml_entity_id' => $validated['saml_entity_id'] ?? null,
+            'saml_sso_url' => $validated['saml_sso_url'] ?? null,
+            'saml_slo_url' => $validated['saml_slo_url'] ?? null,
+            'saml_x509_cert' => $validated['saml_x509_cert'] ?? null,
+            'saml_metadata_url' => $validated['saml_metadata_url'] ?? null,
         ];
 
-        if ($validated['discover'] ?? true) {
+        if ($protocol === 'oidc' && ($validated['discover'] ?? true)) {
             $discovered = $this->sso->discover($validated['issuer']);
-            $endpoints = [
+            $endpoints = array_merge($endpoints, [
                 'issuer' => $discovered['issuer'],
                 'authorization_endpoint' => $discovered['authorization_endpoint'],
                 'token_endpoint' => $discovered['token_endpoint'],
                 'userinfo_endpoint' => $discovered['userinfo_endpoint'],
                 'jwks_uri' => $discovered['jwks_uri'],
-            ];
+            ]);
+        }
+
+        if ($protocol === 'saml' && filled($validated['saml_metadata_url'] ?? null)) {
+            $metadata = $this->saml->discoverMetadata((string) $validated['saml_metadata_url']);
+            $endpoints = array_merge($endpoints, [
+                'saml_entity_id' => $validated['saml_entity_id'] ?? $metadata['entity_id'],
+                'saml_sso_url' => $validated['saml_sso_url'] ?? $metadata['sso_url'],
+                'saml_slo_url' => $validated['saml_slo_url'] ?? $metadata['slo_url'],
+                'saml_x509_cert' => $validated['saml_x509_cert'] ?? $metadata['certificate'],
+            ]);
+            $endpoints['issuer'] = (string) ($endpoints['saml_entity_id'] ?? $endpoints['issuer']);
         }
 
         $connection = OrganizationSsoConnection::query()->create([
             'organization_id' => $organization->id,
             'name' => $validated['name'],
             'slug' => $slug,
-            'protocol' => 'oidc',
-            'client_id' => $validated['client_id'],
-            'client_secret' => $validated['client_secret'],
+            'protocol' => $protocol,
+            'client_id' => $validated['client_id'] ?? (string) ($endpoints['saml_entity_id'] ?? 'saml-'.$slug),
+            'client_secret' => $validated['client_secret'] ?? '',
             'scopes' => $validated['scopes'] ?? ['openid', 'profile', 'email'],
             'email_domains' => $this->normalizeDomains($validated['email_domains'] ?? []),
+            'attribute_mappings' => $validated['attribute_mappings'] ?? null,
+            'role_mappings' => $validated['role_mappings'] ?? null,
+            'jit_enabled' => $validated['jit_enabled'] ?? true,
             'enabled' => $validated['enabled'] ?? true,
             ...$endpoints,
         ]);
@@ -164,11 +196,22 @@ class SsoConnectionController extends Controller
             'email_domains.*' => ['string', 'max:255'],
             'enabled' => ['sometimes', 'boolean'],
             'discover' => ['sometimes', 'boolean'],
+            'saml_entity_id' => ['nullable', 'string', 'max:512'],
+            'saml_sso_url' => ['nullable', 'url', 'max:2048'],
+            'saml_slo_url' => ['nullable', 'url', 'max:2048'],
+            'saml_x509_cert' => ['nullable', 'string'],
+            'saml_metadata_url' => ['nullable', 'url', 'max:2048'],
+            'attribute_mappings' => ['sometimes', 'nullable', 'array'],
+            'role_mappings' => ['sometimes', 'nullable', 'array'],
+            'jit_enabled' => ['sometimes', 'boolean'],
         ]);
 
         $payload = [];
 
-        foreach (['name', 'slug', 'client_id', 'enabled', 'scopes'] as $field) {
+        foreach ([
+            'name', 'slug', 'client_id', 'enabled', 'scopes', 'saml_entity_id', 'saml_sso_url',
+            'saml_slo_url', 'saml_x509_cert', 'saml_metadata_url', 'attribute_mappings', 'role_mappings', 'jit_enabled',
+        ] as $field) {
             if (array_key_exists($field, $validated)) {
                 $payload[$field] = $validated[$field];
             }
@@ -182,7 +225,7 @@ class SsoConnectionController extends Controller
             $payload['client_secret'] = $validated['client_secret'];
         }
 
-        if (isset($validated['issuer'])) {
+        if (isset($validated['issuer']) && $ssoConnection->protocol === 'oidc') {
             $issuer = rtrim($validated['issuer'], '/');
             $payload['issuer'] = $issuer;
 
@@ -194,6 +237,14 @@ class SsoConnectionController extends Controller
                 $payload['userinfo_endpoint'] = $discovered['userinfo_endpoint'];
                 $payload['jwks_uri'] = $discovered['jwks_uri'];
             }
+        }
+
+        if (filled($validated['saml_metadata_url'] ?? null)) {
+            $metadata = $this->saml->discoverMetadata((string) $validated['saml_metadata_url']);
+            $payload['saml_entity_id'] = $payload['saml_entity_id'] ?? $metadata['entity_id'];
+            $payload['saml_sso_url'] = $payload['saml_sso_url'] ?? $metadata['sso_url'];
+            $payload['saml_slo_url'] = $payload['saml_slo_url'] ?? $metadata['slo_url'];
+            $payload['saml_x509_cert'] = $payload['saml_x509_cert'] ?? $metadata['certificate'];
         }
 
         $ssoConnection->fill($payload)->save();
@@ -228,7 +279,8 @@ class SsoConnectionController extends Controller
     {
         $validated = $request->validate([
             'organization_id' => ['required', 'uuid', 'exists:organizations,id'],
-            'issuer' => ['required', 'url', 'max:500'],
+            'issuer' => ['required_without:metadata_url', 'nullable', 'url', 'max:500'],
+            'metadata_url' => ['required_without:issuer', 'nullable', 'url', 'max:2048'],
         ]);
 
         $organization = $this->organizationForUser(
@@ -238,7 +290,11 @@ class SsoConnectionController extends Controller
         $this->authorizeOrg($request, $organization, OrgPermission::SsoWrite);
         $this->entitlements->assertSso($organization);
 
-        return response()->json(['data' => $this->sso->discover($validated['issuer'])]);
+        if (filled($validated['metadata_url'] ?? null)) {
+            return response()->json(['data' => $this->saml->discoverMetadata((string) $validated['metadata_url'])]);
+        }
+
+        return response()->json(['data' => $this->sso->discover((string) $validated['issuer'])]);
     }
 
     /**
@@ -260,8 +316,16 @@ class SsoConnectionController extends Controller
             'jwks_uri' => $connection->jwks_uri,
             'scopes' => $connection->scopes ?? ['openid', 'profile', 'email'],
             'email_domains' => $connection->normalizedEmailDomains(),
+            'saml_entity_id' => $connection->saml_entity_id,
+            'saml_sso_url' => $connection->saml_sso_url,
+            'saml_slo_url' => $connection->saml_slo_url,
+            'saml_metadata_url' => $connection->saml_metadata_url,
+            'has_saml_certificate' => filled($connection->saml_x509_cert),
+            'attribute_mappings' => $connection->attribute_mappings,
+            'role_mappings' => $connection->role_mappings,
+            'jit_enabled' => $connection->jit_enabled,
             'enabled' => $connection->enabled,
-            'callback_url' => $this->sso->callbackUrl($connection),
+            'callback_url' => $connection->protocol === 'saml' ? $this->saml->acsUrl($connection) : $this->sso->callbackUrl($connection),
         ];
     }
 

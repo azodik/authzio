@@ -14,7 +14,7 @@ import { ConsoleSidebar, type SidebarMode, SidebarNavigation } from './ConsoleSi
 import { applyThemeClass } from './consoleTheme';
 
 export function ConsoleLayout() {
-    const { user, demo, refresh: refreshAuth } = useAuth();
+    const { user, refresh: refreshAuth } = useAuth();
     const {
         organization,
         application,
@@ -148,7 +148,11 @@ export function ConsoleLayout() {
             if (previous.theme !== undefined) {
                 applyThemeClass(previous.theme);
             }
-            setPrefsError(err instanceof ApiError ? err.message : 'Failed to save preferences.');
+            setPrefsError(
+                err instanceof ApiError
+                    ? err.message
+                    : t('console.page.settings.preferences_failed'),
+            );
         }
     }
 
@@ -249,7 +253,7 @@ export function ConsoleLayout() {
                         className="border-b border-teal/20 bg-teal/[0.08] px-4 py-2.5 text-sm text-ink sm:px-6"
                         role="status"
                     >
-                        {demo.message || t('console.demo_banner')}
+                        {t('console.demo_banner')}
                     </div>
                 ) : null}
 

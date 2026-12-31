@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\AuditAction;
+use App\Enums\WebhookEvent;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Auth\MfaService;
 use App\Services\Billing\UsageTracker;
+use App\Services\Mail\TransactionalMailer;
+use App\Services\Webhooks\WebhookDispatcher;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,6 +24,8 @@ class MfaController extends Controller
         private readonly MfaService $mfa,
         private readonly AuditLogger $auditLogger,
         private readonly UsageTracker $usageTracker,
+        private readonly TransactionalMailer $mailer,
+        private readonly WebhookDispatcher $webhooks,
     ) {}
 
     /**
@@ -90,6 +95,14 @@ class MfaController extends Controller
             ]);
         }
 
+        $this->dispatchUserEvent($user, WebhookEvent::AuthMfaEnabled->value);
+        $this->mailer->sendSecurityAlert(
+            $user,
+            'MFA enabled',
+            'Two-factor authentication was enabled on your account.',
+            $request->ip(),
+        );
+
         return response()->json([
             'enabled' => true,
             'recovery_codes' => $recoveryCodes,
@@ -113,6 +126,14 @@ class MfaController extends Controller
         ]);
 
         $this->mfa->disable($user, $validated['code']);
+        $this->dispatchUserEvent($user, WebhookEvent::AuthMfaDisabled->value);
+
+        $this->mailer->sendSecurityAlert(
+            $user,
+            'MFA disabled',
+            'Two-factor authentication was disabled on your account.',
+            $request->ip(),
+        );
 
         return response()->json([
             'enabled' => false,
@@ -196,11 +217,26 @@ class MfaController extends Controller
 
         $this->auditLogger->log(AuditAction::Login, $user);
         $this->usageTracker->recordConsoleLogin($user);
+        $this->dispatchUserEvent($user, WebhookEvent::AuthLoginSucceeded->value, ['mfa' => true]);
 
         $user->load('organizations');
 
         return response()->json([
             'user' => $user,
         ]);
+    }
+
+    private function dispatchUserEvent(User $user, string $event, array $payload = []): void
+    {
+        $memberships = $user->organizationMemberships()->with('organization')->get();
+        foreach ($memberships as $membership) {
+            if ($membership->organization !== null) {
+                $this->webhooks->dispatch($membership->organization, $event, [
+                    'user_id' => $user->uuid,
+                    'email' => $user->email,
+                    ...$payload,
+                ]);
+            }
+        }
     }
 }

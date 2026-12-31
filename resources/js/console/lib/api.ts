@@ -164,3 +164,32 @@ export async function apiDelete<T>(path: string): Promise<T> {
         method: 'DELETE',
     });
 }
+
+export async function apiDownload(path: string, fallbackName: string): Promise<void> {
+    const response = await fetch(path.startsWith('/api/') ? path : `/api/v1/${path}`, {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: {
+            Accept: 'text/csv, application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+    });
+
+    if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as ApiErrorBody;
+        throw apiErrorFromPayload(response.status, payload);
+    }
+
+    const blob = await response.blob();
+    const disposition = response.headers.get('content-disposition') ?? '';
+    const match = /filename\*?=(?:UTF-8''|")?([^";]+)/i.exec(disposition);
+    const filename = match?.[1] ? decodeURIComponent(match[1].replaceAll('"', '')) : fallbackName;
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+}

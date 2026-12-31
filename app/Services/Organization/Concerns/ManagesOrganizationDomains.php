@@ -27,8 +27,14 @@ trait ManagesOrganizationDomains
             ]);
         }
 
+        if (OrganizationDomain::query()->whereRaw('LOWER(host) = ?', [$host])->exists()) {
+            throw ValidationException::withMessages([
+                'host' => ['This domain is already registered.'],
+            ]);
+        }
+
         $token = 'authzio-verify='.Str::random(32);
-        $cnameTarget = $this->cloudflareDomains->cnameTarget();
+        $cnameTarget = $this->customDomainCnameTarget($organization);
 
         $domain = OrganizationDomain::create([
             'organization_id' => $organization->id,
@@ -63,7 +69,12 @@ trait ManagesOrganizationDomains
         ]);
 
         if ($this->cloudflareDomains->enabled()) {
-            $domain = $this->cloudflareDomains->provision($domain);
+            try {
+                $domain = $this->cloudflareDomains->provision($domain);
+            } catch (\Throwable $exception) {
+                $domain->delete();
+                throw $exception;
+            }
         }
 
         $this->auditLogger->log(
@@ -194,5 +205,84 @@ trait ManagesOrganizationDomains
         }
 
         return $domain->fresh();
+    }
+
+    public function promoteDomainToPrimary(OrganizationDomain $domain): void
+    {
+        $organization = $domain->organization;
+
+        OrganizationDomain::query()
+            ->where('organization_id', $organization->id)
+            ->where('id', '!=', $domain->id)
+            ->update(['is_primary' => false]);
+
+        $domain->update(['is_primary' => true]);
+        $organization->update(['primary_domain' => $domain->host]);
+    }
+
+    public function ensurePrimaryDomain(Organization $organization): void
+    {
+        $primary = OrganizationDomain::query()
+            ->where('organization_id', $organization->id)
+            ->where('is_primary', true)
+            ->whereNotNull('verified_at')
+            ->first();
+
+        if ($primary !== null) {
+            if ($organization->primary_domain !== $primary->host) {
+                $organization->update(['primary_domain' => $primary->host]);
+            }
+
+            return;
+        }
+
+        $custom = OrganizationDomain::query()
+            ->where('organization_id', $organization->id)
+            ->where('type', DomainType::Custom)
+            ->whereNotNull('verified_at')
+            ->orderByDesc('verified_at')
+            ->first();
+
+        if ($custom !== null) {
+            $this->promoteDomainToPrimary($custom);
+
+            return;
+        }
+
+        $root = (string) config('authzio.domains.root', 'authzio.test');
+        $label = $organization->subdomain ?: $organization->slug;
+        $host = $label.'.'.$root;
+
+        OrganizationDomain::query()
+            ->where('organization_id', $organization->id)
+            ->update(['is_primary' => false]);
+
+        $subdomain = OrganizationDomain::query()
+            ->where('organization_id', $organization->id)
+            ->where('type', DomainType::Subdomain)
+            ->first();
+
+        if ($subdomain !== null) {
+            $subdomain->update([
+                'host' => $host,
+                'is_primary' => true,
+                'verified_at' => now(),
+                'verification_token' => null,
+            ]);
+        }
+
+        $organization->update(['primary_domain' => $host]);
+    }
+
+    private function customDomainCnameTarget(Organization $organization): string
+    {
+        if ($this->cloudflareDomains->enabled()) {
+            return $this->cloudflareDomains->cnameTarget();
+        }
+
+        $root = (string) config('authzio.domains.root', 'authzio.test');
+        $label = $organization->subdomain ?: $organization->slug;
+
+        return $label.'.'.$root;
     }
 }

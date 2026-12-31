@@ -56,7 +56,7 @@ export function OverviewPage() {
                 action={
                     <Link
                         to="/onboarding"
-                        className="inline-flex items-center gap-2 bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright"
+                        className="inline-flex items-center gap-2 bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                     >
                         <Plus className="size-4" strokeWidth={2} />
                         {t('console.switcher.create_org')}
@@ -171,7 +171,7 @@ export function OverviewPage() {
                                         action={
                                             <Link
                                                 to={paths.applications}
-                                                className="inline-flex items-center gap-2 bg-teal px-4 py-2.5 text-sm font-semibold text-paper hover:bg-teal-bright"
+                                                className="inline-flex items-center gap-2 bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                                             >
                                                 <Plus className="size-4" strokeWidth={2} />
                                                 {t('console.switcher.create_app')}

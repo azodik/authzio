@@ -127,9 +127,11 @@ export function WorkspaceSwitchers() {
                 ) : null}
                 {entitlements?.is_free ? (
                     <p className="mt-2 text-[11px] leading-snug text-ink-soft/60">
-                        Free: {entitlements.application_count}/{entitlements.application_limit ?? 1}{' '}
-                        application
-                        {!canCreateApp ? ' · upgrade to add more' : ''}
+                        {t('console.switcher.free_limit', {
+                            used: entitlements.application_count,
+                            limit: entitlements.application_limit ?? 1,
+                        })}
+                        {!canCreateApp ? ` ${t('console.switcher.upgrade_add_more')}` : ''}
                     </p>
                 ) : null}
             </div>

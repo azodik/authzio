@@ -21,18 +21,18 @@ export function AuthenticatorSection() {
     const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
     const setupMutation = useMutation({
         mutationFn: () => apiPost<MfaSetup>('/api/v1/auth/mfa/setup'),
-        onError: (error) => toastError(error, 'Unable to start MFA setup.'),
+        onError: (error) => toastError(error, t('console.page.settings.mfa_setup_failed')),
     });
     const confirmMutation = useMutation({
         mutationFn: (code: string) =>
             apiPost<{ recovery_codes: string[]; warning?: string }>('/api/v1/auth/mfa/confirm', {
                 code,
             }),
-        onError: (error) => toastError(error, 'Unable to confirm authenticator.'),
+        onError: (error) => toastError(error, t('console.page.settings.mfa_confirm_failed')),
     });
     const disableMutation = useMutation({
         mutationFn: (code: string) => apiPost('/api/v1/auth/mfa/disable', { code }),
-        onError: (error) => toastError(error, 'Unable to disable MFA.'),
+        onError: (error) => toastError(error, t('console.page.settings.mfa_disable_failed')),
     });
     const recoveryMutation = useMutation({
         mutationFn: (code: string) =>
@@ -40,7 +40,7 @@ export function AuthenticatorSection() {
                 '/api/v1/auth/mfa/recovery-codes',
                 { code },
             ),
-        onError: (error) => toastError(error, 'Unable to regenerate recovery codes.'),
+        onError: (error) => toastError(error, t('console.page.settings.mfa_regenerate_failed')),
     });
     const mfaBusy =
         setupMutation.isPending ||
@@ -67,7 +67,7 @@ export function AuthenticatorSection() {
             setSetup(null);
             setConfirmCode('');
             setRecoveryCodes(response.recovery_codes);
-            toastSuccess(response.warning ?? 'Authenticator enabled.');
+            toastSuccess(response.warning ?? t('console.page.settings.mfa_enabled'));
             await refresh();
         } catch {
             // Mutation reports the error.
@@ -81,7 +81,7 @@ export function AuthenticatorSection() {
             setDisableCode('');
             setRecoveryCodes(null);
             setSetup(null);
-            toastSuccess('Authenticator MFA disabled.');
+            toastSuccess(t('console.page.settings.mfa_disabled'));
             await refresh();
         } catch {
             // Mutation reports the error.
@@ -97,7 +97,7 @@ export function AuthenticatorSection() {
         try {
             const response = await recoveryMutation.mutateAsync(code.trim());
             setRecoveryCodes(response.recovery_codes);
-            toastSuccess(response.warning ?? 'Recovery codes regenerated.');
+            toastSuccess(response.warning ?? t('console.page.settings.recovery_regenerated'));
         } catch {
             // Mutation reports the error.
         }

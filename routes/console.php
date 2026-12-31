@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('billing:apply-cancellations')->hourly();
+Schedule::command('authzio:prune-api-logs --days=90')->daily();

@@ -3,6 +3,7 @@ import type {
     LoginLayout,
     LoginMethods,
     LoginTheme,
+    LoginThemePreset,
     LoginThemeTokenValue,
     PasswordPolicy,
     SecurityPolicy,
@@ -18,6 +19,7 @@ export type LoginPreviewProps = {
     logoUrl: string;
     primaryColor: string;
     backgroundColor: string;
+    backgroundImageUrl: string;
     headline: string;
     description: string;
     buttonLabel: string;
@@ -25,6 +27,7 @@ export type LoginPreviewProps = {
     showForgotPasswordLink: boolean;
     loginLayout: LoginLayout;
     loginTheme: LoginTheme;
+    loginThemePreset: LoginThemePreset;
     termsUrl: string;
     privacyUrl: string;
     requireLegalAccept: boolean;

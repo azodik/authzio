@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\AuditAction;
 use App\Enums\OrgPermission;
+use App\Enums\WebhookEvent;
 use App\Http\Controllers\Concerns\AuthorizesOrganization;
 use App\Http\Controllers\Concerns\HandlesDemoSoftMutations;
 use App\Http\Controllers\Controller;
@@ -17,6 +18,7 @@ use App\Services\AuditLogger;
 use App\Services\Authorization\PermissionChecker;
 use App\Services\Demo\DemoCapability;
 use App\Services\OrganizationService;
+use App\Services\Webhooks\WebhookDispatcher;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,6 +33,7 @@ class MemberController extends Controller
         private readonly OrganizationService $organizationService,
         private readonly AuditLogger $auditLogger,
         private readonly PermissionChecker $permissionChecker,
+        private readonly WebhookDispatcher $webhooks,
     ) {}
 
     /**
@@ -65,7 +68,6 @@ class MemberController extends Controller
                     ->orWhereNotNull('revoked_at');
             })
             ->orderByDesc('updated_at')
-            ->limit(50)
             ->get();
 
         return response()->json([
@@ -103,6 +105,12 @@ class MemberController extends Controller
             $role,
         );
 
+        $this->webhooks->dispatch($organization, WebhookEvent::MemberInvited->value, [
+            'invitation_id' => $invitation->id,
+            'email' => $invitation->email,
+            'role_id' => $role->id,
+        ]);
+
         return response()->json(['data' => $invitation], 201);
     }
 
@@ -137,6 +145,11 @@ class MemberController extends Controller
 
         $member->update(['role_id' => $role->id]);
         $this->permissionChecker->forget($member->user, $organization);
+        $this->webhooks->dispatch($organization, WebhookEvent::MemberUpdated->value, [
+            'member_id' => $member->id,
+            'user_id' => $member->user_id,
+            'role_id' => $role->id,
+        ]);
 
         return response()->json(['data' => $member->fresh(['role', 'user'])]);
     }
@@ -235,6 +248,10 @@ class MemberController extends Controller
 
         $this->permissionChecker->forget($member->user, $organization);
         $member->delete();
+        $this->webhooks->dispatch($organization, WebhookEvent::MemberRemoved->value, [
+            'member_id' => $member->id,
+            'user_id' => $member->user_id,
+        ]);
 
         return response()->json(['message' => __('Member removed.')]);
     }

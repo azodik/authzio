@@ -1,7 +1,12 @@
+import { findLoginThemePreset } from './themePresets';
 import type { LoginPreviewProps, PreviewTheme, PreviewView } from './types';
+
+type Translate = (key: string, replacements?: Record<string, string | number>) => string;
 
 export function resolvePreviewTheme(props: LoginPreviewProps): PreviewTheme {
     const dark = props.loginTheme === 'dark';
+    const preset = findLoginThemePreset(props.loginThemePreset);
+    const presetTokens = preset.tokens;
     const tokens = Object.fromEntries(
         Object.entries(props.themeTokens ?? {}).map(([key, value]) => [
             key.replace(/^--/, ''),
@@ -19,14 +24,20 @@ export function resolvePreviewTheme(props: LoginPreviewProps): PreviewTheme {
         }
         return fallback;
     };
-    const primary = pickToken('primary', props.primaryColor || '#0F766E');
-    const background = pickToken('bg', props.backgroundColor || '#F3F4F6');
-    const ink = pickToken('ink', dark ? '#EDF2EF' : '#111827');
-    const muted = pickToken('muted', dark ? '#A8B3AC' : '#5B6572');
-    const faint = pickToken('faint', dark ? '#7A8680' : '#8B95A1');
-    const line = pickToken('line', dark ? '#2A3531' : '#E5E7EB');
-    const field = pickToken('field', dark ? '#1C2622' : '#F9FAFB');
-    const paper = pickToken('paper', dark ? '#151C19' : '#FFFFFF');
+    const primary = pickToken(
+        'primary',
+        dark ? preset.primaryDark : props.primaryColor || preset.primary,
+    );
+    const background = pickToken(
+        'bg',
+        dark ? preset.backgroundDark : props.backgroundColor || preset.background,
+    );
+    const ink = pickToken('ink', presetTokens.ink[dark ? 'dark' : 'light']);
+    const muted = pickToken('muted', presetTokens.muted[dark ? 'dark' : 'light']);
+    const faint = pickToken('faint', presetTokens.faint[dark ? 'dark' : 'light']);
+    const line = pickToken('line', presetTokens.line[dark ? 'dark' : 'light']);
+    const field = pickToken('field', presetTokens.field[dark ? 'dark' : 'light']);
+    const paper = pickToken('paper', presetTokens.paper[dark ? 'dark' : 'light']);
     const shadowCard = dark
         ? '0 1px 2px rgba(0, 0, 0, 0.5), 0 20px 48px -20px rgba(0, 0, 0, 0.7)'
         : '0 1px 2px rgba(16, 24, 40, 0.05), 0 16px 40px -20px rgba(16, 24, 40, 0.22)';
@@ -47,12 +58,12 @@ export function resolvePreviewTheme(props: LoginPreviewProps): PreviewTheme {
     };
 }
 
-export function moduleDescription(view: PreviewView, description: string): string {
+export function moduleDescription(view: PreviewView, description: string, t: Translate): string {
     if (view === 'forgot') {
-        return 'Reset your password to get back into your account.';
+        return t('console.page.login_preview.mod_forgot');
     }
     if (view === 'signup') {
-        return 'Create your account to get started.';
+        return t('console.page.login_preview.mod_signup');
     }
-    return description || 'Sign in to continue to your account securely.';
+    return description || t('console.page.login_preview.mod_signin');
 }

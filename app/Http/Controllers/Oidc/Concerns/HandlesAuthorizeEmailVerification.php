@@ -65,7 +65,7 @@ trait HandlesAuthorizeEmailVerification
 
         $request->session()->forget(['authzio_pending_email_verify', 'authzio_pending_email']);
 
-        return $this->complete($request, $validated);
+        return $this->finishAuthorize($request, $validated);
     }
 
     public function resendVerifyEmail(Request $request): RedirectResponse

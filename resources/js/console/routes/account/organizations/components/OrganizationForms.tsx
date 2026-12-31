@@ -124,7 +124,9 @@ export function EditOrganizationForm({
                 />
             </label>
             <label className="flex-1 text-sm">
-                <span className="mb-1.5 block font-medium text-ink">Billing email</span>
+                <span className="mb-1.5 block font-medium text-ink">
+                    {t('console.page.organizations.billing_email')}
+                </span>
                 <input
                     name="editBillingEmail"
                     type="email"

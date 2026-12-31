@@ -6,7 +6,10 @@ use App\Enums\OrgPermission;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
 use App\Models\User;
+use App\Services\Api\ApiScopes;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class PermissionChecker
 {
@@ -23,6 +26,23 @@ class PermissionChecker
     public function can(User $user, Organization $organization, OrgPermission|string $permission): bool
     {
         $slug = $permission instanceof OrgPermission ? $permission->value : $permission;
+        $request = app()->bound('request') ? app(Request::class) : null;
+        $credential = $request?->attributes->get('api_credential');
+        $scopes = app(ApiScopes::class);
+
+        if (is_array($credential)) {
+            return (string) ($credential['organization_id'] ?? '') === $organization->id
+                && $scopes->allows(array_values(array_filter((array) ($credential['scopes'] ?? []), 'is_string')), $slug);
+        }
+
+        $accessToken = $request?->user()?->currentAccessToken();
+        if ($accessToken instanceof PersonalAccessToken) {
+            $abilities = array_values(array_filter((array) $accessToken->abilities, 'is_string'));
+            if ($scopes->hasGranular($abilities)) {
+                return $scopes->allows($abilities, $slug);
+            }
+        }
+
         $membership = $this->membership($user, $organization);
 
         if ($membership === null || $membership->role === null) {

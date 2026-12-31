@@ -28,6 +28,9 @@ class StoreOAuthClientRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'redirect_uris' => [$requiresRedirects ? 'required' : 'nullable', 'array', $requiresRedirects ? 'min:1' : 'max:20'],
             'redirect_uris.*' => ['required', 'string', 'url', 'max:2048'],
+            'post_logout_redirect_uris' => ['sometimes', 'array', 'max:20'],
+            'post_logout_redirect_uris.*' => ['required', 'string', 'url', 'max:2048'],
+            'require_consent' => ['sometimes', 'boolean'],
             'grant_types' => ['sometimes', 'array', 'min:1'],
             'grant_types.*' => ['required', 'string', Rule::in([
                 'authorization_code',
@@ -36,6 +39,13 @@ class StoreOAuthClientRequest extends FormRequest
             ])],
             'is_confidential' => ['sometimes', 'boolean'],
             'is_first_party' => ['sometimes', 'boolean'],
+            'allowed_scopes' => ['sometimes', 'nullable', 'array', 'max:50'],
+            'allowed_scopes.*' => ['required', 'string', 'max:100'],
+            'claims' => ['sometimes', 'nullable', 'array', 'max:50'],
+            'backchannel_logout_uri' => ['nullable', 'url', 'max:2048'],
+            'frontchannel_logout_uri' => ['nullable', 'url', 'max:2048'],
+            'dpop_required' => ['sometimes', 'boolean'],
+            'jwks' => ['sometimes', 'nullable', 'array'],
         ];
     }
 }

@@ -63,29 +63,32 @@ export function OidcPage() {
         <div>
             <PageHeader
                 title={t('console.page.oidc.title')}
-                description={`Issuer endpoints and JWKS for ${organization.name}, with client ${activeApp.name}.`}
+                description={t('console.page.oidc.page_description', {
+                    org: organization.name,
+                    app: activeApp.name,
+                })}
             />
 
             <div className="mb-6 rounded-xl border border-mist bg-fog/50 p-4 text-sm text-ink-soft/75">
                 <p>
-                    <span className="font-medium text-ink">Client ID:</span>{' '}
+                    <span className="font-medium text-ink">{t('console.page.oidc.client_id')}</span>{' '}
                     <code className="font-mono text-xs">{activeApp.id}</code>
                 </p>
                 <p className="mt-2">
-                    Configure login branding in{' '}
+                    {t('console.page.oidc.configure_prefix')}{' '}
                     <Link
                         to={paths.appHome(activeApp.id)}
                         className="font-medium text-teal hover:text-teal-deep"
                     >
-                        Settings &amp; login
+                        {t('console.nav.app_settings')}
                     </Link>
-                    . Signing keys are shared across applications in this organization.
+                    {t('console.page.oidc.configure_suffix')}
                 </p>
             </div>
 
             {settingsQuery.error && (
                 <p className="mb-4 text-sm text-danger" role="alert">
-                    {settingsQuery.error.message || 'Failed to load OIDC settings.'}
+                    {settingsQuery.error.message || t('console.page.oidc.load_error')}
                 </p>
             )}
 

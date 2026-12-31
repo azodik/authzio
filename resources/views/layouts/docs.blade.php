@@ -5,6 +5,7 @@
 @section('og_title', $docsMetaTitle ?? (($docsTitle ?? 'Documentation').' — Authzio Docs'))
 @section('og_description', $docsMetaDescription ?? 'Authzio documentation for open-source identity, OAuth 2.1, and OpenID Connect.')
 @section('canonical', $docsCanonical ?? url()->current())
+@section('body_class', 'docs-page')
 
 @push('head')
 @if (! empty($docsBreadcrumbSchema))
@@ -15,209 +16,211 @@
 @endpush
 
 @section('content')
-<div class="border-b border-mist bg-fog/60">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
-        <nav class="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
-            <a href="{{ route('docs') }}" class="font-medium text-ink transition-colors hover:text-teal">Docs</a>
-            <span class="text-ink-soft/35" aria-hidden="true">/</span>
-            <span class="truncate text-ink-soft/70">{{ $docsTitle }}</span>
-        </nav>
-        <x-github-link class="hidden sm:inline-flex" icon-class="size-5" />
-    </div>
-</div>
+@php
+    $groups = collect($docsNav)->groupBy('group');
+    $navItems = collect($docsNav)->values();
+    $currentIndex = $navItems->search(fn ($item) => $item['slug'] === $docsSlug);
+    $previous = $currentIndex !== false && $currentIndex > 0 ? $navItems->get($currentIndex - 1) : null;
+    $next = $currentIndex !== false && $currentIndex < $navItems->count() - 1 ? $navItems->get($currentIndex + 1) : null;
+    $isIndex = $docsSlug === 'index';
+    $docsVersion = \App\Support\BuildInfo::version();
+@endphp
 
-<div class="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-12 sm:px-8 lg:flex-row lg:gap-14 lg:py-16">
-    <aside class="w-full shrink-0 lg:w-56">
-        <details class="group lg:hidden" id="docs-mobile-nav">
-            <summary class="flex cursor-pointer list-none items-center justify-between rounded-xl border border-mist bg-paper-elevated px-4 py-3 text-sm font-medium text-ink shadow-card transition-colors group-open:rounded-b-none hover:bg-fog">
-                <span>Docs menu · {{ $docsTitle }}</span>
-                <span class="text-ink-soft/50 group-open:hidden">+</span>
-                <span class="hidden text-ink-soft/50 group-open:inline">−</span>
-            </summary>
-            <nav class="space-y-5 rounded-b-xl border border-t-0 border-mist bg-paper-elevated p-4 shadow-card" aria-label="Documentation mobile">
-                @php
-                    $groups = collect($docsNav)->groupBy('group');
-                @endphp
-                @foreach ($groups as $group => $items)
-                    <div>
-                        <p class="text-xs font-semibold tracking-[0.12em] text-ink-soft/45 uppercase">{{ $group }}</p>
-                        <ul class="mt-2 space-y-0.5">
-                            @foreach ($items as $item)
-                                @php
-                                    $href = $item['slug'] === 'index' ? route('docs') : route('docs', ['page' => $item['slug']]);
-                                    $active = $docsSlug === $item['slug'];
-                                @endphp
-                                <li>
-                                    <a
-                                        href="{{ $href }}"
-                                        @class([
-                                            'block rounded-lg px-3 py-2.5 text-sm transition-colors',
-                                            'bg-fog font-medium text-ink' => $active,
-                                            'text-ink-soft/75 hover:bg-fog/70 hover:text-ink' => ! $active,
-                                        ])
-                                    >
-                                        {{ $item['title'] }}
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endforeach
-            </nav>
-        </details>
-
-        <nav class="sticky top-20 hidden space-y-6 lg:block" aria-label="Documentation">
-            @php
-                $groups = collect($docsNav)->groupBy('group');
-            @endphp
-            @foreach ($groups as $group => $items)
-                <div>
-                    <p class="text-xs font-semibold tracking-[0.12em] text-ink-soft/45 uppercase">{{ $group }}</p>
-                    <ul class="mt-2 space-y-0.5">
-                        @foreach ($items as $item)
-                            @php
-                                $href = $item['slug'] === 'index' ? route('docs') : route('docs', ['page' => $item['slug']]);
-                                $active = $docsSlug === $item['slug'];
-                            @endphp
-                            <li>
-                                <a
-                                    href="{{ $href }}"
-                                    @class([
-                                        'block rounded-lg px-3 py-2 text-sm transition-colors',
-                                        'bg-fog font-medium text-ink' => $active,
-                                        'text-ink-soft/75 hover:bg-fog/70 hover:text-ink' => ! $active,
-                                    ])
-                                >
-                                    {{ $item['title'] }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endforeach
-
-            <div class="space-y-2 border-t border-mist pt-5">
-                <a
-                    href="https://github.com/azodik/authzio/issues/new/choose"
-                    class="block text-sm font-medium text-teal hover:text-teal-deep"
-                    rel="noopener"
-                >
-                    Raise an issue →
+<div id="docs-root" data-docs-root>
+    <header class="docs-header">
+        <div class="docs-header-inner">
+            <div class="flex min-w-0 items-center">
+                <a href="{{ route('home') }}" class="docs-brand" aria-label="Authzio home">
+                    <img src="{{ asset('images/logo.svg') }}" alt="" width="40" height="40">
+                    <span>Authzio</span>
                 </a>
-                <a
-                    href="https://github.com/sponsors/azodik"
-                    class="block text-sm text-ink-soft/70 hover:text-ink"
-                    rel="noopener"
-                >
-                    Sponsor Azodik
-                </a>
+                <span class="docs-brand-divider" aria-hidden="true">/</span>
+                <a href="{{ route('docs') }}" class="docs-brand-section">Docs</a>
+
+                <nav class="docs-header-nav" aria-label="Documentation sections">
+                    <a
+                        href="{{ route('docs') }}"
+                        @class(['is-active' => $isIndex || $docsSlug === 'installation' || $docsSlug === 'configuration' || $docsSlug === 'docker'])
+                    >Documentation</a>
+                    <a
+                        href="{{ route('docs', ['page' => 'quickstarts']) }}"
+                        @class(['is-active' => $docsSlug === 'quickstarts'])
+                    >Quickstarts</a>
+                    <a
+                        href="{{ route('docs', ['page' => 'api']) }}"
+                        @class(['is-active' => $docsSlug === 'api'])
+                    >API reference</a>
+                </nav>
             </div>
-        </nav>
-    </aside>
 
-    <article class="min-w-0 flex-1 docs-prose">
-        @yield('docs')
-    </article>
+            <div class="docs-header-actions">
+                <span class="docs-version">v{{ $docsVersion }}</span>
+                <button
+                    type="button"
+                    class="docs-icon-button"
+                    data-docs-theme-toggle
+                    aria-label="Toggle dark mode"
+                    title="Toggle dark mode"
+                >
+                    <svg class="docs-theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                        <path stroke-linecap="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+                    </svg>
+                    <svg class="docs-theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+                    </svg>
+                </button>
+                <x-github-link class="docs-icon-button" icon-class="size-[1.05rem]" />
+                <a href="{{ route('console') }}" class="docs-console-link">Console</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="docs-body">
+        <aside class="docs-sidebar" aria-label="Documentation navigation">
+            <div class="docs-sidebar-scroll">
+                <div class="docs-search-wrap">
+                    <svg class="docs-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"/>
+                        <path stroke-linecap="round" d="m20 20-3.5-3.5"/>
+                    </svg>
+                    <input type="search" class="docs-search-input" placeholder="Search docs…" aria-label="Search documentation" autocomplete="off">
+                    <kbd class="docs-search-kbd" aria-hidden="true">/</kbd>
+                </div>
+                <div class="docs-search-results hidden" data-docs-search-results></div>
+
+                <nav class="docs-nav" data-docs-nav aria-label="Documentation">
+                    @foreach ($groups as $group => $items)
+                        <div class="docs-nav-group" data-docs-nav-group>
+                            <p class="docs-nav-group-title">{{ $group }}</p>
+                            <ul class="docs-nav-list">
+                                @foreach ($items as $item)
+                                    @php
+                                        $href = $item['slug'] === 'index' ? route('docs') : route('docs', ['page' => $item['slug']]);
+                                        $active = $docsSlug === $item['slug'];
+                                    @endphp
+                                    <li data-docs-nav-item data-search="{{ strtolower($item['title'].' '.$group) }}">
+                                        <a href="{{ $href }}" @class(['is-active' => $active]) @if ($active) aria-current="page" @endif>
+                                            <span>{{ $item['title'] }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endforeach
+                    <p class="docs-nav-empty hidden" data-docs-search-empty>No pages match that search.</p>
+                </nav>
+
+                <div class="docs-sidebar-footer">
+                    <a href="https://github.com/azodik/authzio/issues/new/choose" rel="noopener">Raise an issue</a>
+                    <a href="https://github.com/sponsors/azodik" rel="noopener">Sponsor Azodik</a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="docs-content-area">
+            <div class="docs-content-wrap">
+                <details class="docs-mobile-nav mb-5 overflow-hidden rounded-xl border border-mist bg-paper-elevated shadow-card lg:hidden" id="docs-mobile-nav">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-ink">
+                        <span>Browse documentation</span>
+                        <span class="text-lg leading-none text-ink-soft/50 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                    </summary>
+                    <div class="border-t border-mist p-4">
+                        <div class="docs-search-wrap mb-4">
+                            <svg class="docs-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7"/>
+                                <path stroke-linecap="round" d="m20 20-3.5-3.5"/>
+                            </svg>
+                            <input type="search" class="docs-search-input" placeholder="Search docs…" aria-label="Search documentation" autocomplete="off">
+                        </div>
+                        <div class="docs-search-results hidden" data-docs-search-results></div>
+                        <nav class="docs-nav" data-docs-nav aria-label="Documentation mobile">
+                            @foreach ($groups as $group => $items)
+                                <div class="docs-nav-group" data-docs-nav-group>
+                                    <p class="docs-nav-group-title">{{ $group }}</p>
+                                    <ul class="docs-nav-list">
+                                        @foreach ($items as $item)
+                                            @php
+                                                $href = $item['slug'] === 'index' ? route('docs') : route('docs', ['page' => $item['slug']]);
+                                                $active = $docsSlug === $item['slug'];
+                                            @endphp
+                                            <li data-docs-nav-item data-search="{{ strtolower($item['title'].' '.$group) }}">
+                                                <a href="{{ $href }}" @class(['is-active' => $active]) @if ($active) aria-current="page" @endif>
+                                                    <span>{{ $item['title'] }}</span>
+                                                </a>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endforeach
+                            <p class="docs-nav-empty hidden" data-docs-search-empty>No pages match that search.</p>
+                        </nav>
+                    </div>
+                </details>
+
+                <details class="docs-mobile-toc mb-6 hidden overflow-hidden rounded-xl border border-mist bg-paper-elevated shadow-card xl:hidden" data-docs-toc-wrap>
+                    <summary class="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-ink">On this page</summary>
+                    <nav class="docs-toc border-t border-mist p-4" data-docs-toc aria-label="On this page mobile"></nav>
+                </details>
+
+                <div class="docs-breadcrumb">
+                    <a href="{{ route('docs') }}">Docs</a>
+                    @if (! $isIndex)
+                        <span aria-hidden="true">/</span>
+                        <span>{{ $docsTitle }}</span>
+                    @endif
+                </div>
+
+                <article id="docs-article" @class(['docs-prose min-w-0', 'docs-index' => $isIndex])>
+                    @yield('docs')
+                </article>
+
+                @if ($previous || $next)
+                    <nav class="mt-12 grid gap-3 border-t border-mist pt-6 sm:grid-cols-2" aria-label="Documentation pagination">
+                        @if ($previous)
+                            @php $prevHref = $previous['slug'] === 'index' ? route('docs') : route('docs', ['page' => $previous['slug']]); @endphp
+                            <a href="{{ $prevHref }}" class="docs-pagination-card">
+                                <span class="docs-pagination-label">Previous</span>
+                                <span class="docs-pagination-title">← {{ $previous['title'] }}</span>
+                            </a>
+                        @else
+                            <span></span>
+                        @endif
+                        @if ($next)
+                            @php $nextHref = $next['slug'] === 'index' ? route('docs') : route('docs', ['page' => $next['slug']]); @endphp
+                            <a href="{{ $nextHref }}" class="docs-pagination-card sm:text-right">
+                                <span class="docs-pagination-label">Next</span>
+                                <span class="docs-pagination-title">{{ $next['title'] }} →</span>
+                            </a>
+                        @endif
+                    </nav>
+                @endif
+            </div>
+        </div>
+
+        <aside class="docs-toc-rail" aria-label="On this page">
+            <div class="docs-toc-inner">
+                <div class="hidden" data-docs-toc-wrap>
+                    <p class="docs-toc-label">On this page</p>
+                    <nav class="docs-toc mt-3" data-docs-toc aria-label="On this page"></nav>
+                </div>
+                <div class="docs-toc-help">
+                    <p>Need a hand?</p>
+                    <a href="https://github.com/azodik/authzio/issues" rel="noopener">GitHub Issues →</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="docs-footer">
+        <div class="docs-footer-inner">
+            <p>© {{ date('Y') }} Azodik Consulting Private Limited · MIT licensed</p>
+            <nav class="docs-footer-links" aria-label="Legal">
+                <a href="{{ route('privacy') }}">Privacy</a>
+                <a href="{{ route('terms') }}">Terms</a>
+                <a href="{{ route('cookies') }}">Cookies</a>
+            </nav>
+        </div>
+    </footer>
 </div>
 @endsection
-
-@push('head')
-<style>
-    .docs-prose h1 {
-        font-family: var(--font-display, ui-sans-serif);
-        font-size: clamp(1.85rem, 3vw, 2.4rem);
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--color-ink, #0f1720);
-        line-height: 1.2;
-    }
-    .docs-prose h2 {
-        font-family: var(--font-display, ui-sans-serif);
-        font-size: 1.35rem;
-        font-weight: 650;
-        margin-top: 2.25rem;
-        margin-bottom: 0.75rem;
-        color: var(--color-ink, #0f1720);
-    }
-    .docs-prose h3 {
-        font-size: 1.05rem;
-        font-weight: 600;
-        margin-top: 1.5rem;
-        margin-bottom: 0.5rem;
-        color: var(--color-ink, #0f1720);
-    }
-    .docs-prose p, .docs-prose li {
-        color: color-mix(in srgb, var(--color-ink-soft, #334155) 80%, transparent);
-        line-height: 1.7;
-        font-size: 0.975rem;
-    }
-    .docs-prose p + p { margin-top: 1rem; }
-    .docs-prose ul { margin: 0.75rem 0 1rem; padding-left: 1.25rem; list-style: disc; }
-    .docs-prose ol { margin: 0.75rem 0 1rem; padding-left: 1.25rem; list-style: decimal; }
-    .docs-prose li + li { margin-top: 0.35rem; }
-    .docs-prose code {
-        font-size: 0.85em;
-        color: var(--color-teal-deep, #0a5c5c);
-        background: color-mix(in srgb, var(--color-fog, #f1f5f4) 90%, transparent);
-        padding: 0.15em 0.4em;
-        border-radius: 0.375rem;
-    }
-    .docs-prose pre {
-        margin: 1rem 0 1.25rem;
-        padding: 1rem 1.1rem;
-        overflow-x: auto;
-        background: #12202a;
-        color: #e8eef2;
-        font-size: 0.82rem;
-        line-height: 1.55;
-        border-radius: 0.75rem;
-        border: 1px solid color-mix(in srgb, var(--color-mist, #d8e0de) 60%, transparent);
-        box-shadow: var(--shadow-card);
-    }
-    .docs-prose pre code {
-        background: transparent;
-        color: inherit;
-        padding: 0;
-    }
-    .docs-prose a {
-        color: var(--color-teal, #0b6e6e);
-        font-weight: 500;
-        text-underline-offset: 2px;
-    }
-    .docs-prose a:hover { text-decoration: underline; }
-    .docs-prose table {
-        width: 100%;
-        margin: 1rem 0 1.5rem;
-        border-collapse: collapse;
-        font-size: 0.9rem;
-        display: block;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-    .docs-prose th, .docs-prose td {
-        border: 1px solid color-mix(in srgb, var(--color-mist, #d8e0de) 100%, transparent);
-        padding: 0.55rem 0.75rem;
-        text-align: left;
-    }
-    .docs-prose th {
-        background: color-mix(in srgb, var(--color-fog, #f1f5f4) 100%, transparent);
-        font-weight: 600;
-        color: var(--color-ink, #0f1720);
-    }
-    .docs-prose .lead {
-        font-size: 1.1rem;
-        line-height: 1.65;
-        margin-top: 1rem;
-        margin-bottom: 1.5rem;
-        color: color-mix(in srgb, var(--color-ink-soft, #334155) 75%, transparent);
-    }
-    .docs-prose .callout {
-        margin: 1.25rem 0;
-        padding: 0.9rem 1.1rem;
-        border-left: 3px solid var(--color-teal, #0b6e6e);
-        border-radius: 0 0.75rem 0.75rem 0;
-        background: color-mix(in srgb, var(--color-fog, #f1f5f4) 100%, transparent);
-        font-size: 0.92rem;
-    }
-</style>
-@endpush

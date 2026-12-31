@@ -1,3 +1,4 @@
+import { useI18n } from '@/hooks/useI18n';
 import { LegalBlock, PreviewField } from './PreviewFields';
 import type { LoginMethod, LoginPreviewProps, PreviewTheme } from './types';
 
@@ -18,6 +19,7 @@ export function LoginView({
     onForgot: () => void;
     onSignup: () => void;
 }) {
+    const { t } = useI18n();
     return (
         <>
             {props.socialProviders.length > 0 && (
@@ -34,7 +36,7 @@ export function LoginView({
                                     color: theme.ink,
                                 }}
                             >
-                                Continue with {provider.label}
+                                {t('Continue with :provider', { provider: provider.label })}
                             </button>
                         ))}
                     </div>
@@ -44,7 +46,7 @@ export function LoginView({
                             style={{ color: theme.faint }}
                         >
                             <span style={{ flex: 1, height: 1, background: theme.line }} />
-                            or
+                            {t('or')}
                             <span style={{ flex: 1, height: 1, background: theme.line }} />
                         </div>
                     )}
@@ -77,13 +79,13 @@ export function LoginView({
             {method === 'password' && props.loginMethods.password && (
                 <div className="mt-4 space-y-3">
                     <PreviewField
-                        label="Email"
+                        label={t('console.common.email')}
                         name="email"
                         value="alex@example.com"
                         theme={theme}
                     />
                     <PreviewField
-                        label="Password"
+                        label={t('console.common.password')}
                         name="password"
                         type="password"
                         value="passwordpassword"
@@ -95,20 +97,20 @@ export function LoginView({
             {method === 'otp' && props.loginMethods.email_otp && (
                 <div className="mt-4 space-y-3">
                     <PreviewField
-                        label="Email"
+                        label={t('console.common.email')}
                         name="email"
                         value="alex@example.com"
                         theme={theme}
                     />
                     <p className="text-[11px]" style={{ color: theme.muted }}>
-                        We’ll email you a one-time code. No password needed.
+                        {t('We’ll email you a one-time code. No password needed.')}
                     </p>
                 </div>
             )}
 
             {method === 'passkey' && props.loginMethods.passkey && (
                 <p className="mt-4 text-[11px]" style={{ color: theme.muted }}>
-                    Use Face ID, Touch ID, or a security key.
+                    {t('Use Face ID, Touch ID, or a security key.')}
                 </p>
             )}
 
@@ -120,7 +122,7 @@ export function LoginView({
                         className="text-[12px] font-semibold"
                         style={theme.linkStyle}
                     >
-                        Forgot password?
+                        {t('console.auth.forgot_password')}
                     </button>
                 </p>
             )}
@@ -139,22 +141,22 @@ export function LoginView({
                 }}
             >
                 {method === 'password'
-                    ? props.buttonLabel || 'Continue'
+                    ? props.buttonLabel || t('Continue')
                     : method === 'otp'
-                      ? 'Send code'
-                      : 'Continue with passkey'}
+                      ? t('Send code')
+                      : t('Continue with passkey')}
             </button>
 
             {props.showSignupLink && (
                 <p className="mt-4 text-sm" style={{ color: theme.muted }}>
-                    Need an account?{' '}
+                    {t('Need an account?')}{' '}
                     <button
                         type="button"
                         onClick={onSignup}
                         className="font-semibold"
                         style={theme.linkStyle}
                     >
-                        Sign up
+                        {t('Sign up')}
                     </button>
                 </p>
             )}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '@/hooks/useI18n';
 import { inputClass as baseInputClass, cx } from '@/lib/ui';
 import type { ApplicationDraft, SetApplicationDraft } from './applicationEditor';
 
@@ -13,7 +14,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
+        <section className="rounded-2xl border border-mist bg-paper-elevated p-6 shadow-card">
             <h2 className="font-display text-lg font-semibold">{title}</h2>
             <div className="mt-5 space-y-4">{children}</div>
         </section>
@@ -29,10 +30,11 @@ export function PolicySection({
     draft: ApplicationDraft;
     setDraft: SetApplicationDraft;
 }) {
+    const { t } = useI18n();
     if (kind === 'password')
         return (
-            <Section title="Password policy">
-                <Field label="Minimum length">
+            <Section title={t('console.page.app_policy.password_title')}>
+                <Field label={t('console.page.app_policy.minimum_length')}>
                     <input
                         name="min_length"
                         type="number"
@@ -51,32 +53,36 @@ export function PolicySection({
                         className={inputClass}
                     />
                 </Field>
-                {(['require_mixed_case', 'require_numbers', 'require_symbols'] as const).map(
-                    (key) => (
-                        <label key={key} className="flex gap-2 text-sm">
-                            <input
-                                name={key}
-                                type="checkbox"
-                                checked={draft.passwordPolicy[key]}
-                                onChange={(event) =>
-                                    setDraft({
-                                        ...draft,
-                                        passwordPolicy: {
-                                            ...draft.passwordPolicy,
-                                            [key]: event.target.checked,
-                                        },
-                                    })
-                                }
-                            />
-                            {key.replaceAll('_', ' ')}
-                        </label>
-                    ),
-                )}
+                {(
+                    [
+                        ['require_mixed_case', 'console.page.app_policy.require_mixed_case'],
+                        ['require_numbers', 'console.page.app_policy.require_numbers'],
+                        ['require_symbols', 'console.page.app_policy.require_symbols'],
+                    ] as const
+                ).map(([key, labelKey]) => (
+                    <label key={key} className="flex gap-2 text-sm">
+                        <input
+                            name={key}
+                            type="checkbox"
+                            checked={draft.passwordPolicy[key]}
+                            onChange={(event) =>
+                                setDraft({
+                                    ...draft,
+                                    passwordPolicy: {
+                                        ...draft.passwordPolicy,
+                                        [key]: event.target.checked,
+                                    },
+                                })
+                            }
+                        />
+                        {t(labelKey)}
+                    </label>
+                ))}
             </Section>
         );
     if (kind === 'security')
         return (
-            <Section title="Security policy">
+            <Section title={t('console.page.app_policy.security_title')}>
                 <label className="flex gap-2">
                     <input
                         name="mfa_required"
@@ -92,7 +98,7 @@ export function PolicySection({
                             })
                         }
                     />
-                    Require MFA for all users
+                    {t('console.page.app_policy.mfa_required')}
                 </label>
                 <label className="flex gap-2">
                     <input
@@ -109,9 +115,9 @@ export function PolicySection({
                             })
                         }
                     />
-                    Single device sessions
+                    {t('console.page.app_policy.single_device')}
                 </label>
-                <Field label="Session lifetime (minutes)">
+                <Field label={t('console.page.app_policy.session_lifetime')}>
                     <input
                         name="session_lifetime_minutes"
                         type="number"
@@ -132,8 +138,8 @@ export function PolicySection({
         );
     if (kind === 'legal')
         return (
-            <Section title="Terms & privacy">
-                <Field label="Terms URL">
+            <Section title={t('console.page.app_policy.legal_title')}>
+                <Field label={t('console.page.app_policy.terms_url')}>
                     <input
                         name="termsUrl"
                         value={draft.termsUrl}
@@ -141,7 +147,7 @@ export function PolicySection({
                         className={inputClass}
                     />
                 </Field>
-                <Field label="Privacy URL">
+                <Field label={t('console.page.app_policy.privacy_url')}>
                     <input
                         name="privacyUrl"
                         value={draft.privacyUrl}
@@ -158,13 +164,13 @@ export function PolicySection({
                             setDraft({ ...draft, requireLegalAccept: event.target.checked })
                         }
                     />
-                    Require users to accept
+                    {t('console.page.app_policy.require_legal_accept')}
                 </label>
             </Section>
         );
     return (
-        <Section title="Application settings">
-            <Field label="Name">
+        <Section title={t('console.page.app_policy.settings_title')}>
+            <Field label={t('console.common.name')}>
                 <input
                     name="name"
                     required
@@ -173,7 +179,7 @@ export function PolicySection({
                     className={inputClass}
                 />
             </Field>
-            <Field label="Description">
+            <Field label={t('console.common.description')}>
                 <input
                     name="description"
                     value={draft.description}
@@ -181,7 +187,7 @@ export function PolicySection({
                     className={inputClass}
                 />
             </Field>
-            <Field label="Redirect URIs">
+            <Field label={t('console.page.app_policy.redirect_uris')}>
                 <textarea
                     name="redirectUris"
                     rows={4}
@@ -190,6 +196,28 @@ export function PolicySection({
                     className={inputClass}
                 />
             </Field>
+            <Field label={t('console.page.app_policy.post_logout_redirect_uris')}>
+                <textarea
+                    name="postLogoutRedirectUris"
+                    rows={3}
+                    value={draft.postLogoutRedirectUris}
+                    onChange={(event) =>
+                        setDraft({ ...draft, postLogoutRedirectUris: event.target.value })
+                    }
+                    className={inputClass}
+                />
+            </Field>
+            <label className="flex gap-2">
+                <input
+                    name="requireConsent"
+                    type="checkbox"
+                    checked={draft.requireConsent}
+                    onChange={(event) =>
+                        setDraft({ ...draft, requireConsent: event.target.checked })
+                    }
+                />
+                {t('console.page.app_policy.require_consent')}
+            </label>
         </Section>
     );
 }

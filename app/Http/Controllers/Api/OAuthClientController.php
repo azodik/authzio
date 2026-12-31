@@ -13,6 +13,7 @@ use App\Services\Billing\PlanEntitlements;
 use App\Services\Demo\DemoOverlay;
 use App\Services\EmailTemplateRenderer;
 use App\Services\Storage\AssetStorage;
+use App\Services\Webhooks\WebhookDispatcher;
 use Dedoc\Scramble\Attributes\Group;
 
 #[Group('Applications', description: 'Manage OAuth 2.1/OIDC applications, redirect URIs, and branding.', weight: 110)]
@@ -29,6 +30,7 @@ class OAuthClientController extends Controller
         private readonly EmailTemplateRenderer $emailRenderer,
         private readonly AssetStorage $assets,
         private readonly DemoOverlay $demoOverlay,
+        private readonly WebhookDispatcher $webhooks,
     ) {}
 
 }

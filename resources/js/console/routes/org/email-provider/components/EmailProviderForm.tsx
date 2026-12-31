@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { SearchableSelect } from '@/components/SearchableSelect';
 import { useI18n } from '@/hooks/useI18n';
 import { apiPost, apiPut } from '@/lib/api';
 import { orgApiPath } from '@/lib/orgApi';
@@ -43,13 +44,13 @@ export function EmailProviderForm({
             is_active: boolean;
             credentials: Record<string, string | number>;
         }) => apiPut(orgApiPath(organizationId, 'email-provider'), payload),
-        onError: (error) => toastError(error, 'Failed to save provider.'),
+        onError: (error) => toastError(error, t('console.page.email_provider.save_failed')),
     });
     const testProvider = useMutation({
         mutationFn: () =>
             apiPost<{ message: string }>(orgApiPath(organizationId, 'email-provider/test')),
         onSuccess: (response) => toastSuccess(response.message),
-        onError: (error) => toastError(error, 'Test send failed.'),
+        onError: (error) => toastError(error, t('console.page.email_provider.test_failed')),
     });
 
     const fields = useMemo(() => driverFields[driver], [driver]);
@@ -75,7 +76,7 @@ export function EmailProviderForm({
                 credentials: payloadCredentials,
             });
             setCredentials({});
-            toastSuccess('Email provider saved.');
+            toastSuccess(t('console.page.email_provider.saved'));
             await queryClient.invalidateQueries({
                 queryKey: queryKeys.org(organizationId).emailProvider(),
             });
@@ -105,26 +106,24 @@ export function EmailProviderForm({
             </p>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <label className="text-sm">
+                <div className="text-sm">
                     <span className="mb-1.5 block font-medium text-ink">
                         {t('console.page.email_provider.driver')}
                     </span>
-                    <select
+                    <SearchableSelect
                         name="driver"
                         value={driver}
-                        onChange={(event) => {
-                            setDriver(event.target.value as EmailProviderDriver);
+                        onChange={(value) => {
+                            setDriver(value as EmailProviderDriver);
                             setCredentials({});
                         }}
-                        className={cx(inputClass, 'w-full px-3 py-2.5')}
-                    >
-                        {(data?.drivers ?? Object.keys(driverFields)).map((item) => (
-                            <option key={item} value={item}>
-                                {item}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                        options={(data?.drivers ?? Object.keys(driverFields)).map((item) => ({
+                            value: item,
+                            label: item,
+                        }))}
+                        ariaLabel={t('console.page.email_provider.driver')}
+                    />
+                </div>
                 <div className="text-sm">
                     <span className="mb-1.5 block font-medium text-ink">
                         {t('console.page.email_provider.status')}

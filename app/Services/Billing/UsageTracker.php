@@ -4,6 +4,7 @@ namespace App\Services\Billing;
 
 use App\Enums\UsageEventType;
 use App\Jobs\CheckMauUsageAlertsJob;
+use App\Models\ApiRequestLog;
 use App\Models\Organization;
 use App\Models\UsageEvent;
 use App\Models\UsageMonthlySummary;
@@ -77,13 +78,14 @@ class UsageTracker
         }
     }
 
-    public function recordUserAuthenticated(Organization $organization, User $user): void
+    public function recordUserAuthenticated(Organization $organization, User $user, ?string $applicationId = null): void
     {
         $this->record(
             $organization,
             UsageEventType::UserAuthenticated,
             $user->uuid,
             $user,
+            $applicationId !== null ? ['application_id' => $applicationId] : [],
         );
     }
 
@@ -168,7 +170,8 @@ class UsageTracker
         return (int) UsageEvent::query()
             ->where('organization_id', $organization->id)
             ->whereIn('event_type', $events)
-            ->whereBetween('occurred_on', [$start->toDateString(), $end->toDateString()])
+            ->whereDate('occurred_on', '>=', $start->toDateString())
+            ->whereDate('occurred_on', '<=', $end->toDateString())
             ->distinct()
             ->count('subject_key');
     }
@@ -176,7 +179,7 @@ class UsageTracker
     /**
      * @return list<array{date: string, mau: int, authentications: int}>
      */
-    public function dailyBreakdown(Organization $organization, int $days = 30): array
+    public function dailyBreakdown(Organization $organization, int $days = 30, string|array|null $applicationIds = null): array
     {
         $tz = config('billing.mau.timezone', 'UTC');
         $end = CarbonImmutable::now($tz)->startOfDay();
@@ -190,8 +193,13 @@ class UsageTracker
                 DB::raw('count(*) as authentications'),
             ])
             ->where('organization_id', $organization->id)
+            ->when($applicationIds !== null && $applicationIds !== [] && $applicationIds !== '', function ($query) use ($applicationIds): void {
+                $ids = is_array($applicationIds) ? array_values($applicationIds) : [$applicationIds];
+                $query->whereIn('metadata->application_id', $ids);
+            })
             ->whereIn('event_type', $events)
-            ->whereBetween('occurred_on', [$start->toDateString(), $end->toDateString()])
+            ->whereDate('occurred_on', '>=', $start->toDateString())
+            ->whereDate('occurred_on', '<=', $end->toDateString())
             ->groupBy('occurred_on')
             ->orderBy('occurred_on')
             ->get()
@@ -211,6 +219,30 @@ class UsageTracker
         return $series;
     }
 
+    /**
+     * @return array{mau: int, authentications: int, users_created: int, tokens_issued: int}
+     */
+    public function applicationMonthlyUsage(Organization $organization, string|array $applicationIds, CarbonImmutable $month): array
+    {
+        $start = $month->startOfMonth()->toDateString();
+        $end = $month->endOfMonth()->toDateString();
+        $events = config('billing.mau.qualifying_events', []);
+        $ids = is_array($applicationIds) ? array_values($applicationIds) : [$applicationIds];
+
+        $base = UsageEvent::query()
+            ->where('organization_id', $organization->id)
+            ->whereIn('metadata->application_id', $ids)
+            ->whereDate('occurred_on', '>=', $start)
+            ->whereDate('occurred_on', '<=', $end);
+
+        return [
+            'mau' => (int) (clone $base)->whereIn('event_type', $events)->distinct()->count('subject_key'),
+            'authentications' => (int) (clone $base)->whereIn('event_type', $events)->count(),
+            'users_created' => (int) (clone $base)->where('event_type', UsageEventType::UserCreated->value)->count(),
+            'tokens_issued' => (int) (clone $base)->where('event_type', UsageEventType::TokenIssued->value)->count(),
+        ];
+    }
+
     public function recomputeMonthlySummary(Organization $organization, ?CarbonImmutable $month = null): UsageMonthlySummary
     {
         $month ??= CarbonImmutable::now(config('billing.mau.timezone', 'UTC'));
@@ -223,20 +255,33 @@ class UsageTracker
         $authCount = UsageEvent::query()
             ->where('organization_id', $organization->id)
             ->whereIn('event_type', config('billing.mau.qualifying_events', []))
-            ->whereBetween('occurred_on', [$start, $end])
+            ->whereDate('occurred_on', '>=', $start)
+            ->whereDate('occurred_on', '<=', $end)
             ->count();
 
         $created = UsageEvent::query()
             ->where('organization_id', $organization->id)
             ->where('event_type', UsageEventType::UserCreated->value)
-            ->whereBetween('occurred_on', [$start, $end])
+            ->whereDate('occurred_on', '>=', $start)
+            ->whereDate('occurred_on', '<=', $end)
             ->count();
 
         $tokens = UsageEvent::query()
             ->where('organization_id', $organization->id)
             ->where('event_type', UsageEventType::TokenIssued->value)
-            ->whereBetween('occurred_on', [$start, $end])
+            ->whereDate('occurred_on', '>=', $start)
+            ->whereDate('occurred_on', '<=', $end)
             ->count();
+
+        $apiRequests = ApiRequestLog::query()
+            ->where('organization_id', $organization->id)
+            ->whereDate('occurred_on', '>=', $start)
+            ->whereDate('occurred_on', '<=', $end);
+
+        $apiRequestCount = (clone $apiRequests)->count();
+        $billableApiRequests = (clone $apiRequests)->where('billable', true)->count();
+        $errorApiRequests = (clone $apiRequests)->where('status_code', '>=', 400)->count();
+        $avgLatency = (int) round((float) (clone $apiRequests)->avg('latency_ms'));
 
         return UsageMonthlySummary::query()->updateOrCreate(
             [
@@ -248,6 +293,10 @@ class UsageTracker
                 'authentication_count' => $authCount,
                 'user_created_count' => $created,
                 'token_issued_count' => $tokens,
+                'api_request_count' => $apiRequestCount,
+                'billable_api_request_count' => $billableApiRequests,
+                'error_request_count' => $errorApiRequests,
+                'avg_latency_ms' => $avgLatency,
                 'computed_at' => now(),
             ],
         );

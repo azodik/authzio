@@ -41,6 +41,7 @@ export function ApiKeysPage() {
         mutationFn: (payload: {
             name: string;
             scope: 'organization' | 'application';
+            access: 'read_write' | 'read_only';
             application_id?: string;
         }) => apiPost<CreateApiKeyResponse>(orgApiPath(organization!.id, 'api-keys'), payload),
         onSuccess: (response) => {
@@ -52,6 +53,19 @@ export function ApiKeysPage() {
             toastSuccess(t('console.page.api_keys.created'));
         },
         onError: (error) => toastError(error, t('console.page.api_keys.create_failed')),
+    });
+
+    const rotateKey = useMutation({
+        mutationFn: (id: number) =>
+            apiPost<CreateApiKeyResponse>(orgApiPath(organization!.id, `api-keys/${id}/rotate`)),
+        onSuccess: (response) => {
+            setCreatedToken(response.token);
+            void queryClient.invalidateQueries({
+                queryKey: queryKeys.org(organization!.id).apiKeys(),
+            });
+            toastSuccess(t('console.page.api_keys.rotated'));
+        },
+        onError: (error) => toastError(error, t('console.page.api_keys.rotate_failed')),
     });
 
     const revokeKey = useMutation({
@@ -167,6 +181,7 @@ export function ApiKeysPage() {
                     applications={applications}
                     canWrite={canWrite}
                     onRevoke={setRevokeTarget}
+                    onRotate={(key) => rotateKey.mutate(key.id)}
                 />
             )}
 

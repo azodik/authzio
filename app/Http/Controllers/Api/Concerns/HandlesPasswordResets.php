@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers\Api\Concerns;
 
+use App\Enums\AuditAction;
 use App\Enums\EmailTemplateSlug;
 use App\Exceptions\DemoBoundaryException;
 use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\ResetPasswordRequest;
 use App\Models\User;
+use App\Rules\NotCompromisedPassword;
 use App\Services\Demo\DemoCapability;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -93,6 +97,61 @@ trait HandlesPasswordResets
 
         return response()->json([
             'message' => __('Your password has been reset. You can sign in now.'),
+        ]);
+    }
+
+    /**
+     * Change your password.
+     *
+     * Requires the current password, enforces the platform password policy,
+     * revokes personal access tokens, and invalidates other console sessions.
+     */
+    public function changePassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'confirmed', \Illuminate\Validation\Rules\Password::defaults(), new NotCompromisedPassword],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! Hash::check($validated['current_password'], (string) $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => [__('The current password is incorrect.')],
+            ]);
+        }
+
+        if ($user->isDemo()) {
+            throw new DemoBoundaryException(DemoCapability::AuthPassword);
+        }
+
+        $user->forceFill([
+            'password' => $validated['password'],
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        $user->tokens()->delete();
+
+        if ($request->hasSession()) {
+            $currentSession = $request->session()->getId();
+            DB::table('sessions')
+                ->where('user_id', $user->id)
+                ->where('id', '!=', $currentSession)
+                ->delete();
+            $request->session()->regenerate();
+        }
+
+        event(new PasswordReset($user));
+
+        $this->mailer->sendPlatform($user->email, EmailTemplateSlug::PasswordChanged, [
+            'user_name' => $user->name,
+        ], $user->preferred_locale ?? 'en');
+
+        $this->auditLogger->log(AuditAction::PasswordChanged, $user);
+
+        return response()->json([
+            'message' => __('Password updated. Other sessions and API keys have been revoked.'),
         ]);
     }
 }

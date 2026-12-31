@@ -1,5 +1,6 @@
 import { Copy } from 'lucide-react';
 import { Link } from 'react-router';
+import { useI18n } from '@/hooks/useI18n';
 
 export type CreatedCredentials = {
     client_id: string;
@@ -17,11 +18,12 @@ type ApplicationCredentialsCardProps = {
 };
 
 function CopyButton({ value }: { value: string }) {
+    const { t } = useI18n();
     return (
         <button
             type="button"
             className="text-ink-soft/65 hover:text-ink"
-            aria-label="Copy"
+            aria-label={t('console.common.copy')}
             onClick={() => {
                 void navigator.clipboard.writeText(value);
             }}

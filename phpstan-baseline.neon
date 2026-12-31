@@ -163,12 +163,6 @@ parameters:
 			path: app/Http/Controllers/Oidc/Concerns/RendersAuthorizeScreens.php
 
 		-
-			message: '#^Call to function in_array\(\) with arguments ''profile'', array\{\} and true will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Oidc/TokenController.php
-
-		-
 			message: '#^Cannot call method isPast\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -895,14 +889,20 @@ parameters:
 			path: app/Services/Oidc/OAuthTokenService.php
 
 		-
-			message: '#^Cannot call method isPast\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: app/Services/Oidc/OAuthTokenService.php
-
-		-
 			message: '#^Method App\\Services\\Oidc\\SigningKeyService\:\:jwks\(\) should return array\{keys\: list\<array\<string, mixed\>\>\} but returns array\{keys\: array\<int, string\>\}\.$#'
 			identifier: return.type
+			count: 1
+			path: app/Services/Oidc/SigningKeyService.php
+
+		-
+			message: '#^Offset ''e'' on array\{\}\|array\{string\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Oidc/SigningKeyService.php
+
+		-
+			message: '#^Offset ''n'' on array\{\}\|array\{string\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Oidc/SigningKeyService.php
 

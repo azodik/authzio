@@ -1,8 +1,10 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { loginThemePresets } from '@/components/login-preview/themePresets';
 import type {
     LoginLayout,
     LoginMethods,
     LoginTheme,
+    LoginThemePreset,
     LoginThemeTokenValue,
     OAuthClient,
     PasswordPolicy,
@@ -10,16 +12,8 @@ import type {
     SecurityPolicy,
 } from '@/types';
 
-export const defaultLoginThemeTokens: Record<string, LoginThemeTokenValue> = {
-    ink: { light: '#111827', dark: '#EDF2EF' },
-    muted: { light: '#5B6572', dark: '#A8B3AC' },
-    faint: { light: '#8B95A1', dark: '#7A8680' },
-    paper: { light: '#FFFFFF', dark: '#151C19' },
-    line: { light: '#E5E7EB', dark: '#2A3531' },
-    field: { light: '#F9FAFB', dark: '#1C2622' },
-    danger: { light: '#DC2626', dark: '#F97066' },
-    ok: { light: '#047857', dark: '#47CD89' },
-};
+export const defaultLoginThemeTokens: Record<string, LoginThemeTokenValue> =
+    loginThemePresets[0].tokens;
 
 export type EmailTemplateSummary = {
     id: string;
@@ -44,9 +38,12 @@ export type ApplicationDraft = {
     name: string;
     description: string;
     redirectUris: string;
+    postLogoutRedirectUris: string;
+    requireConsent: boolean;
     logoUrl: string;
     primaryColor: string;
     backgroundColor: string;
+    backgroundImageUrl: string;
     headline: string;
     loginDescription: string;
     buttonLabel: string;
@@ -54,8 +51,10 @@ export type ApplicationDraft = {
     showForgotPasswordLink: boolean;
     defaultLocale: string;
     allowLocaleSwitch: boolean;
+    allowThemeSwitch: boolean;
     loginLayout: LoginLayout;
     loginTheme: LoginTheme;
+    loginThemePreset: LoginThemePreset;
     loginThemeTokens: Record<string, LoginThemeTokenValue>;
     passwordPolicy: PasswordPolicy;
     securityPolicy: SecurityPolicy;
@@ -72,9 +71,12 @@ export function draftFromResponse(response: ApplicationResponse): ApplicationDra
         name: client.name,
         description: client.description ?? '',
         redirectUris: client.redirect_uris.join('\n'),
+        postLogoutRedirectUris: (client.post_logout_redirect_uris ?? []).join('\n'),
+        requireConsent: client.require_consent ?? false,
         logoUrl: client.logo_url ?? '',
         primaryColor: client.primary_color || '#0F766E',
         backgroundColor: client.background_color || '#F4F7F6',
+        backgroundImageUrl: client.login_background_image_url ?? '',
         headline: client.login_headline ?? 'Sign in',
         loginDescription: client.login_description ?? '',
         buttonLabel: client.login_button_label || 'Continue',
@@ -82,8 +84,10 @@ export function draftFromResponse(response: ApplicationResponse): ApplicationDra
         showForgotPasswordLink: client.show_forgot_password_link ?? true,
         defaultLocale: client.default_locale ?? 'en',
         allowLocaleSwitch: client.allow_locale_switch ?? true,
+        allowThemeSwitch: client.allow_theme_switch ?? true,
         loginLayout: client.login_layout ?? 'form_right',
         loginTheme: client.login_theme ?? 'light',
+        loginThemePreset: client.login_theme_preset ?? 'azodik',
         loginThemeTokens:
             client.login_theme_tokens && Object.keys(client.login_theme_tokens).length > 0
                 ? client.login_theme_tokens
@@ -105,9 +109,15 @@ export function applicationPayload(draft: ApplicationDraft) {
             .split('\n')
             .map((line) => line.trim())
             .filter(Boolean),
+        post_logout_redirect_uris: draft.postLogoutRedirectUris
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean),
+        require_consent: draft.requireConsent,
         logo_url: draft.logoUrl.trim() || null,
         primary_color: draft.primaryColor,
         background_color: draft.backgroundColor,
+        login_background_image_url: draft.backgroundImageUrl.trim() || null,
         login_headline: draft.headline.trim() || null,
         login_description: draft.loginDescription.trim() || null,
         login_button_label: draft.buttonLabel.trim() || 'Continue',
@@ -115,8 +125,10 @@ export function applicationPayload(draft: ApplicationDraft) {
         show_forgot_password_link: draft.showForgotPasswordLink,
         default_locale: draft.defaultLocale,
         allow_locale_switch: draft.allowLocaleSwitch,
+        allow_theme_switch: draft.allowThemeSwitch,
         login_layout: draft.loginLayout,
         login_theme: draft.loginTheme,
+        login_theme_preset: draft.loginThemePreset,
         login_theme_tokens: draft.loginThemeTokens,
         password_policy: draft.passwordPolicy,
         security_policy: draft.securityPolicy,

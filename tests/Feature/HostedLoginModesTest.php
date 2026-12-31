@@ -72,6 +72,39 @@ class HostedLoginModesTest extends TestCase
     }
 
     #[Test]
+    public function hosted_signup_creates_a_canonical_user_and_issues_authorization_code(): void
+    {
+        [$organization, $client, $query] = $this->spaClientWithMethods(['password' => true]);
+        $client->update(['show_signup_link' => true]);
+
+        $location = (string) $this->withHeaders(['X-Authzio-Organization' => $organization->id])
+            ->withSession([
+                'authzio_authorize_query' => $query,
+                'authzio_organization_id' => $organization->id,
+            ])
+            ->post('/oauth/authorize', [
+                ...$query,
+                'mode' => 'signup',
+                'name' => 'New Hosted User',
+                'email' => 'signup@example.com',
+                'password' => 'SecurePass123!',
+            ])
+            ->assertRedirect()
+            ->headers->get('Location');
+
+        $this->assertStringStartsWith('https://app.example.com/callback', $location);
+        $this->assertStringContainsString('code=', $location);
+
+        $user = User::query()->where('email', 'signup@example.com')->firstOrFail();
+        $this->assertSame('New Hosted User', $user->name);
+        $this->assertDatabaseHas('application_users', [
+            'user_id' => $user->id,
+            'oauth_client_id' => $client->id,
+            'organization_id' => $organization->id,
+        ]);
+    }
+
+    #[Test]
     public function password_login_issues_authorization_code(): void
     {
         [$organization, , $query] = $this->spaClientWithMethods(['password' => true]);

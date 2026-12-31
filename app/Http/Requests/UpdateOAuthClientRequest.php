@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\LoginLayout;
 use App\Enums\LoginTheme;
+use App\Enums\LoginThemePreset;
 use App\Enums\SocialProvider;
 use App\Enums\SupportedLocale;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,9 +32,13 @@ class UpdateOAuthClientRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'redirect_uris' => ['sometimes', 'array', 'max:20'],
             'redirect_uris.*' => ['required', 'string', 'url', 'max:2048'],
+            'post_logout_redirect_uris' => ['sometimes', 'array', 'max:20'],
+            'post_logout_redirect_uris.*' => ['required', 'string', 'url', 'max:2048'],
+            'require_consent' => ['sometimes', 'boolean'],
             'logo_url' => ['nullable', 'string', 'url', 'max:2048'],
             'primary_color' => ['sometimes', 'string', 'regex:/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/'],
             'background_color' => ['sometimes', 'string', 'regex:/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/'],
+            'login_background_image_url' => ['nullable', 'string', 'url', 'max:2048'],
             'login_headline' => ['nullable', 'string', 'max:120'],
             'login_description' => ['nullable', 'string', 'max:500'],
             'login_button_label' => ['sometimes', 'string', 'max:60'],
@@ -41,8 +46,10 @@ class UpdateOAuthClientRequest extends FormRequest
             'show_forgot_password_link' => ['sometimes', 'boolean'],
             'default_locale' => ['sometimes', 'string', 'max:5', Rule::in(SupportedLocale::values())],
             'allow_locale_switch' => ['sometimes', 'boolean'],
+            'allow_theme_switch' => ['sometimes', 'boolean'],
             'login_layout' => ['sometimes', 'string', Rule::in(LoginLayout::values())],
             'login_theme' => ['sometimes', 'string', Rule::in(LoginTheme::values())],
+            'login_theme_preset' => ['sometimes', 'string', Rule::in(LoginThemePreset::values())],
             'login_theme_tokens' => [
                 'sometimes',
                 'nullable',
@@ -119,6 +126,13 @@ class UpdateOAuthClientRequest extends FormRequest
             'terms_url' => ['nullable', 'string', 'url', 'max:2048'],
             'privacy_url' => ['nullable', 'string', 'url', 'max:2048'],
             'require_legal_accept' => ['sometimes', 'boolean'],
+            'allowed_scopes' => ['sometimes', 'nullable', 'array', 'max:50'],
+            'allowed_scopes.*' => ['required', 'string', 'max:100'],
+            'claims' => ['sometimes', 'nullable', 'array', 'max:50'],
+            'backchannel_logout_uri' => ['nullable', 'url', 'max:2048'],
+            'frontchannel_logout_uri' => ['nullable', 'url', 'max:2048'],
+            'dpop_required' => ['sometimes', 'boolean'],
+            'jwks' => ['sometimes', 'nullable', 'array'],
         ];
     }
 }

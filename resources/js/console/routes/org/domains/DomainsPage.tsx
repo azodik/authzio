@@ -64,9 +64,9 @@ export function DomainsPage() {
         onSuccess: () => {
             void refresh();
             setRemoveTarget(null);
-            toastSuccess('Domain settings updated.');
+            toastSuccess(t('console.page.domains.update_success'));
         },
-        onError: (error) => toastError(error, 'Failed to update domains.'),
+        onError: (error) => toastError(error, t('console.page.domains.update_failed')),
     });
     const data = query.data;
     const currentSubdomain = subdomain || data?.organization.subdomain || organization?.slug || '';
@@ -108,7 +108,7 @@ export function DomainsPage() {
             />
             {query.isError && (
                 <p className="mb-4 text-sm text-danger" role="alert">
-                    Failed to load domains.
+                    {t('console.page.domains.load_failed')}
                 </p>
             )}
             {domainsLocked && (
@@ -195,7 +195,7 @@ export function DomainsPage() {
                                 required
                                 value={customHost}
                                 onChange={(event) => setCustomHost(event.target.value)}
-                                placeholder="auth.example.com"
+                                placeholder={t('console.page.domains.email_placeholder')}
                                 className={cx(inputClass, 'flex-1 px-3 py-2.5')}
                             />
                             <button

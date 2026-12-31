@@ -20,7 +20,7 @@ export function AccountSection() {
             action.kind === 'upload'
                 ? apiUpload<{ user: AuthUser }>('/api/v1/auth/avatar', action.data)
                 : apiDelete<{ user: AuthUser }>('/api/v1/auth/avatar'),
-        onError: (error) => toastError(error, 'Avatar update failed.'),
+        onError: (error) => toastError(error, t('console.page.settings.avatar_update_failed')),
     });
     const uploading = avatarMutation.isPending;
 
@@ -37,7 +37,7 @@ export function AccountSection() {
             formData.append('avatar', file);
             await avatarMutation.mutateAsync({ kind: 'upload', data: formData });
             await refresh();
-            toastSuccess('Avatar updated.');
+            toastSuccess(t('console.page.settings.avatar_updated'));
         } catch {
             // Mutation reports the error.
         }
@@ -47,7 +47,7 @@ export function AccountSection() {
         try {
             await avatarMutation.mutateAsync({ kind: 'remove' });
             await refresh();
-            toastSuccess('Avatar removed.');
+            toastSuccess(t('console.page.settings.avatar_removed'));
         } catch {
             // Mutation reports the error.
         }

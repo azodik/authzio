@@ -76,7 +76,7 @@ export function BillingPage() {
                         : t('console.page.billing.change_success_upgrade', { plan: plan.name }),
                 );
         },
-        onError: (error) => toastError(error, 'Checkout failed.'),
+        onError: (error) => toastError(error, t('console.page.billing.checkout_failed')),
     });
     const preview = useMutation({
         mutationFn: (plan: BillingPlan) =>
@@ -96,7 +96,7 @@ export function BillingPage() {
             )
                 checkout.mutate(plan);
         },
-        onError: (error) => toastError(error, 'Could not preview plan change.'),
+        onError: (error) => toastError(error, t('console.page.billing.preview_failed')),
     });
 
     useEffect(() => {
@@ -154,9 +154,9 @@ export function BillingPage() {
             anchor.download = `invoice-${invoice.payment_id}.pdf`;
             anchor.click();
             URL.revokeObjectURL(url);
-            toastSuccess('Invoice downloaded.');
+            toastSuccess(t('console.page.billing.invoice_downloaded'));
         } catch (error) {
-            toastError(error, 'Could not download invoice.');
+            toastError(error, t('console.page.billing.invoice_download_failed'));
         } finally {
             setDownloadingId(null);
         }
@@ -182,7 +182,9 @@ export function BillingPage() {
                 title={t('console.page.billing.title')}
                 description={t('console.page.billing.description')}
             />
-            {billing.isError && <p className="mb-4 text-sm text-danger">Failed to load billing.</p>}
+            {billing.isError && (
+                <p className="mb-4 text-sm text-danger">{t('console.page.billing.load_failed')}</p>
+            )}
             {billingLocked && (
                 <p className="mb-4 rounded-xl border border-mist bg-fog px-4 py-3 text-sm text-ink-soft/70">
                     {t('console.page.billing.demo_locked')}

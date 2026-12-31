@@ -61,11 +61,11 @@ trait HandlesAuthorizeMfa
         $request->session()->forget('authzio_pending_mfa');
         $request->session()->put('authzio_mfa_verified', true);
 
-        return $this->complete($request, $validated);
+        return $this->finishAuthorize($request, $validated);
     }
 
     /**
-     * @param  array{client: OAuthClient, scopes: list<string>, redirect_uri: string, state: string|null, nonce: string|null, code_challenge: string|null, code_challenge_method: string|null}  $validated
+     * @param  array{client: OAuthClient, scopes: list<string>, redirect_uri: string, state: string|null, nonce: string|null, code_challenge: string|null, code_challenge_method: string|null, response_mode: string}  $validated
      */
     private function ensureMfaThenComplete(Request $request, array $validated): RedirectResponse
     {
@@ -74,11 +74,11 @@ trait HandlesAuthorizeMfa
         abort_if($user === null, 401);
 
         if (! $this->mfa->isGloballyEnabled()) {
-            return $this->complete($request, $validated);
+            return $this->finishAuthorize($request, $validated);
         }
 
         if ($request->session()->get('authzio_mfa_verified') === true) {
-            return $this->complete($request, $validated);
+            return $this->finishAuthorize($request, $validated);
         }
 
         $mfaRequiredByApp = (bool) ($validated['client']->resolvedSecurityPolicy()['mfa_required'] ?? false);
@@ -102,6 +102,6 @@ trait HandlesAuthorizeMfa
             return redirect()->route('oauth.mfa', $this->authorizeQueryFromSession($request));
         }
 
-        return $this->complete($request, $validated);
+        return $this->finishAuthorize($request, $validated);
     }
 }

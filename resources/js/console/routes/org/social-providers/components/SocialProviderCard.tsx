@@ -43,7 +43,9 @@ export function SocialProviderCard({
                     <h2 className="font-display text-lg font-semibold text-ink">
                         {provider.label}
                     </h2>
-                    <p className="mt-1 text-sm text-ink-soft/65">{provider.description}</p>
+                    <p className="mt-1 text-sm text-ink-soft/65">
+                        {t(`console.page.social.provider_description.${provider.provider}`)}
+                    </p>
                 </div>
                 <span
                     className={cx(

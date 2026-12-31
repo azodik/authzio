@@ -22,6 +22,8 @@ class OAuthAccessToken extends Model
         'client_id',
         'name',
         'scopes',
+        'dpop_jkt',
+        'mtls_x5t',
         'revoked',
         'expires_at',
     ];
@@ -46,6 +48,9 @@ class OAuthAccessToken extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<OAuthClient, $this>
+     */
     /**
      * @return BelongsTo<OAuthClient, $this>
      */

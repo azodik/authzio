@@ -136,7 +136,7 @@
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen flex-col">
+<body class="@yield('body_class') flex min-h-screen flex-col">
     @if (filled(config('marketing.gtm_id')))
         <noscript>
             <iframe src="https://www.googletagmanager.com/ns.html?id={{ config('marketing.gtm_id') }}"

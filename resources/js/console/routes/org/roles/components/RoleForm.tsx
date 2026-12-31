@@ -43,7 +43,7 @@ export function RoleForm({
             role
                 ? apiPut(orgApiPath(organizationId, `roles/${role.id}`), payload)
                 : apiPost(orgApiPath(organizationId, 'roles'), payload),
-        onError: (error) => toastError(error, 'Failed to save role.'),
+        onError: (error) => toastError(error, t('console.page.roles.save_failed')),
     });
 
     const labelForGroup = useCallback(
@@ -113,7 +113,7 @@ export function RoleForm({
                 description: description.trim() || null,
                 permissions: selectedPermissions,
             });
-            toastSuccess(role ? 'Role updated.' : 'Role created.');
+            toastSuccess(role ? t('console.page.roles.updated') : t('console.page.roles.created'));
             onSaved();
         } catch {
             // Mutation reports the error.

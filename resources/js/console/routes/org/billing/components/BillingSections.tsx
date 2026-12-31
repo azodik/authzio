@@ -8,6 +8,18 @@ export function formatMoney(cents: number, currency: string, slug?: string): str
     if (cents === 0) return 'Free';
     return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
 }
+
+export function formatPlanPrice(plan: BillingPlan): string {
+    if (plan.slug === 'enterprise' || !plan.is_self_serve) return 'Custom';
+    if (plan.price_cents_monthly === 0) return '$0';
+    const amount = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: plan.currency,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+    }).format(plan.price_cents_monthly / 100);
+    return `${amount}/mo`;
+}
 export function formatDate(value: string | null): string {
     if (!value) return '—';
     const date = new Date(value);
@@ -69,9 +81,7 @@ export function UsageCard({ dashboard }: { dashboard: BillingDashboard }) {
                     <CreditCard className="size-4 text-teal" />
                 </div>
                 <p className="mt-3 font-display text-2xl font-semibold">{plan.name}</p>
-                <p className="text-sm text-ink-soft/60">
-                    {formatMoney(plan.price_cents_monthly, plan.currency, plan.slug)}
-                </p>
+                <p className="text-sm text-ink-soft/60">{formatPlanPrice(plan)}</p>
                 <p className="mt-4 text-xs text-ink-soft/65">
                     {t('console.page.billing.status_period', {
                         status: subscription.status,
@@ -121,7 +131,7 @@ export function PlanPicker({
                                 )}
                             </div>
                             <p className="mt-2 font-display text-2xl font-semibold">
-                                {formatMoney(plan.price_cents_monthly, plan.currency, plan.slug)}
+                                {formatPlanPrice(plan)}
                             </p>
                             <p className="text-sm text-ink-soft/65">
                                 {t('console.page.billing.mau_limit', {

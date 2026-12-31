@@ -41,9 +41,9 @@ export function EmailTemplatesPage() {
 
     useEffect(() => {
         if (templatesQuery.isError) {
-            toastError(templatesQuery.error, 'Failed to load templates.');
+            toastError(templatesQuery.error, t('console.page.email_templates.load_failed'));
         }
-    }, [templatesQuery.isError, templatesQuery.error]);
+    }, [templatesQuery.isError, templatesQuery.error, t]);
 
     useEffect(() => {
         if (selectedId === null && templates[0]) {

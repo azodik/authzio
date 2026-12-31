@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-bookworm AS frontend
+FROM node:26-bookworm AS frontend
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -30,7 +30,7 @@ COPY public ./public
 COPY artisan VERSION ./
 RUN composer dump-autoload --optimize --no-dev --no-interaction
 
-FROM php:8.5-fpm-bookworm
+FROM php:8.6-fpm-bookworm
 
 ARG AUTHZIO_VERSION=0.0.0
 ARG AUTHZIO_BUILD=dev
@@ -45,7 +45,7 @@ LABEL org.opencontainers.image.title="Authzio" \
       org.opencontainers.image.revision="${AUTHZIO_COMMIT}" \
       org.opencontainers.image.description="Authzio IAM — SemVer ${AUTHZIO_VERSION}, build ${AUTHZIO_BUILD}"
 
-# PHP 8.5 ships opcache built-in (no separate .so) — do not docker-php-ext-install it.
+# PHP 8.6 ships opcache built-in (no separate .so) — do not docker-php-ext-install it.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx \
     supervisor \
@@ -93,7 +93,7 @@ RUN printf '%s\n' "{\"version\":\"${AUTHZIO_VERSION}\",\"build\":\"${AUTHZIO_BUI
 EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD curl -fsS http://127.0.0.1/ >/dev/null || exit 1
+    CMD curl -fsS http://127.0.0.1/health >/dev/null || exit 1
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]

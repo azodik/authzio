@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Concerns;
 
 use App\Enums\AuditAction;
 use App\Enums\OrgPermission;
+use App\Http\Requests\UploadApplicationBackgroundRequest;
 use App\Http\Requests\UploadApplicationLogoRequest;
 use App\Models\EmailTemplate;
 use App\Models\OAuthClient;
@@ -153,6 +154,110 @@ trait HandlesOAuthClientBranding
             OAuthClient::class,
             $oauthClient->id,
             ['name' => $oauthClient->name, 'logo_removed' => true],
+        );
+
+        return response()->json([
+            'data' => $oauthClient->fresh()?->makeHidden(['secret']),
+            'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
+        ]);
+    }
+
+    /**
+     * Upload application background image.
+     *
+     * Uploads a background image used on the hosted login side panel.
+     */
+    public function uploadBackgroundImage(
+        UploadApplicationBackgroundRequest $request,
+        Organization $org_id,
+        OAuthClient $app_id,
+    ): JsonResponse {
+        $organization = $org_id;
+        $oauthClient = $app_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::ApplicationsWrite);
+        $this->assertClientInOrganization($oauthClient, $organization);
+        abort_if($oauthClient->isRevoked(), 404);
+
+        $this->entitlements->assertLoginCustomization($organization);
+
+        $file = $request->file('background_image');
+        abort_unless($file !== null, 422);
+
+        $previous = $this->presentClient($request, $oauthClient)['login_background_image_url'] ?? $oauthClient->login_background_image_url;
+
+        $url = $this->assets->storePublicImage(
+            $file,
+            'backgrounds/'.$organization->id.'/'.$oauthClient->id,
+            is_string($previous) ? $previous : null,
+        );
+
+        if ($this->isDemoSoft($request, DemoCapability::ApplicationLogo)) {
+            $this->demoOverlay->put($request, $this->demoOverlay->applicationKey($oauthClient->id), [
+                'login_background_image_url' => $url,
+            ]);
+
+            return $this->demoSoftResponse([
+                'data' => $this->presentClient($request, $oauthClient),
+                'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
+            ]);
+        }
+
+        $oauthClient->update(['login_background_image_url' => $url]);
+
+        $this->auditLogger->log(
+            AuditAction::OauthClientUpdated,
+            $request->user(),
+            $organization,
+            OAuthClient::class,
+            $oauthClient->id,
+            ['name' => $oauthClient->name, 'login_background_image_uploaded' => true],
+        );
+
+        return response()->json([
+            'data' => $oauthClient->fresh()?->makeHidden(['secret']),
+            'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
+        ]);
+    }
+
+    /**
+     * Delete application background image.
+     *
+     * Removes the uploaded background image from the application.
+     */
+    public function destroyBackgroundImage(
+        Request $request,
+        Organization $org_id,
+        OAuthClient $app_id,
+    ): JsonResponse {
+        $organization = $org_id;
+        $oauthClient = $app_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::ApplicationsWrite);
+        $this->assertClientInOrganization($oauthClient, $organization);
+        abort_if($oauthClient->isRevoked(), 404);
+
+        $this->entitlements->assertLoginCustomization($organization);
+
+        if ($this->isDemoSoft($request, DemoCapability::ApplicationLogo)) {
+            $this->demoOverlay->put($request, $this->demoOverlay->applicationKey($oauthClient->id), [
+                'login_background_image_url' => null,
+            ]);
+
+            return $this->demoSoftResponse([
+                'data' => $this->presentClient($request, $oauthClient),
+                'preview_url' => route('login.preview', ['organization' => $oauthClient->organization_id, 'oauthClient' => $oauthClient]),
+            ]);
+        }
+
+        $this->assets->deleteManagedUrl($oauthClient->login_background_image_url);
+        $oauthClient->update(['login_background_image_url' => null]);
+
+        $this->auditLogger->log(
+            AuditAction::OauthClientUpdated,
+            $request->user(),
+            $organization,
+            OAuthClient::class,
+            $oauthClient->id,
+            ['name' => $oauthClient->name, 'login_background_image_removed' => true],
         );
 
         return response()->json([

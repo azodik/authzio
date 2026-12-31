@@ -55,7 +55,7 @@ export function ApplicationsPage() {
     const revokeApplication = useMutation({
         mutationFn: (clientId: string) =>
             apiDelete(orgApiPath(organization!.id, `applications/${clientId}`)),
-        onError: (error) => toastError(error, 'Failed to revoke application.'),
+        onError: (error) => toastError(error, t('console.page.applications.revoke_failed')),
     });
 
     const canCreate =
@@ -79,7 +79,7 @@ export function ApplicationsPage() {
         });
         setApplicationId(response.client_id);
         await refresh();
-        toastSuccess('Application created.');
+        toastSuccess(t('console.page.applications.created_toast'));
         navigate(paths.appHome(response.client_id));
     }
 
@@ -95,7 +95,7 @@ export function ApplicationsPage() {
             });
             await refresh();
             setRevokeTarget(null);
-            toastSuccess('Application revoked.');
+            toastSuccess(t('console.page.applications.revoked'));
         } catch {
             // Mutation reports the error.
         }
@@ -161,7 +161,7 @@ export function ApplicationsPage() {
 
             {applicationsQuery.error && (
                 <p className="mb-4 text-sm text-danger" role="alert">
-                    {applicationsQuery.error.message || 'Failed to load applications.'}
+                    {applicationsQuery.error.message || t('console.page.applications.load_failed')}
                 </p>
             )}
 

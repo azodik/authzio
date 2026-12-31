@@ -58,7 +58,7 @@ export function SocialProvidersPage() {
                 organization_id: organization!.id,
                 ...payload,
             }),
-        onError: (error) => toastError(error, 'Failed to save provider.'),
+        onError: (error) => toastError(error, t('console.page.social.save_failed')),
     });
 
     async function copyCallback(url: string, provider: string): Promise<void> {
@@ -67,7 +67,7 @@ export function SocialProvidersPage() {
             setCopied(provider);
             window.setTimeout(() => setCopied(null), 2000);
         } catch {
-            toastError(new Error('Could not copy callback URL.'));
+            toastError(new Error(t('console.page.social.copy_failed')));
         }
     }
 
@@ -119,7 +119,7 @@ export function SocialProvidersPage() {
 
             {providersQuery.error && (
                 <p className="mb-4 text-sm text-danger" role="alert">
-                    {providersQuery.error.message || 'Failed to load providers.'}
+                    {providersQuery.error.message || t('console.page.social.load_failed')}
                 </p>
             )}
 

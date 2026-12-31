@@ -64,6 +64,14 @@ trait RendersAuthorizeScreens
         $methods = LoginMethods::forClient($validated['client']);
         $allowsSso = $this->entitlements->forOrganization($organization)['allows_sso'];
 
+        $loginHint = $request->query('login_hint');
+        if ($allowsSso && is_string($loginHint) && str_contains($loginHint, '@')) {
+            $connection = $this->sso->findConnectionForEmail($organization, $loginHint);
+            if ($connection !== null) {
+                return redirect()->away('/oauth/sso/'.$connection->id.'/redirect?'.http_build_query($request->query()));
+            }
+        }
+
         return view('auth.authorize', [
             'organization' => $organization,
             'client' => $validated['client'],

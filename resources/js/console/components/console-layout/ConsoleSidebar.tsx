@@ -98,23 +98,22 @@ export function SidebarNavigation({
 }
 
 function SidebarShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+    const { t } = useI18n();
     return (
         <>
             <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-mist px-4">
                 <a
                     href="/"
                     className="flex items-center gap-2.5 text-ink"
-                    aria-label="Authzio home"
+                    aria-label={t('console.sidebar.home_aria')}
                 >
-                    <span className="inline-flex size-7 items-center justify-center rounded-md bg-teal">
-                        <img
-                            src="/images/logo-mark.svg"
-                            alt=""
-                            className="size-5"
-                            width={40}
-                            height={40}
-                        />
-                    </span>
+                    <img
+                        src="/images/logo-mark.svg"
+                        alt=""
+                        className="size-7"
+                        width={40}
+                        height={40}
+                    />
                     <span className="font-display text-[15px] font-bold tracking-tight">
                         Authzio
                     </span>

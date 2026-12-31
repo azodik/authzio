@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Oidc\Concerns;
 
 use App\Enums\SocialProvider;
+use App\Enums\WebhookEvent;
 use App\Models\OrganizationSsoConnection;
 use App\Services\Auth\LoginMethods;
 use Illuminate\Http\RedirectResponse;
@@ -49,6 +50,11 @@ trait HandlesAuthorizeSocialLogin
         );
 
         $this->social->login($result['user']);
+        $this->webhooks->dispatch($organization, WebhookEvent::AuthLoginSucceeded->value, [
+            'user_id' => $result['user']->uuid,
+            'email' => $result['user']->email,
+            'provider' => $provider,
+        ]);
 
         return $this->afterIdentityResolved(
             $request,
@@ -74,7 +80,29 @@ trait HandlesAuthorizeSocialLogin
         $this->authorization->validateAuthorizeRequest($context, $organization->id);
         $this->storeAuthorizeContext($request, $organization->id);
 
+        if ($connection->protocol === 'saml') {
+            return redirect()->away($this->saml->buildAuthnRequestRedirect($connection, $this->saml->acsUrl($connection)));
+        }
+
         return $this->sso->configureDriver($connection)->redirect();
+    }
+
+    public function ssoDiscover(Request $request): SymfonyRedirect
+    {
+        $organization = $this->issuerResolver->resolveOrganization($request);
+        $email = trim((string) $request->query('login_hint', $request->query('email', '')));
+        if ($email === '' || ! str_contains($email, '@')) {
+            abort(400, 'login_hint or email is required.');
+        }
+
+        $this->entitlements->assertSso($organization);
+        $connection = $this->sso->findConnectionForEmail($organization, $email);
+        abort_if($connection === null, 404, 'No SSO connection is configured for this email domain.');
+
+        $query = $request->except(['login_hint', 'email']);
+        $this->authorization->validateAuthorizeRequest($query, $organization->id);
+
+        return redirect()->away('/oauth/sso/'.$connection->id.'/redirect?'.http_build_query($query));
     }
 
     public function ssoCallback(Request $request, OrganizationSsoConnection $connection): RedirectResponse
@@ -91,8 +119,12 @@ trait HandlesAuthorizeSocialLogin
         $validated = $this->authorization->validateAuthorizeRequest($context, $organization->id);
         $methods = LoginMethods::forClient($validated['client']);
 
-        $driver = $this->sso->configureDriver($connection);
-        $socialUser = $driver->user();
+        if ($connection->protocol === 'saml') {
+            $socialUser = $this->saml->resolveAssertion($connection, (string) $request->input('SAMLResponse', ''));
+        } else {
+            $driver = $this->sso->configureDriver($connection);
+            $socialUser = $driver->user();
+        }
 
         $result = $this->sso->resolveOrCreateUser(
             $organization,
@@ -102,6 +134,12 @@ trait HandlesAuthorizeSocialLogin
         );
 
         $this->sso->login($result['user']);
+        $this->webhooks->dispatch($organization, WebhookEvent::AuthSsoLogin->value, [
+            'user_id' => $result['user']->uuid,
+            'email' => $result['user']->email,
+            'connection_id' => $connection->id,
+            'protocol' => $connection->protocol,
+        ]);
 
         return $this->afterIdentityResolved(
             $request,

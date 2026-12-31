@@ -81,7 +81,7 @@ export function RolesPage() {
 
             {rolesQuery.error && (
                 <p className="mb-4 text-sm text-danger" role="alert">
-                    {rolesQuery.error.message || 'Failed to load roles.'}
+                    {rolesQuery.error.message || t('console.page.roles.load_failed')}
                 </p>
             )}
 

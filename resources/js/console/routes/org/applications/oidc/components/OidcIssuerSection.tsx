@@ -1,4 +1,5 @@
 import { Copy } from 'lucide-react';
+import { useI18n } from '@/hooks/useI18n';
 import type { OAuthClient, OidcSettings } from '@/types';
 
 export function OidcIssuerSection({
@@ -8,29 +9,57 @@ export function OidcIssuerSection({
     settings: OidcSettings;
     activeApp: OAuthClient;
 }) {
+    const { t } = useI18n();
     return (
         <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
-            <h2 className="font-display text-lg font-semibold text-ink">Issuer</h2>
+            <h2 className="font-display text-lg font-semibold text-ink">
+                {t('console.page.oidc.issuer_title')}
+            </h2>
             <p className="mt-1 text-sm text-ink-soft/65">
-                Resolved from your primary domain / Authzio subdomain.
+                {t('console.page.oidc.issuer_description')}
             </p>
             <dl className="mt-5 space-y-3 text-sm">
-                <Row label="Issuer" value={settings.issuer} copyable />
-                <Row label="Discovery" value={settings.discovery_url} copyable />
-                <Row label="JWKS" value={settings.endpoints.jwks_uri} copyable />
-                <Row label="Authorize" value={settings.endpoints.authorization_endpoint} copyable />
-                <Row label="Token" value={settings.endpoints.token_endpoint} copyable />
-                <Row label="UserInfo" value={settings.endpoints.userinfo_endpoint} copyable />
+                <Row
+                    label={t('console.page.oidc.endpoint_issuer')}
+                    value={settings.issuer}
+                    copyable
+                />
+                <Row
+                    label={t('console.page.oidc.endpoint_discovery')}
+                    value={settings.discovery_url}
+                    copyable
+                />
+                <Row
+                    label={t('console.page.oidc.endpoint_jwks')}
+                    value={settings.endpoints.jwks_uri}
+                    copyable
+                />
+                <Row
+                    label={t('console.page.oidc.endpoint_authorize')}
+                    value={settings.endpoints.authorization_endpoint}
+                    copyable
+                />
+                <Row
+                    label={t('console.page.oidc.endpoint_token')}
+                    value={settings.endpoints.token_endpoint}
+                    copyable
+                />
+                <Row
+                    label={t('console.page.oidc.endpoint_userinfo')}
+                    value={settings.endpoints.userinfo_endpoint}
+                    copyable
+                />
             </dl>
             {activeApp.redirect_uris[0] ? (
                 <div className="mt-5 rounded-lg border border-mist bg-fog p-4">
-                    <p className="text-sm font-medium text-ink">Sample authorize URL</p>
+                    <p className="text-sm font-medium text-ink">
+                        {t('console.page.oidc.sample_url')}
+                    </p>
                     <p className="mt-1 text-xs text-ink-soft/65">
-                        No spaces between params. Encode spaces inside values (e.g. scope) as{' '}
-                        <code>%20</code>.
+                        {t('console.page.oidc.sample_help')}
                     </p>
                     <Row
-                        label="Try"
+                        label={t('console.page.oidc.try')}
                         value={`${settings.endpoints.authorization_endpoint}?${new URLSearchParams({
                             client_id: activeApp.id,
                             redirect_uri: activeApp.redirect_uris[0],
@@ -45,13 +74,10 @@ export function OidcIssuerSection({
                 </div>
             ) : (
                 <p className="mt-4 text-xs text-ink-soft/65">
-                    Add a redirect URI on the app to generate a sample authorize URL.
+                    {t('console.page.oidc.add_redirect_uri')}
                 </p>
             )}
-            <p className="mt-4 text-xs text-ink-soft/65">
-                Point app OIDC libraries at the discovery URL. Use subdomain host (e.g.
-                demo-org.authzio.test) for tenant-correct issuer resolution.
-            </p>
+            <p className="mt-4 text-xs text-ink-soft/65">{t('console.page.oidc.discovery_help')}</p>
         </section>
     );
 }
@@ -65,6 +91,7 @@ function Row({
     value: string;
     copyable?: boolean;
 }) {
+    const { t } = useI18n();
     return (
         <div className="flex flex-col gap-1 border-b border-fog pb-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <dt className="shrink-0 text-ink-soft/60">{label}</dt>
@@ -74,7 +101,7 @@ function Row({
                     <button
                         type="button"
                         className="text-ink-soft/65 hover:text-ink"
-                        aria-label={`Copy ${label}`}
+                        aria-label={t('console.page.oidc.copy_label', { label })}
                         onClick={() => {
                             void navigator.clipboard.writeText(value);
                         }}

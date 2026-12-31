@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\OrgPermission;
 use App\Enums\PermissionGroup;
+use App\Enums\WebhookEvent;
 use App\Http\Controllers\Concerns\AuthorizesOrganization;
 use App\Http\Controllers\Concerns\HandlesDemoSoftMutations;
 use App\Http\Controllers\Controller;
@@ -15,6 +16,7 @@ use App\Models\Role;
 use App\Services\Authorization\PermissionChecker;
 use App\Services\Demo\DemoCapability;
 use App\Services\OrganizationService;
+use App\Services\Webhooks\WebhookDispatcher;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,6 +32,7 @@ class RoleController extends Controller
     public function __construct(
         private readonly OrganizationService $organizationService,
         private readonly PermissionChecker $permissionChecker,
+        private readonly WebhookDispatcher $webhooks,
     ) {}
 
     /**
@@ -98,6 +101,7 @@ class RoleController extends Controller
             ->pluck('id')
             ->all();
         $role->permissions()->sync($permissionIds);
+        $this->webhooks->dispatch($organization, WebhookEvent::RoleCreated->value, ['role_id' => $role->id, 'slug' => $role->slug]);
 
         return response()->json(['data' => $role->load('permissions')], 201);
     }
@@ -145,6 +149,8 @@ class RoleController extends Controller
             }
         }
 
+        $this->webhooks->dispatch($organization, WebhookEvent::RoleUpdated->value, ['role_id' => $role->id, 'slug' => $role->slug]);
+
         return response()->json(['data' => $role->fresh('permissions')]);
     }
 
@@ -173,6 +179,7 @@ class RoleController extends Controller
         }
 
         $role->delete();
+        $this->webhooks->dispatch($organization, WebhookEvent::RoleDeleted->value, ['role_id' => $role->id]);
 
         return response()->json(['message' => __('Role deleted.')]);
     }

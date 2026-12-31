@@ -1,3 +1,4 @@
+import { useI18n } from '@/hooks/useI18n';
 import { LegalBlock, PreviewField } from './PreviewFields';
 import type { PreviewTheme } from './types';
 
@@ -14,13 +15,24 @@ export function SignupView({
     requireLegalAccept: boolean;
     onSignIn: () => void;
 }) {
+    const { t } = useI18n();
     return (
         <>
             <div className="mt-5 space-y-3">
-                <PreviewField label="Name" name="name" value="Alex Rivera" theme={theme} />
-                <PreviewField label="Email" name="email" value="alex@example.com" theme={theme} />
                 <PreviewField
-                    label="Password"
+                    label={t('console.common.name')}
+                    name="name"
+                    value="Alex Rivera"
+                    theme={theme}
+                />
+                <PreviewField
+                    label={t('console.common.email')}
+                    name="email"
+                    value="alex@example.com"
+                    theme={theme}
+                />
+                <PreviewField
+                    label={t('console.common.password')}
                     name="password"
                     type="password"
                     value="passwordpassword"
@@ -39,17 +51,17 @@ export function SignupView({
                         '0 1px 2px rgba(16, 24, 40, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
                 }}
             >
-                Create account
+                {t('console.auth.create_account')}
             </button>
             <p className="mt-4 text-sm" style={{ color: theme.muted }}>
-                Already have an account?{' '}
+                {t('console.auth.have_account')}{' '}
                 <button
                     type="button"
                     onClick={onSignIn}
                     className="font-semibold"
                     style={theme.linkStyle}
                 >
-                    Sign in
+                    {t('console.auth.sign_in')}
                 </button>
             </p>
         </>

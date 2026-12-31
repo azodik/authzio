@@ -45,7 +45,7 @@ export function EmailProviderPage() {
 
             {providerQuery.error && (
                 <p className="mb-4 text-sm text-danger" role="alert">
-                    {providerQuery.error.message || 'Failed to load email provider.'}
+                    {providerQuery.error.message || t('console.page.email_provider.load_failed')}
                 </p>
             )}
 

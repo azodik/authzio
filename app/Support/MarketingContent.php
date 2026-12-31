@@ -20,6 +20,7 @@ class MarketingContent
             ['slug' => 'organizations', 'title' => 'Organizations', 'group' => 'Product'],
             ['slug' => 'billing', 'title' => 'Billing & MAU', 'group' => 'Product'],
             ['slug' => 'api', 'title' => 'API reference', 'group' => 'Developers'],
+            ['slug' => 'quickstarts', 'title' => 'Quickstarts', 'group' => 'Developers'],
             ['slug' => 'faq', 'title' => 'FAQ', 'group' => 'Community'],
             ['slug' => 'support', 'title' => 'Issues & support', 'group' => 'Community'],
         ];
@@ -51,7 +52,7 @@ class MarketingContent
             ],
             'console' => [
                 'title' => 'Authzio console — orgs, apps, and access',
-                'description' => 'Use the Authzio console to manage organizations, OAuth applications, members, invitations, roles, and OIDC settings.',
+                'description' => 'Use the Authzio console to manage organizations, OAuth applications, end users, invitations, roles, usage traces, API keys, service accounts, webhooks, import/export, and OIDC settings.',
             ],
             'authentication' => [
                 'title' => 'User authentication — email, passkeys, MFA',
@@ -69,9 +70,13 @@ class MarketingContent
                 'title' => 'Authzio Cloud billing & MAU',
                 'description' => 'Authzio Cloud MAU plans from Free through Scale, upgrades, Free at period end, invoices, and alerts.',
             ],
+            'quickstarts' => [
+                'title' => 'Authzio quickstarts — React, Laravel, Node, Python',
+                'description' => 'Copy-paste quickstarts for connecting React, Laravel, Node, and Python applications to Authzio with OAuth 2.1 and OpenID Connect.',
+            ],
             'api' => [
                 'title' => 'Authzio REST API reference',
-                'description' => 'Interactive OpenAPI reference for the Authzio REST API: authentication, organizations, applications, members, roles, and OAuth/OIDC endpoints.',
+                'description' => 'Interactive OpenAPI reference for the Authzio REST API: authentication, organizations, applications, service accounts, end-user management, usage tracing, audit logs, webhooks, SCIM, SSO, imports/exports, and OAuth/OIDC endpoints.',
             ],
             'faq' => [
                 'title' => 'Authzio FAQ — billing, MAU, SSO, invitations, self-hosting',

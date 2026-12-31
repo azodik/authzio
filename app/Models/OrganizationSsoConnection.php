@@ -27,6 +27,14 @@ class OrganizationSsoConnection extends Model
         'jwks_uri',
         'scopes',
         'email_domains',
+        'saml_entity_id',
+        'saml_sso_url',
+        'saml_slo_url',
+        'saml_x509_cert',
+        'saml_metadata_url',
+        'attribute_mappings',
+        'role_mappings',
+        'jit_enabled',
         'enabled',
     ];
 
@@ -46,6 +54,9 @@ class OrganizationSsoConnection extends Model
             'client_secret' => 'encrypted',
             'scopes' => 'array',
             'email_domains' => 'array',
+            'attribute_mappings' => 'array',
+            'role_mappings' => 'array',
+            'jit_enabled' => 'boolean',
             'enabled' => 'boolean',
         ];
     }
