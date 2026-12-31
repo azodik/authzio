@@ -20,8 +20,9 @@
     ])
     <main class="main">
         <div class="form-wrap">
-            @include('auth.partials.locale-switcher')
             @include('auth.partials.hosted-mobile-brand')
+            @include('auth.partials.locale-switcher')
+            @include('auth.partials.hosted-app-context')
 
             <h1>{{ __('New password') }}</h1>
             <p class="lede">{{ __('Update your password for :app.', ['app' => $client->name]) }}</p>
@@ -50,7 +51,9 @@
                 <button class="primary" type="submit">{{ __('Update password') }}</button>
             </form>
         </div>
+        @include('auth.partials.hosted-auth-footer')
     </main>
 </div>
+@include('auth.partials.hosted-auth-scripts')
 </body>
 </html>

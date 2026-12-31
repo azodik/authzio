@@ -20,6 +20,11 @@ class ApiDocumentationExamplesTest extends TestCase
         $this->assertSame('acme', $examples['organizations.store']['slug']);
         $this->assertArrayHasKey('applications.store', $examples);
         $this->assertArrayHasKey('member.invite', $examples);
+        $this->assertArrayHasKey('endUser.store', $examples);
+        $this->assertArrayHasKey('endUser.import', $examples);
+        $this->assertArrayHasKey('endUser.password', $examples);
+        $this->assertArrayHasKey('auth.changePassword', $examples);
+        $this->assertSame('read_write', $examples['apiKey.store']['access']);
     }
 
     #[Test]
@@ -31,5 +36,12 @@ class ApiDocumentationExamplesTest extends TestCase
         $this->assertSame(ApiExampleValues::ORG_ID, $examples['organizations.index']['data'][0]['id']);
         $this->assertSame(ApiExampleValues::CLIENT_ID, $examples['applications.index']['data'][0]['id']);
         $this->assertSame(ApiExampleValues::ROLE_ID, $examples['role.index']['data'][0]['id']);
+        $this->assertArrayHasKey('usage.show', $examples);
+        $this->assertArrayHasKey('usage.requests', $examples);
+        $this->assertArrayHasKey('endUser.store', $examples);
+        $this->assertArrayHasKey('endUser.import', $examples);
+        $this->assertArrayHasKey('apiKey.rotate', $examples);
+        $this->assertArrayHasKey('oAuthClient.rotateSecret', $examples);
+        $this->assertSame('read_write', $examples['apiKey.index']['data'][0]['access']);
     }
 }

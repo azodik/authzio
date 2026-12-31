@@ -136,4 +136,20 @@ class Organization extends Model
     {
         return $this->hasMany(ApplicationUser::class);
     }
+
+    /**
+     * @return HasMany<WebhookEndpoint, $this>
+     */
+    public function webhookEndpoints(): HasMany
+    {
+        return $this->hasMany(WebhookEndpoint::class);
+    }
+
+    /**
+     * @return HasMany<ApiRequestLog, $this>
+     */
+    public function apiRequestLogs(): HasMany
+    {
+        return $this->hasMany(ApiRequestLog::class);
+    }
 }

@@ -51,7 +51,9 @@ export function CreateOrgPanel({
             });
             onCreated(response.data);
         } catch (err) {
-            setError(err instanceof ApiError ? err.message : 'Could not create organization.');
+            setError(
+                err instanceof ApiError ? err.message : t('console.switcher.create_org_failed'),
+            );
         } finally {
             setBusy(false);
         }
@@ -69,7 +71,7 @@ export function CreateOrgPanel({
                 required
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="Acme Inc"
+                placeholder={t('console.placeholder.org_name')}
                 className={cx(inputClass, 'w-full px-3 py-2 text-sm')}
             />
             <div>
@@ -81,7 +83,7 @@ export function CreateOrgPanel({
                         setSlugTouched(true);
                         setSlug(toOrgSlug(event.target.value));
                     }}
-                    placeholder="acme"
+                    placeholder={t('console.placeholder.org_slug')}
                     pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
                     minLength={2}
                     maxLength={63}

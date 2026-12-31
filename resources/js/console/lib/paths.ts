@@ -30,6 +30,10 @@ export const ORG_ROUTE_SEGMENTS = new Set([
     'users',
     'audit-logs',
     'api-keys',
+    'usage',
+    'service-accounts',
+    'webhooks',
+    'import-export',
 ]);
 
 /** Top-level account routes (Global mode). */

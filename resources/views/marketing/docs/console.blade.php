@@ -38,10 +38,40 @@
     <li><strong>Email templates &amp; delivery</strong> — transactional mail</li>
     <li><strong>OIDC / JWKS</strong> — signing keys and discovery for the org issuer</li>
     <li><strong>Social login</strong> — Google / GitHub credentials for the org</li>
-    <li><strong>Enterprise SSO</strong> — OIDC IdP connections (Growth+)</li>
+    <li><strong>Enterprise SSO</strong> — OIDC and SAML 2.0 IdP connections, email-domain routing, and role mappings</li>
+    <li><strong>Service accounts</strong> — organization-owned machine identities with scoped, rotatable API tokens</li>
+    <li><strong>Webhooks</strong> — signed event endpoints, delivery history, test deliveries, and retries</li>
+    <li><strong>Import &amp; export</strong> — back up or migrate organization configuration, apps, roles, users, SSO, templates, domains, and webhooks</li>
+    <li><strong>API keys</strong> — organization or application scope, read-only mode, expiry, and rotation</li>
     <li><strong>Billing</strong> — plan, MAU usage, upgrades/downgrades, and checkout (cloud)</li>
-    <li><strong>Account settings</strong> — profile, theme, and authenticator MFA (TOTP + recovery codes)</li>
+    <li><strong>Account settings</strong> — profile, theme, active sessions, and authenticator MFA (TOTP + recovery codes)</li>
 </ul>
+
+<h2>Application sidebar</h2>
+<p>
+    Opening an application keeps the sidebar in application context. The application section includes
+    <strong>Settings &amp; login</strong>, <strong>End-users</strong> (scoped to the selected app), and <strong>OIDC</strong>.
+    A shared <strong>Organization</strong> section links to Enterprise SSO, Social login, Email templates,
+    API keys, and Webhooks, with items filtered by the current member’s permissions. <strong>Usage</strong> and
+    <strong>Audit logs</strong> are application-scoped in this mode and load only the selected application’s data.
+</p>
+
+<h2>Application editor</h2>
+<p>
+    The application page opens with a summary header showing the application badge, type, and hosted-login
+    status. Icon tabs switch between <strong>Login experience</strong>, <strong>Authentication</strong>,
+    <strong>Password policy</strong>, <strong>Security</strong>, <strong>Legal</strong>,
+    <strong>Email preview</strong>, and <strong>Settings</strong>. The login experience editor includes a framed
+    live preview that follows the selected layout, theme preset, colors, logo, and background image. A sticky
+    action bar keeps save actions visible while editing long sections.
+</p>
+
+<h2>Import and export</h2>
+<p>
+    <strong>Import &amp; export</strong> under the organization sidebar downloads a portable JSON snapshot and imports a
+    previous export. Secrets are excluded from exports and must be re-entered after import. Use the sample JSON
+    download to inspect the accepted structure. Import responses include created/updated/skipped counts and per-record errors.
+</p>
 
 <h2>Demo login</h2>
 <p>

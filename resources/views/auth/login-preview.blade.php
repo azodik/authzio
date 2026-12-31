@@ -36,8 +36,9 @@
     ])
     <main class="main">
         <div class="form-wrap">
-            @include('auth.partials.locale-switcher')
             @include('auth.partials.hosted-mobile-brand')
+            @include('auth.partials.locale-switcher')
+            @include('auth.partials.hosted-app-context')
 
             @if ($view === 'forgot')
                 <h1>{{ __('Forgot password') }}</h1>
@@ -71,10 +72,10 @@
                         <input name="email" type="email" value="alex@example.com" autocomplete="email">
                     </label>
                     <label class="field">{{ __('Password') }}
-                        <input name="password" type="password" value="••••••••••••" autocomplete="new-password">
+                        <input name="password" type="password" value="Password123!" autocomplete="new-password">
                     </label>
                     <label class="field">{{ __('Confirm password') }}
-                        <input name="password_confirmation" type="password" value="••••••••••••" autocomplete="new-password">
+                        <input name="password_confirmation" type="password" value="Password123!" autocomplete="new-password">
                     </label>
                     @include('auth.partials.legal', ['client' => $client])
                     <button class="primary" type="submit">{{ __('Create account') }}</button>
@@ -90,7 +91,7 @@
                 @if (count($socialProviders) > 0)
                     <div class="social">
                         @foreach ($socialProviders as $provider)
-                            <a class="ghost" href="#preview" onclick="return false">{{ __('Continue with :provider', ['provider' => $provider['label']]) }}</a>
+                            <a class="ghost" href="#preview" onclick="return false">@include('auth.partials.social-icon', ['provider' => $provider]){{ __('Continue with :provider', ['provider' => $provider['label']]) }}</a>
                         @endforeach
                     </div>
                     @if ($methodCount > 0)
@@ -101,13 +102,13 @@
                 @if ($methodCount > 1)
                     <div class="methods" role="tablist" aria-label="{{ __('Sign-in methods') }}">
                         @if ($showPassword)
-                            <button type="button" class="{{ $defaultPanel === 'password' ? 'active' : '' }}" data-tab="password" role="tab" aria-selected="{{ $defaultPanel === 'password' ? 'true' : 'false' }}">{{ __('Password') }}</button>
+                            <button type="button" class="{{ $defaultPanel === 'password' ? 'active' : '' }}" data-tab="password" role="tab" aria-selected="{{ $defaultPanel === 'password' ? 'true' : 'false' }}"><svg class="method-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg>{{ __('Password') }}</button>
                         @endif
                         @if ($showOtp)
-                            <button type="button" class="{{ $defaultPanel === 'otp' ? 'active' : '' }}" data-tab="otp" role="tab" aria-selected="{{ $defaultPanel === 'otp' ? 'true' : 'false' }}">{{ __('Email code') }}</button>
+                            <button type="button" class="{{ $defaultPanel === 'otp' ? 'active' : '' }}" data-tab="otp" role="tab" aria-selected="{{ $defaultPanel === 'otp' ? 'true' : 'false' }}"><svg class="method-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"></rect><path d="M4 7l8 6 8-6"></path></svg>{{ __('Email code') }}</button>
                         @endif
                         @if ($showPasskey)
-                            <button type="button" class="{{ $defaultPanel === 'passkey' ? 'active' : '' }}" data-tab="passkey" role="tab" aria-selected="{{ $defaultPanel === 'passkey' ? 'true' : 'false' }}">{{ __('Passkey') }}</button>
+                            <button type="button" class="{{ $defaultPanel === 'passkey' ? 'active' : '' }}" data-tab="passkey" role="tab" aria-selected="{{ $defaultPanel === 'passkey' ? 'true' : 'false' }}"><svg class="method-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="3.5"></circle><path d="M12.5 12h7M17 12v3M15 12v2"></path></svg>{{ __('Passkey') }}</button>
                         @endif
                     </div>
                 @endif
@@ -119,7 +120,7 @@
                                 <input name="email" type="email" value="alex@example.com" autocomplete="username">
                             </label>
                             <label class="field">{{ __('Password') }}
-                                <input name="password" type="password" value="••••••••••••" autocomplete="current-password">
+                                <input name="password" type="password" value="Password123!" autocomplete="current-password">
                             </label>
                             @if ($client->show_forgot_password_link ?? true)
                                 <div class="row-links"><a href="{{ $forgotUrl }}">{{ __('Forgot password?') }}</a></div>
@@ -162,6 +163,7 @@
                 </div>
             @endif
         </div>
+        @include('auth.partials.hosted-auth-footer')
     </main>
 </div>
 <script>
@@ -180,5 +182,6 @@
     });
 })();
 </script>
+@include('auth.partials.hosted-auth-scripts')
 </body>
 </html>

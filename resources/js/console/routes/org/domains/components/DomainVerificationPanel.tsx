@@ -47,11 +47,11 @@ function Record({
                 <dd className="font-mono">{type}</dd>
                 <dt className="text-ink-soft/65">{t('console.page.domains.dns_name')}</dt>
                 <dd>
-                    <CopyableValue value={name} label="Name" />
+                    <CopyableValue value={name} label={t('console.common.name')} />
                 </dd>
                 <dt className="text-ink-soft/65">{t('console.page.domains.dns_value')}</dt>
                 <dd>
-                    <CopyableValue value={value} label="Value" />
+                    <CopyableValue value={value} label={t('console.page.domains.dns_value')} />
                 </dd>
             </dl>
         </div>

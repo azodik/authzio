@@ -37,6 +37,9 @@ enum OrgPermission: string
     case BillingManage = 'billing.manage';
 
     case EndUsersRead = 'end_users.read';
+    case EndUsersWrite = 'end_users.write';
+
+    case UsageRead = 'usage.read';
 
     case SettingsWrite = 'settings.write';
 
@@ -81,6 +84,9 @@ enum OrgPermission: string
             ['slug' => self::BillingManage->value, 'name' => 'Manage billing', 'group' => 'billing', 'description' => 'Change plan and billing settings.'],
 
             ['slug' => self::EndUsersRead->value, 'name' => 'View end-users', 'group' => 'users', 'description' => 'View application end-users.'],
+            ['slug' => self::EndUsersWrite->value, 'name' => 'Manage end-users', 'group' => 'users', 'description' => 'Create, update, import, and reset application end-users.'],
+
+            ['slug' => self::UsageRead->value, 'name' => 'View usage', 'group' => 'billing', 'description' => 'View API request logs and usage metrics.'],
 
             ['slug' => self::SettingsWrite->value, 'name' => 'Manage settings', 'group' => 'settings', 'description' => 'Update organization settings.'],
 
@@ -126,6 +132,7 @@ enum OrgPermission: string
             self::AuditLogsRead->value,
             self::BillingRead->value,
             self::EndUsersRead->value,
+            self::UsageRead->value,
             self::RolesRead->value,
         ];
     }

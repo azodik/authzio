@@ -2,6 +2,7 @@ export type ApiKey = {
     id: number;
     name: string;
     scope: 'organization' | 'application';
+    access: 'read_write' | 'read_only';
     application_id: string | null;
     abilities: string[];
     last_used_at: string | null;

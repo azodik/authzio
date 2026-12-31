@@ -21,6 +21,7 @@ class OAuthRefreshToken extends Model
     protected $fillable = [
         'id',
         'access_token_id',
+        'family_id',
         'revoked',
         'expires_at',
     ];

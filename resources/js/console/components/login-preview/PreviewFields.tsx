@@ -1,3 +1,4 @@
+import { useI18n } from '@/hooks/useI18n';
 import type { PreviewTheme } from './types';
 
 export function PreviewField({
@@ -37,6 +38,7 @@ export function LegalBlock({
     termsUrl: string;
     privacyUrl: string;
 }) {
+    const { t } = useI18n();
     return (
         <label
             className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed"
@@ -44,21 +46,21 @@ export function LegalBlock({
         >
             <input name="acceptLegal" type="checkbox" checked readOnly className="mt-0.5" />
             <span>
-                I agree to the{' '}
+                {t('console.page.login_preview.accept_terms_prefix')}{' '}
                 {termsUrl !== '' ? (
                     <a href={termsUrl} style={{ color: theme.primary }}>
-                        Terms
+                        {t('console.page.login_preview.terms')}
                     </a>
                 ) : (
-                    'Terms'
+                    t('console.page.login_preview.terms')
                 )}{' '}
-                and{' '}
+                {t('console.auth.accept_terms_and')}{' '}
                 {privacyUrl !== '' ? (
                     <a href={privacyUrl} style={{ color: theme.primary }}>
-                        Privacy Policy
+                        {t('console.page.login_preview.privacy_policy')}
                     </a>
                 ) : (
-                    'Privacy Policy'
+                    t('console.page.login_preview.privacy_policy')
                 )}
             </span>
         </label>

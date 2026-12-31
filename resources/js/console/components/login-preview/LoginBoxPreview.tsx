@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useI18n } from '@/hooks/useI18n';
 import { ForgotView } from './ForgotView';
 import { LoginView } from './LoginView';
 import { SignupView } from './SignupView';
@@ -7,41 +8,51 @@ import type { LoginMethod, LoginPreviewProps, PreviewView } from './types';
 
 /** Hosted-login preview: mirrors authorize layout; follows selected login theme, not console theme. */
 export function LoginBoxPreview(props: LoginPreviewProps) {
+    const { t } = useI18n();
     const initial = (props.appName.charAt(0) || 'A').toUpperCase();
     const theme = resolvePreviewTheme(props);
     const primary = theme.primary;
     const layout = props.loginLayout || 'form_right';
     const centered = layout === 'centered';
     const formLeft = layout === 'form_left';
+    const displayFont = 'Clash Display, Figtree, sans-serif';
 
     const [view, setView] = useState<PreviewView>('login');
     const [forgotSent, setForgotSent] = useState(false);
 
     const enabledMethods: { id: LoginMethod; label: string }[] = [
-        ...(props.loginMethods.password ? [{ id: 'password' as const, label: 'Password' }] : []),
-        ...(props.loginMethods.email_otp ? [{ id: 'otp' as const, label: 'Email code' }] : []),
-        ...(props.loginMethods.passkey ? [{ id: 'passkey' as const, label: 'Passkey' }] : []),
+        ...(props.loginMethods.password
+            ? [{ id: 'password' as const, label: t('console.common.password') }]
+            : []),
+        ...(props.loginMethods.email_otp
+            ? [{ id: 'otp' as const, label: t('console.page.login_preview.email_code') }]
+            : []),
+        ...(props.loginMethods.passkey
+            ? [{ id: 'passkey' as const, label: t('console.page.login_preview.passkey') }]
+            : []),
     ];
     const [method, setMethod] = useState<LoginMethod>(enabledMethods[0]?.id ?? 'password');
 
     const title =
         view === 'signup'
-            ? 'Create account'
+            ? t('console.auth.create_account')
             : view === 'forgot'
-              ? 'Forgot password'
-              : props.headline || 'Sign in';
+              ? t('console.auth.forgot_title')
+              : props.headline || t('console.auth.sign_in');
     const subtitle =
         view === 'signup'
-            ? `Create your ${props.appName} account.`
+            ? t('console.page.login_preview.create_account_subtitle', { app: props.appName })
             : view === 'forgot'
-              ? 'Enter your email and we’ll send a reset link if an account exists.'
-              : props.description || `Continue to ${props.appName}`;
+              ? t('Enter your email and we’ll send a reset link if an account exists.')
+              : props.description || t('Continue to :app', { app: props.appName });
 
     const brandPanel = (
         <aside
             className="relative flex min-h-[220px] flex-col justify-between p-5 text-white"
             style={{
-                background: `radial-gradient(120% 90% at 88% -12%, color-mix(in srgb, ${primary} 55%, #fff) 0%, transparent 55%), linear-gradient(158deg, color-mix(in srgb, ${primary} 82%, #000) 0%, ${primary} 52%, color-mix(in srgb, ${primary} 68%, #fff) 135%)`,
+                background: props.backgroundImageUrl
+                    ? `linear-gradient(180deg, rgba(4, 20, 18, 0.62), rgba(4, 20, 18, 0.3)), url("${props.backgroundImageUrl}") center / cover no-repeat`
+                    : `radial-gradient(120% 90% at 88% -12%, color-mix(in srgb, ${primary} 55%, #fff) 0%, transparent 55%), linear-gradient(158deg, color-mix(in srgb, ${primary} 82%, #000) 0%, ${primary} 52%, color-mix(in srgb, ${primary} 68%, #fff) 135%)`,
             }}
         >
             <div>
@@ -57,7 +68,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                         style={{
                             background: 'rgba(255,255,255,0.16)',
                             border: '1px solid rgba(255,255,255,0.22)',
-                            fontFamily: 'Syne, Source Sans 3, sans-serif',
+                            fontFamily: displayFont,
                         }}
                     >
                         {initial}
@@ -65,15 +76,17 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
                 )}
                 <h3
                     className="mt-5 text-xl font-semibold leading-tight tracking-tight"
-                    style={{ fontFamily: 'Syne, Source Sans 3, sans-serif' }}
+                    style={{ fontFamily: displayFont }}
                 >
                     {props.appName}
                 </h3>
                 <p className="mt-2 max-w-[22ch] text-xs leading-relaxed text-white/80">
-                    {moduleDescription(view, props.description)}
+                    {moduleDescription(view, props.description, t)}
                 </p>
             </div>
-            <p className="text-[11px] text-white/70">Hosted authentication</p>
+            <p className="text-[11px] text-white/70">
+                {t('console.page.login_preview.hosted_auth')}
+            </p>
         </aside>
     );
 
@@ -114,7 +127,7 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
 
                 <h3
                     className="text-xl font-semibold tracking-tight"
-                    style={{ fontFamily: 'Syne, Source Sans 3, sans-serif' }}
+                    style={{ fontFamily: displayFont }}
                 >
                     {title}
                 </h3>
@@ -161,9 +174,15 @@ export function LoginBoxPreview(props: LoginPreviewProps) {
 
                 {view === 'login' && (
                     <p className="mt-3 text-[10px]" style={{ color: theme.faint }}>
-                        Password min {props.passwordPolicy.min_length}
-                        {props.passwordPolicy.require_mixed_case ? ' · mixed case' : ''}
-                        {props.securityPolicy.mfa_required ? ' · MFA required' : ''}
+                        {t('console.page.login_preview.password_min', {
+                            count: props.passwordPolicy.min_length,
+                        })}
+                        {props.passwordPolicy.require_mixed_case
+                            ? ` · ${t('console.page.login_preview.mixed_case')}`
+                            : ''}
+                        {props.securityPolicy.mfa_required
+                            ? ` · ${t('console.page.login_preview.mfa_required')}`
+                            : ''}
                     </p>
                 )}
             </div>

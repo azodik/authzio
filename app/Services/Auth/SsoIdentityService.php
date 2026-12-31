@@ -41,7 +41,6 @@ class SsoIdentityService
         return OrganizationSsoConnection::query()
             ->where('organization_id', $organization->id)
             ->where('enabled', true)
-            ->where('protocol', 'oidc')
             ->orderBy('name')
             ->get(['id', 'name', 'slug'])
             ->map(static fn (OrganizationSsoConnection $connection): array => [
@@ -50,6 +49,21 @@ class SsoIdentityService
                 'slug' => $connection->slug,
             ])
             ->all();
+    }
+
+    public function findConnectionForEmail(Organization $organization, string $email): ?OrganizationSsoConnection
+    {
+        $host = Str::lower((string) Str::after($email, '@'));
+        if ($host === '' || ! str_contains($email, '@')) {
+            return null;
+        }
+
+        return OrganizationSsoConnection::query()
+            ->where('organization_id', $organization->id)
+            ->where('enabled', true)
+            ->orderBy('name')
+            ->get()
+            ->first(fn (OrganizationSsoConnection $connection): bool => in_array($host, $connection->normalizedEmailDomains(), true));
     }
 
     /**
@@ -173,6 +187,7 @@ class SsoIdentityService
             ?: $socialUser->getNickname()
             ?: ($email ? Str::before($email, '@') : 'User');
         $avatar = $socialUser->getAvatar();
+        $mappedRoles = $this->mappedRoles($connection, $socialUser);
 
         if ($email !== null) {
             $this->assertEmailDomainAllowed($connection, $email);
@@ -209,7 +224,7 @@ class SsoIdentityService
                 'provider_email' => $email,
                 'email_verified' => $emailVerified,
                 'avatar_url' => $avatar,
-                'profile' => $socialUser->user,
+                'profile' => [...$socialUser->user, 'roles' => $mappedRoles],
                 'organization_id' => $organization->id,
             ]);
 
@@ -234,6 +249,12 @@ class SsoIdentityService
         $user = null;
         if (! str_ends_with($email, '@users.authzio.local')) {
             $user = User::query()->where('email', $email)->first();
+        }
+
+        if ($user === null && ! $connection->jit_enabled) {
+            throw ValidationException::withMessages([
+                'sso' => ['This account has not been provisioned for SSO access.'],
+            ]);
         }
 
         if ($user === null) {
@@ -270,7 +291,7 @@ class SsoIdentityService
             'provider_email' => str_ends_with($email, '@users.authzio.local') ? null : $email,
             'email_verified' => $emailVerified,
             'avatar_url' => $avatar,
-            'profile' => $socialUser->user,
+            'profile' => [...$socialUser->user, 'roles' => $mappedRoles],
         ]);
 
         return [
@@ -289,6 +310,29 @@ class SsoIdentityService
             'last_login_at' => now(),
             'last_login_ip' => request()->ip(),
         ]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function mappedRoles(OrganizationSsoConnection $connection, SocialiteUser $socialUser): array
+    {
+        $mappings = $connection->getAttribute('role_mappings');
+        if (! is_array($mappings) || $mappings === []) {
+            return [];
+        }
+
+        $groupsValue = $socialUser->user['groups'] ?? [];
+        $groups = is_array($groupsValue) ? $groupsValue : [$groupsValue];
+        $roles = [];
+
+        foreach ($groups as $group) {
+            if (is_string($group) && isset($mappings[$group]) && is_string($mappings[$group])) {
+                $roles[] = $mappings[$group];
+            }
+        }
+
+        return array_values(array_unique($roles));
     }
 
     private function assertEmailDomainAllowed(OrganizationSsoConnection $connection, string $email): void

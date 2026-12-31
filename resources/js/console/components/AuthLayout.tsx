@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { ChevronDown, Globe, KeyRound, Moon, ShieldCheck, Sun, Users } from 'lucide-react';
+import { Globe, KeyRound, Moon, ShieldCheck, Sun, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { setLocale, useI18n } from '@/hooks/useI18n';
 import { useIsDarkMode } from '@/hooks/useTheme';
+import { SearchableSelect } from './SearchableSelect';
 
 const brandFeatures = [
     { icon: ShieldCheck, labelKey: 'console.auth.brand_feature_oauth' },
@@ -53,27 +54,25 @@ function AuthControls() {
 
     return (
         <div className="absolute top-5 right-5 z-10 flex items-center gap-1">
-            <label className="relative inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-ink-soft/60 transition-colors hover:bg-fog hover:text-ink focus-within:ring-2 focus-within:ring-teal/40 focus-within:ring-offset-1 focus-within:ring-offset-paper">
-                <Globe className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                <span className="sr-only">{t('console.auth.select_language')}</span>
-                <select
-                    name="locale"
-                    value={locale}
-                    onChange={(event) => setLocale(event.target.value)}
-                    className="cursor-pointer appearance-none bg-transparent pr-4 text-xs font-medium text-ink outline-none"
-                >
-                    {Object.entries(localeLabels).map(([code, label]) => (
-                        <option key={code} value={code} className="bg-paper-elevated text-ink">
-                            {label}
-                        </option>
-                    ))}
-                </select>
-                <ChevronDown
-                    className="pointer-events-none absolute right-1 size-3.5"
+            <div className="flex items-center gap-0.5">
+                <Globe
+                    className="ml-1.5 size-4 text-ink-soft/60"
                     strokeWidth={1.75}
                     aria-hidden="true"
                 />
-            </label>
+                <SearchableSelect
+                    value={locale}
+                    onChange={setLocale}
+                    options={Object.entries(localeLabels).map(([code, label]) => ({
+                        value: code,
+                        label,
+                    }))}
+                    ariaLabel={t('console.auth.select_language')}
+                    size="sm"
+                    className="w-[6.75rem]"
+                    buttonClassName="h-9 border-transparent bg-transparent px-1.5 py-0 text-xs font-medium hover:bg-fog"
+                />
+            </div>
             <button
                 type="button"
                 onClick={() => applyThemeChoice(!isDark)}

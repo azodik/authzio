@@ -20,8 +20,9 @@
     ])
     <main class="main">
         <div class="form-wrap">
-            @include('auth.partials.locale-switcher')
             @include('auth.partials.hosted-mobile-brand')
+            @include('auth.partials.locale-switcher')
+            @include('auth.partials.hosted-app-context')
 
             <h1>{{ __('Forgot password') }}</h1>
             <p class="lede">{{ __('Enter your email and we’ll send a reset link if an account exists.') }}</p>
@@ -51,7 +52,9 @@
                 </div>
             @endif
         </div>
+        @include('auth.partials.hosted-auth-footer')
     </main>
 </div>
+@include('auth.partials.hosted-auth-scripts')
 </body>
 </html>

@@ -5,6 +5,8 @@ use App\Http\Controllers\ConsoleSocialController;
 use App\Http\Controllers\LoginPreviewController;
 use App\Http\Controllers\MarketingController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\System\HealthController;
+use App\Http\Controllers\System\MetricsController;
 use App\Models\Organization;
 use App\Support\E2e\E2eDodoSync;
 use App\Support\E2e\E2eQuotaAlerts;
@@ -16,12 +18,18 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/llms.txt', [SeoController::class, 'llms'])->name('llms');
 
+Route::get('/health', [HealthController::class, 'show'])->name('health');
+Route::get('/ready', [HealthController::class, 'ready'])->name('ready');
+Route::get('/metrics', MetricsController::class)->name('metrics');
+
 Route::get('/', [MarketingController::class, 'home'])->name('home');
 Route::get('/pricing', [MarketingController::class, 'pricing'])->name('pricing');
 Route::get('/demo', [MarketingController::class, 'demo'])->name('demo');
 Route::get('/privacy', [MarketingController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [MarketingController::class, 'terms'])->name('terms');
 Route::get('/cookies', [MarketingController::class, 'cookies'])->name('cookies');
+Route::get('/docs/search.json', [MarketingController::class, 'docsSearch'])->name('docs.search');
+
 Route::get('/docs/{page?}', [MarketingController::class, 'docs'])
     ->where('page', '(?!api$)[a-z0-9\-]+')
     ->name('docs');

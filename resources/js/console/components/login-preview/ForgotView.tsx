@@ -1,3 +1,4 @@
+import { useI18n } from '@/hooks/useI18n';
 import { PreviewField } from './PreviewFields';
 import type { PreviewTheme } from './types';
 
@@ -12,6 +13,7 @@ export function ForgotView({
     onSent: () => void;
     onBack: () => void;
 }) {
+    const { t } = useI18n();
     if (forgotSent) {
         return (
             <>
@@ -23,7 +25,7 @@ export function ForgotView({
                         color: theme.dark ? '#7ad9a8' : '#166534',
                     }}
                 >
-                    If an account exists for that email, we sent password reset instructions.
+                    {t('If an account exists for that email, we sent password reset instructions.')}
                 </p>
                 <button
                     type="button"
@@ -31,7 +33,7 @@ export function ForgotView({
                     className="mt-5 w-full rounded-[11px] py-2.5 text-sm font-bold text-white"
                     style={{ background: theme.primary }}
                 >
-                    Back to sign in
+                    {t('console.auth.back_sign_in')}
                 </button>
             </>
         );
@@ -40,7 +42,12 @@ export function ForgotView({
     return (
         <>
             <div className="mt-5 space-y-3">
-                <PreviewField label="Email" name="email" value="alex@example.com" theme={theme} />
+                <PreviewField
+                    label={t('console.common.email')}
+                    name="email"
+                    value="alex@example.com"
+                    theme={theme}
+                />
             </div>
             <button
                 type="button"
@@ -48,7 +55,7 @@ export function ForgotView({
                 className="mt-5 w-full rounded-[11px] py-2.5 text-sm font-bold text-white"
                 style={{ background: theme.primary }}
             >
-                Send reset link
+                {t('console.auth.send_reset')}
             </button>
             <p className="mt-4 text-sm">
                 <button
@@ -57,7 +64,7 @@ export function ForgotView({
                     className="font-semibold"
                     style={theme.linkStyle}
                 >
-                    Back to sign in
+                    {t('console.auth.back_sign_in')}
                 </button>
             </p>
         </>

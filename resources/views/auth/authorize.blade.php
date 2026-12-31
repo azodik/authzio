@@ -19,13 +19,17 @@
     $showPassword = $methods['password'] ?? true;
     $showOtp = $methods['email_otp'] ?? false;
     $showPasskey = $methods['passkey'] ?? false;
+    $showSignup = (bool) ($client->show_signup_link ?? false);
+    $signupActive = $showSignup && old('mode') === 'signup';
     $otpAwaitingCode = (bool) session('otp_sent')
         || old('mode') === 'email_otp_verify'
         || (is_string(session('authzio_otp_login_email')) && session('authzio_otp_login_email') !== '');
     // After sending a code, land on the email-code step in verify mode.
-    $defaultPanel = session('otp_sent') && $showOtp
-        ? 'otp'
-        : ($showPassword ? 'password' : ($showOtp ? 'otp' : 'passkey'));
+    $defaultPanel = $signupActive
+        ? 'signup'
+        : (session('otp_sent') && $showOtp
+            ? 'otp'
+            : ($showPassword ? 'password' : ($showOtp ? 'otp' : 'passkey')));
     $methodCount = (int) $showPassword + (int) $showOtp + (int) $showPasskey;
     $otpEmailValue = old('email', session('authzio_otp_login_email'));
 @endphp
@@ -34,8 +38,9 @@
 
     <main class="main">
         <div class="form-wrap">
-            @include('auth.partials.locale-switcher')
             @include('auth.partials.hosted-mobile-brand')
+            @include('auth.partials.locale-switcher')
+            @include('auth.partials.hosted-app-context')
 
             <h1>{{ $client->login_headline ?: __('Sign in') }}</h1>
             <p class="lede">{{ $client->login_description ?: __('Continue to :app', ['app' => $client->name]) }}</p>
@@ -59,7 +64,7 @@
                     @endforeach
                     @foreach ($socialProviders as $provider)
                         <a class="ghost" href="{{ url('/oauth/social/'.$provider['provider'].'/redirect').'?'.http_build_query($q) }}">
-                            {{ __('Continue with :provider', ['provider' => $provider['label']]) }}
+                            @include('auth.partials.social-icon', ['provider' => $provider]){{ __('Continue with :provider', ['provider' => $provider['label']]) }}
                         </a>
                     @endforeach
                 </div>
@@ -71,13 +76,13 @@
             @if ($methodCount > 1)
                 <div class="methods" role="tablist" aria-label="{{ __('Sign-in methods') }}">
                     @if ($showPassword)
-                        <button type="button" class="{{ $defaultPanel === 'password' ? 'active' : '' }}" data-tab="password" role="tab" aria-selected="{{ $defaultPanel === 'password' ? 'true' : 'false' }}">{{ __('Password') }}</button>
+                        <button type="button" class="{{ $defaultPanel === 'password' ? 'active' : '' }}" data-tab="password" role="tab" aria-selected="{{ $defaultPanel === 'password' ? 'true' : 'false' }}"><svg class="method-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg>{{ __('Password') }}</button>
                     @endif
                     @if ($showOtp)
-                        <button type="button" class="{{ $defaultPanel === 'otp' ? 'active' : '' }}" data-tab="otp" role="tab" aria-selected="{{ $defaultPanel === 'otp' ? 'true' : 'false' }}">{{ __('Email code') }}</button>
+                        <button type="button" class="{{ $defaultPanel === 'otp' ? 'active' : '' }}" data-tab="otp" role="tab" aria-selected="{{ $defaultPanel === 'otp' ? 'true' : 'false' }}"><svg class="method-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"></rect><path d="M4 7l8 6 8-6"></path></svg>{{ __('Email code') }}</button>
                     @endif
                     @if ($showPasskey)
-                        <button type="button" class="{{ $defaultPanel === 'passkey' ? 'active' : '' }}" data-tab="passkey" role="tab" aria-selected="{{ $defaultPanel === 'passkey' ? 'true' : 'false' }}">{{ __('Passkey') }}</button>
+                        <button type="button" class="{{ $defaultPanel === 'passkey' ? 'active' : '' }}" data-tab="passkey" role="tab" aria-selected="{{ $defaultPanel === 'passkey' ? 'true' : 'false' }}"><svg class="method-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="3.5"></circle><path d="M12.5 12h7M17 12v3M15 12v2"></path></svg>{{ __('Passkey') }}</button>
                     @endif
                 </div>
             @endif
@@ -105,6 +110,32 @@
                     @endif
                     @include('auth.partials.legal', ['client' => $client])
                     <button class="primary" type="submit">{{ $client->login_button_label ?: __('Continue') }}</button>
+                </form>
+            </div>
+            @endif
+
+            @if ($showSignup)
+            <div class="step {{ $defaultPanel === 'signup' ? 'active' : '' }}" data-panel="signup">
+                <form method="post" action="{{ url('/oauth/authorize') }}">
+                    @csrf
+                    @foreach ($q as $key => $value)
+                        @if (is_scalar($value))
+                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                        @endif
+                    @endforeach
+                    <input type="hidden" name="mode" value="signup">
+                    <label class="field">{{ __('Name') }}
+                        <input type="text" name="name" value="{{ old('name') }}" required autocomplete="name" placeholder="Ada Lovelace">
+                    </label>
+                    <label class="field">{{ __('Email') }}
+                        <input type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="you@company.com">
+                    </label>
+                    <label class="field">{{ __('Password') }}
+                        <input type="password" name="password" required autocomplete="new-password">
+                    </label>
+                    @include('auth.partials.legal', ['client' => $client])
+                    <button class="primary" type="submit">{{ __('Create account') }}</button>
+                    <p class="meta" style="margin-top:12px">{{ __('Already have an account?') }} <button type="button" class="text-link" id="hide-signup">{{ __('Sign in') }}</button></p>
                 </form>
             </div>
             @endif
@@ -178,19 +209,37 @@
             @endif
 
             <div class="footer">
-                @if ($client->show_signup_link)
-                    <p class="meta">{{ __('Need an account?') }} <a href="#">{{ __('Sign up') }}</a></p>
+                @if ($showSignup)
+                    <p class="meta">{{ __('Need an account?') }} <button type="button" class="text-link" id="show-signup-link">{{ __('Sign up') }}</button></p>
                 @endif
                 @if (count($scopes) > 0)
                     <p class="fine">{{ __('This app is requesting:') }} {{ implode(', ', $scopes) }}</p>
                 @endif
             </div>
         </div>
+        @include('auth.partials.hosted-auth-footer')
     </main>
 </div>
 
 <script>
 (() => {
+    const signupPanel = document.querySelector('[data-panel="signup"]');
+    document.getElementById('show-signup-link')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        document.querySelectorAll('[data-panel]').forEach((panel) => panel.classList.remove('active'));
+        document.querySelectorAll('[data-tab]').forEach((tab) => {
+            tab.classList.remove('active');
+            tab.setAttribute('aria-selected', 'false');
+        });
+        signupPanel?.classList.add('active');
+    });
+    document.getElementById('hide-signup')?.addEventListener('click', () => {
+        signupPanel?.classList.remove('active');
+        const loginPanel = document.querySelector('[data-panel]:not([data-panel="signup"])');
+        loginPanel?.classList.add('active');
+        document.querySelector('[data-tab]')?.classList.add('active');
+    });
+
     document.querySelectorAll('[data-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('[data-tab]').forEach((b) => {
@@ -296,5 +345,6 @@
     });
 })();
 </script>
+@include('auth.partials.hosted-auth-scripts')
 </body>
 </html>

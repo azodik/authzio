@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react';
+import { SearchableSelect } from '@/components/SearchableSelect';
 import { useI18n } from '@/hooks/useI18n';
 import { btnPrimaryClass, cardClass, cx, inputClass } from '@/lib/ui';
 import type { Role } from '@/types';
@@ -39,24 +40,18 @@ export function InviteForm({ roles, pending, onInvite }: Props) {
                     className={cx(inputClass, 'w-full px-3 py-2.5')}
                 />
             </label>
-            <label className="text-sm">
+            <div className="text-sm">
                 <span className="mb-1.5 block font-medium text-ink">
                     {t('console.common.role')}
                 </span>
-                <select
+                <SearchableSelect
                     name="roleId"
-                    required
                     value={roleId}
-                    onChange={(event) => setRoleId(event.target.value)}
-                    className={cx(inputClass, 'w-full px-3 py-2.5')}
-                >
-                    {roles.map((role) => (
-                        <option key={role.id} value={role.id}>
-                            {role.name}
-                        </option>
-                    ))}
-                </select>
-            </label>
+                    onChange={setRoleId}
+                    options={roles.map((role) => ({ value: role.id, label: role.name }))}
+                    ariaLabel={t('console.common.role')}
+                />
+            </div>
             <div className="flex items-end">
                 <button
                     type="submit"

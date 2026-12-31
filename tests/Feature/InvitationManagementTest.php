@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\OrganizationInvitation;
+use App\Models\OrganizationMember;
+use App\Models\Role;
 use App\Models\User;
 use App\Services\Mail\TransactionalMailer;
 use App\Services\OrganizationService;
@@ -321,5 +323,44 @@ class InvitationManagementTest extends TestCase
         $this->actingAs($invitee)
             ->patchJson("/api/v1/invitations/{$acceptedToken}", ['status' => 'accepted'])
             ->assertStatus(422);
+    }
+
+    #[Test]
+    public function owner_can_update_member_role_and_remove_member(): void
+    {
+        [$owner, $organization] = $this->createOwnerWithOrganization('Members Coverage');
+        $memberRole = $organization->roles()->where('slug', 'member')->firstOrFail();
+        $customRole = Role::query()->create([
+            'organization_id' => $organization->id,
+            'name' => 'Support',
+            'slug' => 'support',
+            'is_system' => false,
+            'is_owner' => false,
+        ]);
+
+        $memberUser = User::factory()->create(['email' => 'support@example.com']);
+        $member = OrganizationMember::query()->create([
+            'organization_id' => $organization->id,
+            'user_id' => $memberUser->id,
+            'role_id' => $memberRole->id,
+            'status' => 'active',
+            'joined_at' => now(),
+        ]);
+
+        $this->actingAs($owner)
+            ->patchJson("/api/v1/organizations/{$organization->id}/members/{$member->id}", [
+                'role_id' => $customRole->id,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.role.id', $customRole->id);
+
+        $this->assertSame($customRole->id, $member->fresh()->role_id);
+
+        $this->actingAs($owner)
+            ->deleteJson("/api/v1/organizations/{$organization->id}/members/{$member->id}")
+            ->assertOk()
+            ->assertJsonPath('message', 'Member removed.');
+
+        $this->assertDatabaseMissing('organization_members', ['id' => $member->id]);
     }
 }

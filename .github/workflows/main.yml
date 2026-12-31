@@ -24,20 +24,20 @@ jobs:
       APP_ENV: testing
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@2.41.0
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: mbstring, pdo_sqlite, sqlite3, pcntl, bcmath
           coverage: none
           tools: composer:v2
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
           cache: npm
 
       - name: Install Composer dependencies
@@ -90,7 +90,7 @@ jobs:
       version: ${{ steps.tag.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 2
           token: ${{ secrets.GITHUB_TOKEN }}

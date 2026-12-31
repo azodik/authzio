@@ -24,7 +24,7 @@ export function LinkedAccountsSection() {
             toastSuccess(response.message);
             void queryClient.invalidateQueries({ queryKey: ['auth', 'linked-accounts'] });
         },
-        onError: (error) => toastError(error, 'Unable to unlink account.'),
+        onError: (error) => toastError(error, t('console.page.settings.unlink_failed')),
     });
 
     const data = linkedAccountsQuery.data;

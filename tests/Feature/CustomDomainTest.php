@@ -64,10 +64,11 @@ class CustomDomainTest extends TestCase
         $this->assertNotEmpty($create['verification_token']);
         $this->assertNull($create['verified_at']);
         $this->assertIsArray($create['dns_records']);
+        $expectedCname = $organization->subdomain.'.authzio.test';
         $this->assertTrue(
             collect($create['dns_records'])->contains(
                 fn (array $record): bool => ($record['type'] ?? '') === 'CNAME'
-                    && ($record['value'] ?? '') === 'customers.authzio.com',
+                    && ($record['value'] ?? '') === $expectedCname,
             ),
         );
 
@@ -88,6 +89,48 @@ class CustomDomainTest extends TestCase
 
         $this->assertNotNull(
             OrganizationDomain::query()->findOrFail($domainId)->verified_at,
+        );
+        $this->assertTrue((bool) OrganizationDomain::query()->findOrFail($domainId)->is_primary);
+        $this->assertSame('auth.example.com', $organization->fresh()?->primary_domain);
+
+        $discovery = $this->get('http://auth.example.com/.well-known/openid-configuration')->assertOk();
+        $this->assertSame(
+            'auth.example.com',
+            parse_url((string) $discovery->json('issuer'), PHP_URL_HOST),
+        );
+    }
+
+    #[Test]
+    public function duplicate_custom_domain_is_rejected_with_validation_error(): void
+    {
+        [$user, $organization] = $this->createOwnerWithOrganization();
+        $starter = $this->plan('starter');
+        OrganizationSubscription::query()->where('organization_id', $organization->id)->update([
+            'billing_plan_id' => $starter->id,
+            'status' => SubscriptionStatus::Active,
+        ]);
+
+        $this->actingAs($user)
+            ->postJson("/api/v1/organizations/{$organization->id}/domains", [
+                'organization_id' => $organization->id,
+                'host' => 'duplicate.example.com',
+            ])
+            ->assertCreated();
+
+        $this->actingAs($user)
+            ->postJson("/api/v1/organizations/{$organization->id}/domains", [
+                'organization_id' => $organization->id,
+                'host' => 'duplicate.example.com',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['host']);
+
+        $this->assertSame(
+            1,
+            OrganizationDomain::query()
+                ->where('organization_id', $organization->id)
+                ->where('host', 'duplicate.example.com')
+                ->count(),
         );
     }
 
@@ -289,5 +332,13 @@ class CustomDomainTest extends TestCase
             ->assertOk();
 
         $this->assertDatabaseMissing('organization_domains', ['id' => $domainId]);
+        $this->assertSame(
+            $organization->subdomain.'.authzio.test',
+            $organization->fresh()?->primary_domain,
+        );
+        $this->assertTrue((bool) OrganizationDomain::query()
+            ->where('organization_id', $organization->id)
+            ->where('type', 'subdomain')
+            ->value('is_primary'));
     }
 }

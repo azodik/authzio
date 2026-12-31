@@ -94,7 +94,7 @@ export function MembersPage() {
                         <button
                             type="button"
                             onClick={() => setShowInvite((value) => !value)}
-                            className="inline-flex items-center gap-2 rounded-lg bg-teal px-3.5 py-2 text-sm font-medium text-paper shadow-sm transition-colors hover:bg-teal-bright focus-visible:ring-2 focus-visible:ring-teal/40 focus-visible:ring-offset-1 focus-visible:ring-offset-paper focus-visible:outline-none"
+                            className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-teal/40 focus-visible:ring-offset-1 focus-visible:ring-offset-paper focus-visible:outline-none"
                         >
                             <Plus className="size-4" strokeWidth={1.75} />
                             {t('console.common.invite')}
@@ -105,7 +105,7 @@ export function MembersPage() {
 
             {membersQuery.error !== null && (
                 <p className="mb-4 text-sm text-danger" role="alert">
-                    Failed to load members.
+                    {t('console.page.members.load_failed')}
                 </p>
             )}
             {showInvite && canInvite && (

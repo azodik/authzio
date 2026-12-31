@@ -89,6 +89,9 @@ export type ApplicationTypeOption = {
 export type LoginLayout = 'centered' | 'form_right' | 'form_left';
 export type LoginTheme = 'light' | 'dark';
 
+export type LoginThemePreset =
+    'azodik' | 'midnight' | 'ocean' | 'forest' | 'sunset' | 'rose' | 'mono';
+
 export type OAuthClient = {
     id: string;
     name: string;
@@ -97,6 +100,7 @@ export type OAuthClient = {
     logo_url: string | null;
     primary_color: string;
     background_color: string;
+    login_background_image_url?: string | null;
     login_headline: string | null;
     login_description: string | null;
     login_button_label: string;
@@ -104,8 +108,10 @@ export type OAuthClient = {
     show_forgot_password_link?: boolean;
     default_locale?: string;
     allow_locale_switch?: boolean;
+    allow_theme_switch?: boolean;
     login_layout?: LoginLayout;
     login_theme?: LoginTheme;
+    login_theme_preset?: LoginThemePreset;
     login_theme_tokens?: Record<string, LoginThemeTokenValue> | null;
     password_policy: PasswordPolicy | null;
     security_policy: SecurityPolicy | null;
@@ -114,6 +120,8 @@ export type OAuthClient = {
     privacy_url: string | null;
     require_legal_accept: boolean;
     redirect_uris: string[];
+    post_logout_redirect_uris?: string[] | null;
+    require_consent?: boolean;
     grant_types: string[];
     is_confidential: boolean;
     is_first_party: boolean;
@@ -453,4 +461,90 @@ export type EmailUsageSnapshot = {
     daily_limit: number | null;
     monthly_limit: number | null;
     can_send: boolean;
+};
+
+export type UsageSummary = {
+    period: {
+        month: string;
+        start: string;
+        end: string;
+        days: number;
+    };
+    plan: {
+        slug: string;
+        name: string;
+        application_limit: number | null;
+        email_daily_limit: number | null;
+        email_monthly_limit: number | null;
+    };
+    usage: {
+        mau: number;
+        authentications: number;
+        users_created: number;
+        tokens_issued: number;
+        api_requests: number;
+        billable_api_requests: number;
+        error_requests: number;
+        error_rate: number;
+        average_latency_ms: number;
+    };
+    daily: {
+        date: string;
+        active_users: number;
+        authentications: number;
+        api_requests: number;
+        api_errors: number;
+    }[];
+    top_applications: {
+        id: string;
+        name: string;
+        requests: number;
+    }[];
+    top_endpoints: {
+        method: string;
+        endpoint: string;
+        requests: number;
+        errors: number;
+        average_latency_ms: number;
+    }[];
+};
+
+export type ApiRequestTrace = {
+    id: string;
+    request_id: string | null;
+    method: string;
+    path: string;
+    route: string | null;
+    status_code: number;
+    billable: boolean;
+    latency_ms: number;
+    response_bytes: number;
+    application: {
+        id: string;
+        name: string;
+    } | null;
+    api_key_id: number | null;
+    user: {
+        id: number;
+        uuid: string;
+        name: string;
+        email: string;
+    } | null;
+    ip_address: string | null;
+    user_agent: string | null;
+    occurred_at: string | null;
+};
+
+export type PaginatedMeta = {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+};
+
+export type ApiRequestTraceResponse = {
+    data: ApiRequestTrace[];
+    meta: PaginatedMeta;
 };

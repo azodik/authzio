@@ -41,17 +41,26 @@ class HostedLoginPresentationTest extends TestCase
             ->putJson("/api/v1/organizations/{$organization->id}/applications/{$client->id}", [
                 'login_layout' => 'centered',
                 'login_theme' => 'dark',
+                'login_theme_preset' => 'ocean',
+                'login_background_image_url' => 'https://cdn.example.com/login-bg.jpg',
                 'default_locale' => 'fr',
                 'allow_locale_switch' => true,
+                'allow_theme_switch' => false,
             ])
             ->assertOk()
             ->assertJsonPath('data.login_layout', 'centered')
             ->assertJsonPath('data.login_theme', 'dark')
-            ->assertJsonPath('data.default_locale', 'fr');
+            ->assertJsonPath('data.login_theme_preset', 'ocean')
+            ->assertJsonPath('data.login_background_image_url', 'https://cdn.example.com/login-bg.jpg')
+            ->assertJsonPath('data.default_locale', 'fr')
+            ->assertJsonPath('data.allow_theme_switch', false);
 
         $client->refresh();
         $this->assertSame('centered', $client->login_layout);
         $this->assertSame('dark', $client->login_theme);
+        $this->assertSame('ocean', $client->login_theme_preset);
+        $this->assertSame('https://cdn.example.com/login-bg.jpg', $client->login_background_image_url);
+        $this->assertFalse($client->allow_theme_switch);
     }
 
     #[Test]
@@ -72,9 +81,10 @@ class HostedLoginPresentationTest extends TestCase
             ->putJson("/api/v1/organizations/{$organization->id}/applications/{$client->id}", [
                 'login_layout' => 'sideways',
                 'login_theme' => 'neon',
+                'login_theme_preset' => 'neon',
             ])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['login_layout', 'login_theme']);
+            ->assertJsonValidationErrors(['login_layout', 'login_theme', 'login_theme_preset']);
     }
 
     #[Test]
@@ -90,8 +100,10 @@ class HostedLoginPresentationTest extends TestCase
             'is_confidential' => false,
             'login_layout' => 'form_left',
             'login_theme' => 'dark',
+            'login_theme_preset' => 'ocean',
             'default_locale' => 'de',
             'allow_locale_switch' => true,
+            'allow_theme_switch' => true,
             'login_methods' => [
                 'password' => true,
                 'google' => false,
@@ -120,8 +132,10 @@ class HostedLoginPresentationTest extends TestCase
             ->assertOk()
             ->assertSee('layout--form-left', false)
             ->assertSee('theme-dark', false)
+            ->assertSee('theme-preset-ocean', false)
             ->assertSee('lang="fr"', false)
-            ->assertSee('id="hosted-locale"', false);
+            ->assertSee('id="hosted-locale"', false)
+            ->assertSee('data-theme-switch', false);
     }
 
     #[Test]

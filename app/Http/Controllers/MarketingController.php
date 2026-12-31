@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BillingPlan;
 use App\Support\MarketingContent;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class MarketingController extends Controller
@@ -62,12 +66,13 @@ class MarketingController extends Controller
                         'codeRepository' => config('marketing.github'),
                         'license' => 'https://opensource.org/licenses/MIT',
                         'image' => $base.config('marketing.og_image'),
-                        'screenshot' => $base.'/images/demo/console-tour-light.gif',
+                        'screenshot' => $base.'/images/screenshots/console-overview.png',
                         'featureList' => [
                             'OAuth 2.1 and OpenID Connect',
-                            'Hosted login and email authentication',
-                            'Passkeys and MFA',
-                            'Organizations and RBAC',
+                            'Hosted login, passkeys, and MFA',
+                            'Enterprise SSO and organization RBAC',
+                            'API request tracing and usage billing',
+                            'End-user lifecycle automation',
                             'Self-host or managed Authzio Cloud',
                         ],
                         'keywords' => implode(', ', config('marketing.keywords', [])),
@@ -136,6 +141,7 @@ class MarketingController extends Controller
         $base = rtrim((string) config('marketing.url'), '/');
 
         return view('marketing.pricing', [
+            'plans' => $this->pricingPlans(),
             'productSchema' => [
                 '@context' => 'https://schema.org',
                 '@type' => 'Product',
@@ -187,6 +193,104 @@ class MarketingController extends Controller
         ]);
     }
 
+    /**
+     * @return list<array{slug: string, name: string, description: string, price: string, suffix: string, mau_limit: int, features: list<string>, is_self_serve: bool, popular: bool}>
+     */
+    private function pricingPlans(): array
+    {
+        try {
+            $plans = BillingPlan::query()
+                ->where('is_public', true)
+                ->orderBy('sort_order')
+                ->get();
+        } catch (\Throwable) {
+            $plans = collect();
+        }
+
+        if ($plans->isEmpty()) {
+            return [
+                [
+                    'slug' => 'free',
+                    'name' => 'Free',
+                    'description' => 'For evaluation and small projects.',
+                    'price' => '$0',
+                    'suffix' => '',
+                    'mau_limit' => 1_000,
+                    'features' => ['1,000 MAU', '1 application', 'Managed OIDC JWKS (auto-generated)', 'Authzio subdomain only'],
+                    'is_self_serve' => true,
+                    'popular' => false,
+                ],
+                [
+                    'slug' => 'starter',
+                    'name' => 'Starter',
+                    'description' => 'Ship production login with custom domains and branded email.',
+                    'price' => '$5',
+                    'suffix' => '/mo',
+                    'mau_limit' => 5_000,
+                    'features' => ['5,000 MAU', '5 applications', 'Custom domains', 'Email customization + BYO email'],
+                    'is_self_serve' => true,
+                    'popular' => false,
+                ],
+                [
+                    'slug' => 'growth',
+                    'name' => 'Growth',
+                    'description' => 'Higher MAU ceilings and enterprise OIDC SSO for multi-product teams.',
+                    'price' => '$20',
+                    'suffix' => '/mo',
+                    'mau_limit' => 50_000,
+                    'features' => ['50,000 MAU', 'Unlimited applications', 'Everything in Starter', 'Usage analytics', 'OIDC enterprise SSO'],
+                    'is_self_serve' => true,
+                    'popular' => true,
+                ],
+                [
+                    'slug' => 'scale',
+                    'name' => 'Scale',
+                    'description' => 'Large tenants with custom signing keys and onboarding.',
+                    'price' => '$99',
+                    'suffix' => '/mo',
+                    'mau_limit' => 250_000,
+                    'features' => ['250,000 MAU', 'Everything in Growth', 'Import custom JWKS / signing keys', 'Dedicated onboarding', 'SLA options'],
+                    'is_self_serve' => true,
+                    'popular' => false,
+                ],
+                [
+                    'slug' => 'enterprise',
+                    'name' => 'Enterprise',
+                    'description' => 'Custom MAU, contracts, and support.',
+                    'price' => 'Custom',
+                    'suffix' => '',
+                    'mau_limit' => 1_000_000,
+                    'features' => ['Custom MAU', 'Bring-your-own JWKS', 'SAML / OIDC federation', 'Contact sales'],
+                    'is_self_serve' => false,
+                    'popular' => false,
+                ],
+            ];
+        }
+
+        $result = [];
+        foreach ($plans as $plan) {
+            $dollars = $plan->price_cents_monthly / 100;
+            $amount = number_format($dollars, 2, '.', '');
+            $amount = rtrim(rtrim($amount, '0'), '.');
+            $custom = $plan->slug === 'enterprise' || ! $plan->is_self_serve;
+            $features = is_array($plan->features) ? $plan->features : [];
+
+            $result[] = [
+                'slug' => $plan->slug,
+                'name' => $plan->name,
+                'description' => (string) $plan->description,
+                'price' => $custom ? 'Custom' : '$'.$amount,
+                'suffix' => $custom || $plan->price_cents_monthly === 0 ? '' : '/mo',
+                'mau_limit' => (int) $plan->mau_limit,
+                'features' => array_values(array_filter($features, 'is_string')),
+                'is_self_serve' => (bool) $plan->is_self_serve,
+                'popular' => $plan->slug === 'growth',
+            ];
+        }
+
+        return $result;
+    }
+
     public function demo(): View
     {
         return view('marketing.demo', [
@@ -226,6 +330,89 @@ class MarketingController extends Controller
             'legalCanonical' => route($slug),
             'legalUpdated' => 'July 29, 2026',
         ]);
+    }
+
+    public function docsSearch(Request $request): JsonResponse
+    {
+        $query = trim((string) $request->query('q', ''));
+        if (mb_strlen($query) < 2) {
+            return response()->json(['query' => $query, 'results' => []]);
+        }
+
+        $terms = array_values(array_filter(
+            preg_split('/\s+/', mb_strtolower($query)) ?: [],
+            static fn (string $term): bool => $term !== '',
+        ));
+        $nav = MarketingContent::docsNav();
+        $seo = MarketingContent::docsSeo();
+        $results = [];
+
+        foreach ($nav as $item) {
+            $slug = $item['slug'];
+            $title = $item['title'];
+            $description = $seo[$slug]['description'] ?? '';
+            $body = '';
+            $viewPath = resource_path('views/marketing/docs/'.($slug === 'index' ? 'index' : $slug).'.blade.php');
+
+            if (is_file($viewPath)) {
+                $body = $this->plainDocText((string) file_get_contents($viewPath));
+            }
+
+            $titleLower = mb_strtolower($title.' '.$item['group']);
+            $bodyLower = mb_strtolower($description.' '.$body);
+            $score = 0;
+            $allMatched = true;
+
+            foreach ($terms as $term) {
+                $titleHits = substr_count($titleLower, $term);
+                $bodyHits = substr_count($bodyLower, $term);
+                if ($titleHits === 0 && $bodyHits === 0) {
+                    $allMatched = false;
+                    break;
+                }
+                $score += $titleHits * 8 + min($bodyHits, 5);
+            }
+
+            if (! $allMatched) {
+                continue;
+            }
+
+            $snippetSource = $description !== '' ? $description : $body;
+            $results[] = [
+                'slug' => $slug,
+                'title' => $title,
+                'group' => $item['group'],
+                'description' => $description,
+                'snippet' => Str::limit($snippetSource, 150),
+                'url' => $slug === 'index' ? route('docs') : route('docs', ['page' => $slug]),
+                'score' => $score,
+            ];
+        }
+
+        usort($results, static fn (array $a, array $b): int => $b['score'] <=> $a['score']);
+        $results = array_map(
+            static function (array $result): array {
+                unset($result['score']);
+
+                return $result;
+            },
+            array_slice($results, 0, 8),
+        );
+
+        return response()->json([
+            'query' => $query,
+            'results' => $results,
+        ])->header('Cache-Control', 'public, max-age=60');
+    }
+
+    private function plainDocText(string $source): string
+    {
+        $text = preg_replace('/@[a-zA-Z]+[^\n]*/', ' ', $source) ?? '';
+        $text = preg_replace('/\{\{.*?\}\}/s', ' ', $text) ?? '';
+        $text = strip_tags($text);
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace('/\s+/', ' ', $text) ?? '');
     }
 
     public function docs(?string $page = null): View

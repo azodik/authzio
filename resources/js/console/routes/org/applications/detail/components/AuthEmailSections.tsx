@@ -12,7 +12,7 @@ import type {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="rounded-xl border border-mist bg-paper-elevated p-6 shadow-card">
+        <section className="rounded-2xl border border-mist bg-paper-elevated p-6 shadow-card">
             <h2 className="font-display text-lg font-semibold">{title}</h2>
             <div className="mt-5 space-y-4">{children}</div>
         </section>
@@ -28,22 +28,26 @@ export function AuthSection({
     setDraft: SetApplicationDraft;
     socialPath: string;
 }) {
+    const { t } = useI18n();
     const methods = [
-        ['password', 'Email & password'],
-        ['passkey', 'Passkeys (WebAuthn)'],
-        ['email_otp', 'Email one-time code'],
+        ['password', 'console.page.app_auth.method_password'],
+        ['passkey', 'console.page.app_auth.method_passkey'],
+        ['email_otp', 'console.page.app_auth.method_email_otp'],
     ] as const;
     const profile = [
-        'sync_profile',
-        'require_verified_email',
-        'allow_unverified_email_with_otp',
+        ['sync_profile', 'console.page.app_auth.option_sync_profile'],
+        ['require_verified_email', 'console.page.app_auth.option_require_verified_email'],
+        [
+            'allow_unverified_email_with_otp',
+            'console.page.app_auth.option_allow_unverified_email_with_otp',
+        ],
     ] as const;
     return (
-        <Section title="Login methods">
+        <Section title={t('console.page.app_auth.login_methods')}>
             <p className="text-sm text-ink-soft/65">
-                Configure OAuth credentials under{' '}
+                {t('console.page.app_auth.configure_oauth_prefix')}{' '}
                 <Link to={socialPath} className="text-teal">
-                    Social providers
+                    {t('console.page.social.title')}
                 </Link>
                 .
             </p>
@@ -66,10 +70,10 @@ export function AuthSection({
                             })
                         }
                     />
-                    {label}
+                    {methods.some(([methodKey]) => methodKey === key) ? t(label) : label}
                 </label>
             ))}
-            {profile.map((key) => (
+            {profile.map(([key, labelKey]) => (
                 <label key={key} className="flex gap-2 text-sm">
                     <input
                         name={key}
@@ -85,7 +89,7 @@ export function AuthSection({
                             })
                         }
                     />
-                    {key.replaceAll('_', ' ')}
+                    {t(labelKey)}
                 </label>
             ))}
         </Section>
@@ -106,7 +110,7 @@ export function EmailSection({
     const { t } = useI18n();
     const selected = templates.find((template) => template.id === selectedId);
     return (
-        <Section title="Email template preview">
+        <Section title={t('console.page.app_email.preview_title')}>
             <div className="flex flex-wrap gap-2">
                 {templates.map((template) => (
                     <button
@@ -130,7 +134,7 @@ export function EmailSection({
                 />
             )}
             <Link to={emailPath} className="text-sm text-teal">
-                Open email templates →
+                {t('console.page.app_email.open_templates')}
             </Link>
         </Section>
     );

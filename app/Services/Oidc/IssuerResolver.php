@@ -72,7 +72,11 @@ class IssuerResolver
      *     revocation_endpoint: string,
      *     introspection_endpoint: string,
      *     jwks_uri: string,
-     *     end_session_endpoint?: string
+     *     end_session_endpoint?: string,
+     *     par_endpoint: string,
+     *     device_authorization_endpoint: string,
+     *     registration_endpoint: string,
+     *     check_session_iframe: string
      * }
      */
     public function endpoints(Organization $organization): array
@@ -88,6 +92,10 @@ class IssuerResolver
             'introspection_endpoint' => $issuer.'/api/oauth/introspect',
             'jwks_uri' => $issuer.'/.well-known/jwks.json',
             'end_session_endpoint' => $issuer.'/oauth/logout',
+            'par_endpoint' => $issuer.'/api/oauth/par',
+            'device_authorization_endpoint' => $issuer.'/api/oauth/device/authorize',
+            'registration_endpoint' => $issuer.'/api/oauth/register',
+            'check_session_iframe' => $issuer.'/oauth/check-session',
         ];
     }
 }

@@ -64,15 +64,10 @@
             MAU = unique users with a qualifying auth event in the calendar month, deduped per user per day.
         </p>
 
-        <div class="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            @foreach ([
-                ['name' => 'Free', 'price' => '$0', 'note' => '1,000 MAU'],
-                ['name' => 'Starter', 'price' => '$5', 'suffix' => '/mo', 'note' => '5,000 MAU'],
-                ['name' => 'Growth', 'price' => '$20', 'suffix' => '/mo', 'note' => '50,000 MAU', 'popular' => true],
-                ['name' => 'Scale', 'price' => '$99', 'suffix' => '/mo', 'note' => '250,000 MAU'],
-            ] as $plan)
+        <div class="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            @foreach ($plans as $plan)
                 <article @class([
-                    'relative rounded-2xl border p-6 transition hover:-translate-y-0.5',
+                    'relative flex flex-col rounded-2xl border p-6 transition hover:-translate-y-0.5',
                     'border-mist bg-paper-elevated shadow-card hover:shadow-pop' => empty($plan['popular']),
                     'border-teal/40 bg-paper-elevated shadow-pop ring-2 ring-teal' => ! empty($plan['popular']),
                 ])>
@@ -83,9 +78,35 @@
                     @endif
                     <h3 class="font-display text-lg font-semibold text-ink">{{ $plan['name'] }}</h3>
                     <p class="mt-3 font-display text-3xl font-bold tracking-tight text-ink">
-                        {{ $plan['price'] }}@isset($plan['suffix'])<span class="text-base font-normal text-ink-soft/50">{{ $plan['suffix'] }}</span>@endisset
+                        {{ $plan['price'] }}@if ($plan['suffix'] !== '')<span class="text-base font-normal text-ink-soft/50">{{ $plan['suffix'] }}</span>@endif
                     </p>
-                    <p class="mt-2 text-sm text-ink-soft/55">{{ $plan['note'] }}</p>
+                    <p class="mt-2 text-sm font-medium text-ink-soft/60">{{ number_format($plan['mau_limit']) }} MAU</p>
+                    <p class="mt-3 text-sm leading-relaxed text-ink-soft/70">{{ $plan['description'] }}</p>
+                    <ul class="mt-5 space-y-2 text-sm text-ink-soft/80">
+                        @foreach ($plan['features'] as $feature)
+                            <li class="flex gap-2">
+                                <svg class="mt-0.5 size-4 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4.5 4.5L19 7"/>
+                                </svg>
+                                <span>{{ $feature }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <div class="mt-auto pt-6">
+                        @if ($plan['is_self_serve'])
+                            <a href="{{ route('console') }}" @class([
+                                'inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors',
+                                'bg-teal text-paper hover:bg-teal-bright' => ! empty($plan['popular']),
+                                'border border-mist bg-paper text-ink hover:bg-fog' => empty($plan['popular']),
+                            ])>
+                                Get started
+                            </a>
+                        @else
+                            <a href="https://azodik.com" class="inline-flex w-full items-center justify-center rounded-lg border border-mist bg-paper px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-fog" rel="noopener">
+                                Contact sales
+                            </a>
+                        @endif
+                    </div>
                 </article>
             @endforeach
         </div>

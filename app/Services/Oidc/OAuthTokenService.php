@@ -6,11 +6,13 @@ use App\Enums\UsageEventType;
 use App\Models\OAuthAccessToken;
 use App\Models\OAuthAuthCode;
 use App\Models\OAuthClient;
+use App\Models\OAuthDeviceCode;
 use App\Models\OAuthRefreshToken;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\Billing\UsageTracker;
 use App\Services\Users\ApplicationUserTracker;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -35,6 +37,8 @@ class OAuthTokenService
             'authorization_code' => $this->authorizationCode($organization, $input),
             'refresh_token' => $this->refreshToken($organization, $input),
             'client_credentials' => $this->clientCredentials($organization, $input),
+            'urn:ietf:params:oauth:grant-type:device_code' => $this->deviceCode($organization, $input),
+            'urn:ietf:params:oauth:grant-type:token-exchange' => $this->tokenExchange($organization, $input),
             default => throw ValidationException::withMessages([
                 'grant_type' => ['Unsupported grant_type.'],
             ]),
@@ -56,7 +60,7 @@ class OAuthTokenService
 
         if ($authCode === null
             || $authCode->revoked
-            || $authCode->expires_at->isPast()
+            || Carbon::parse((string) $authCode->expires_at)->isPast()
             || $authCode->client_id !== $client->id
         ) {
             throw ValidationException::withMessages([
@@ -95,7 +99,7 @@ class OAuthTokenService
         $user = $authCode->user;
         $scopes = $authCode->scopes ?? [];
 
-        return $this->createTokenResponse($organization, $client, $user, $scopes, $authCode->nonce);
+        return $this->createTokenResponse($organization, $client, $user, $scopes, $authCode->nonce, dpopJkt: $this->optionalString($input['_dpop_jkt'] ?? null));
     }
 
     /**
@@ -110,9 +114,13 @@ class OAuthTokenService
         $refresh = OAuthRefreshToken::query()->where('id', $refreshId)->first();
         $access = $refresh?->accessToken;
 
+        if ($refresh !== null && $refresh->revoked) {
+            $this->revokeTokenFamily($refresh);
+        }
+
         if ($refresh === null
             || $refresh->revoked
-            || ($refresh->expires_at !== null && $refresh->expires_at->isPast())
+            || ($refresh->expires_at !== null && Carbon::parse((string) $refresh->expires_at)->isPast())
             || $access === null
             || $access->revoked
             || $access->client_id !== $client->id
@@ -122,13 +130,22 @@ class OAuthTokenService
             ]);
         }
 
+        $familyId = $refresh->family_id ?? $refresh->id;
         $refresh->update(['revoked' => true]);
         $access->update(['revoked' => true]);
 
         $user = $access->user;
         abort_if($user === null, 400, 'Refresh token is not bound to a user.');
 
-        return $this->createTokenResponse($organization, $client, $user, $access->scopes ?? []);
+        return $this->createTokenResponse(
+            $organization,
+            $client,
+            $user,
+            $access->scopes ?? [],
+            familyId: $familyId,
+            dpopJkt: $access->dpop_jkt,
+            mtlsX5t: $access->mtls_x5t,
+        );
     }
 
     /**
@@ -146,7 +163,19 @@ class OAuthTokenService
         }
 
         $scopes = $this->parseScopes((string) ($input['scope'] ?? ''));
-        $access = $this->storeAccessToken($client, null, $scopes, name: 'client_credentials');
+        $rawAllowedScopes = $client->getAttribute('allowed_scopes');
+        $allowedScopes = is_array($rawAllowedScopes) && $rawAllowedScopes !== []
+            ? array_values(array_filter($rawAllowedScopes, 'is_string'))
+            : (array) config('authzio.oidc.scopes_supported', ['openid', 'profile', 'email', 'offline_access']);
+        foreach ($scopes as $requested) {
+            if (! in_array($requested, $allowedScopes, true)) {
+                throw ValidationException::withMessages([
+                    'scope' => ["Unsupported scope: {$requested}"],
+                ]);
+            }
+        }
+
+        $access = $this->storeAccessToken($client, null, $scopes, name: 'client_credentials', dpopJkt: $this->optionalString($input['_dpop_jkt'] ?? null), mtlsX5t: $this->optionalString($input['_mtls_x5t'] ?? null));
 
         return [
             'access_token' => $access->id,
@@ -166,14 +195,18 @@ class OAuthTokenService
         User $user,
         array $scopes,
         ?string $nonce = null,
+        ?string $familyId = null,
+        ?string $dpopJkt = null,
+        ?string $mtlsX5t = null,
     ): array {
-        $access = $this->storeAccessToken($client, $user, $scopes, name: 'authorization_code');
+        $access = $this->storeAccessToken($client, $user, $scopes, name: 'authorization_code', dpopJkt: $dpopJkt, mtlsX5t: $mtlsX5t);
         $refresh = null;
 
         if (in_array('offline_access', $scopes, true) || in_array('refresh_token', $client->grant_types ?? [], true)) {
             $refresh = OAuthRefreshToken::query()->create([
                 'id' => Str::random(80),
                 'access_token_id' => $access->id,
+                'family_id' => $familyId ?? Str::random(80),
                 'revoked' => false,
                 'expires_at' => now()->addSeconds((int) config('authzio.oidc.refresh_token_ttl', 2_592_000)),
             ]);
@@ -184,9 +217,9 @@ class OAuthTokenService
             UsageEventType::TokenIssued,
             $user->uuid,
             $user,
-            ['client_id' => $client->id],
+            ['application_id' => $client->id],
         );
-        $this->usageTracker->recordUserAuthenticated($organization, $user);
+        $this->usageTracker->recordUserAuthenticated($organization, $user, $client->id);
         $this->applicationUsers->record($client, $user);
 
         $response = [
@@ -222,6 +255,8 @@ class OAuthTokenService
         ?User $user,
         array $scopes,
         string $name,
+        ?string $dpopJkt = null,
+        ?string $mtlsX5t = null,
     ): OAuthAccessToken {
         return OAuthAccessToken::query()->create([
             'id' => Str::random(80),
@@ -229,15 +264,39 @@ class OAuthTokenService
             'client_id' => $client->id,
             'name' => $name,
             'scopes' => $scopes,
+            'dpop_jkt' => $dpopJkt,
+            'mtls_x5t' => $mtlsX5t,
             'revoked' => false,
             'expires_at' => now()->addSeconds((int) config('authzio.oidc.access_token_ttl', 3600)),
         ]);
     }
 
+    private function revokeTokenFamily(OAuthRefreshToken $refresh): void
+    {
+        $familyId = $refresh->family_id;
+        if ($familyId === null || $familyId === '') {
+            return;
+        }
+
+        $accessIds = OAuthRefreshToken::query()
+            ->where('family_id', $familyId)
+            ->pluck('access_token_id')
+            ->filter()
+            ->all();
+
+        if ($accessIds !== []) {
+            OAuthAccessToken::query()->whereIn('id', $accessIds)->update(['revoked' => true]);
+        }
+
+        OAuthRefreshToken::query()
+            ->where('family_id', $familyId)
+            ->update(['revoked' => true]);
+    }
+
     /**
      * @param  array<string, mixed>  $input
      */
-    private function authenticateClient(
+    public function authenticateClient(
         Organization $organization,
         array $input,
         bool $requireConfidential,
@@ -265,7 +324,101 @@ class OAuthTokenService
             }
         }
 
+        if ($client->dpop_required && $this->optionalString($input['_dpop_jkt'] ?? null) === null) {
+            throw ValidationException::withMessages([
+                'DPoP' => ['This client requires DPoP-bound access tokens.'],
+            ]);
+        }
+
         return $client;
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private function deviceCode(Organization $organization, array $input): array
+    {
+        $client = $this->authenticateClient($organization, $input, requireConfidential: true);
+        $code = (string) ($input['device_code'] ?? '');
+        $record = OAuthDeviceCode::query()
+            ->where('device_code', $code)
+            ->where('organization_id', $organization->id)
+            ->where('client_id', $client->id)
+            ->first();
+
+        if ($record === null || Carbon::parse((string) $record->expires_at)->isPast()) {
+            throw ValidationException::withMessages(['device_code' => ['Invalid or expired device code.']]);
+        }
+
+        if ($record->status === 'pending') {
+            throw ValidationException::withMessages(['authorization_pending' => ['The user has not approved this device yet.']]);
+        }
+        if ($record->status !== 'approved' || $record->user === null) {
+            throw ValidationException::withMessages(['access_denied' => ['The device authorization was denied.']]);
+        }
+
+        $record->update(['status' => 'consumed']);
+
+        return $this->createTokenResponse(
+            $organization,
+            $client,
+            $record->user,
+            $record->scopes ?? [],
+            dpopJkt: $this->optionalString($input['_dpop_jkt'] ?? null),
+            mtlsX5t: $this->optionalString($input['_mtls_x5t'] ?? null),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    private function tokenExchange(Organization $organization, array $input): array
+    {
+        $client = $this->authenticateClient($organization, $input, requireConfidential: true);
+        $subjectToken = (string) ($input['subject_token'] ?? '');
+        $subjectType = (string) ($input['subject_token_type'] ?? 'urn:ietf:params:oauth:token-type:access_token');
+
+        if ($subjectToken === '' || ! in_array($subjectType, [
+            'urn:ietf:params:oauth:token-type:access_token',
+            'urn:ietf:params:oauth:token-type:refresh_token',
+        ], true)) {
+            throw ValidationException::withMessages(['subject_token' => ['A supported subject_token is required.']]);
+        }
+
+        $subject = OAuthAccessToken::query()->whereKey($subjectToken)->first();
+        if ($subject === null
+            || $subject->revoked
+            || ($subject->expires_at !== null && Carbon::parse((string) $subject->expires_at)->isPast())
+            || $subject->client?->organization_id !== $organization->id
+        ) {
+            throw ValidationException::withMessages(['subject_token' => ['Invalid or expired subject_token.']]);
+        }
+
+        $requested = $this->parseScopes((string) ($input['scope'] ?? ''));
+        $scopes = $requested !== [] ? $requested : ($subject->scopes ?? []);
+        $subjectScopes = $subject->scopes ?? [];
+        foreach ($scopes as $scope) {
+            if (! in_array($scope, $subjectScopes, true)) {
+                throw ValidationException::withMessages(['scope' => ["Scope {$scope} exceeds the subject token scope."]]);
+            }
+        }
+
+        $access = $this->storeAccessToken($client, $subject->user, $scopes, name: 'token_exchange', dpopJkt: $this->optionalString($input['_dpop_jkt'] ?? null), mtlsX5t: $this->optionalString($input['_mtls_x5t'] ?? null));
+
+        return [
+            'access_token' => $access->id,
+            'issued_token_type' => 'urn:ietf:params:oauth:token-type:access_token',
+            'token_type' => 'Bearer',
+            'expires_in' => (int) config('authzio.oidc.access_token_ttl', 3600),
+            'scope' => implode(' ', $scopes),
+        ];
+    }
+
+    private function optionalString(mixed $value): ?string
+    {
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
     /**
@@ -309,13 +462,13 @@ class OAuthTokenService
 
         if ($access === null
             || $access->revoked
-            || ($access->expires_at !== null && $access->expires_at->isPast())
+            || ($access->expires_at !== null && Carbon::parse((string) $access->expires_at)->isPast())
             || $access->client?->organization_id !== $organization->id
         ) {
             return ['active' => false];
         }
 
-        return [
+        $result = [
             'active' => true,
             'scope' => implode(' ', $access->scopes ?? []),
             'client_id' => $access->client_id,
@@ -325,5 +478,14 @@ class OAuthTokenService
             'sub' => $access->user?->uuid,
             'username' => $access->user?->email,
         ];
+
+        if ($access->dpop_jkt !== null || $access->mtls_x5t !== null) {
+            $result['cnf'] = array_filter([
+                'jkt' => $access->dpop_jkt,
+                'x5t#S256' => $access->mtls_x5t,
+            ]);
+        }
+
+        return $result;
     }
 }

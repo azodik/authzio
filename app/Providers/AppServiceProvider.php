@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -77,7 +78,19 @@ class AppServiceProvider extends ServiceProvider
                 return Limit::none();
             }
 
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            $credential = $request->attributes->get('api_credential');
+            if (is_array($credential)) {
+                $bucket = 'api-credential:'.($credential['kind'] ?? 'machine').':'.($credential['token_id'] ?? $request->ip());
+
+                return Limit::perMinute(max(1, (int) ($credential['rate_limit_per_minute'] ?? 60)))->by($bucket);
+            }
+
+            $token = $request->user()?->currentAccessToken();
+            $bucket = $token instanceof PersonalAccessToken
+                ? 'token:'.$token->getKey()
+                : ($request->user()?->id ? 'user:'.$request->user()->id : 'ip:'.$request->ip());
+
+            return Limit::perMinute(60)->by($bucket);
         });
 
         RateLimiter::for('auth', function (Request $request) use ($relaxLimits): Limit {

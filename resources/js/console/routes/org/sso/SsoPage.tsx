@@ -85,7 +85,7 @@ export function SsoPage() {
             setEditingId(null);
             setDeleteTarget(null);
         },
-        onError: (error) => toastError(error, 'Failed to update SSO connection.'),
+        onError: (error) => toastError(error, t('console.page.sso.update_failed')),
     });
     if (!organization)
         return (
@@ -102,7 +102,7 @@ export function SsoPage() {
                 description={t('console.page.sso.description')}
             />
             {query.isError && (
-                <p className="text-sm text-danger">Failed to load SSO connections.</p>
+                <p className="text-sm text-danger">{t('console.page.sso.load_failed')}</p>
             )}
             {!allowsSso && (
                 <div className="rounded-xl border border-sand/40 bg-sand/15 p-4 text-sm">
@@ -174,7 +174,7 @@ export function SsoPage() {
                                             window.setTimeout(() => setCopied(null), 2000);
                                         })
                                         .catch((error: unknown) =>
-                                            toastError(error, 'Could not copy callback URL.'),
+                                            toastError(error, t('console.page.sso.copy_failed')),
                                         )
                                 }
                                 className={cx(

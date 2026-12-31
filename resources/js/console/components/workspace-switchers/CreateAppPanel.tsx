@@ -79,7 +79,7 @@ export function CreateAppPanel({
             setError(
                 err instanceof ApiError
                     ? (Object.values(err.errors)[0]?.[0] ?? err.message)
-                    : 'Could not create application.',
+                    : t('console.switcher.create_app_failed'),
             );
         } finally {
             setBusy(false);
@@ -98,11 +98,11 @@ export function CreateAppPanel({
                 required
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="My web app"
+                placeholder={t('console.placeholder.app_name')}
                 className={cx(inputClass, 'w-full px-3 py-2 text-sm')}
             />
             <p className="text-[11px] leading-relaxed text-ink-soft/65">
-                Creates a web OAuth client with a localhost callback. You can edit details after.
+                {t('console.switcher.create_app_hint')}
             </p>
             {error !== null ? (
                 <p className="text-xs text-danger" role="alert">

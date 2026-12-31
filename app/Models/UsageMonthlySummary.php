@@ -20,6 +20,10 @@ class UsageMonthlySummary extends Model
         'authentication_count',
         'user_created_count',
         'token_issued_count',
+        'api_request_count',
+        'billable_api_request_count',
+        'error_request_count',
+        'avg_latency_ms',
         'computed_at',
     ];
 
@@ -33,6 +37,10 @@ class UsageMonthlySummary extends Model
             'authentication_count' => 'integer',
             'user_created_count' => 'integer',
             'token_issued_count' => 'integer',
+            'api_request_count' => 'integer',
+            'billable_api_request_count' => 'integer',
+            'error_request_count' => 'integer',
+            'avg_latency_ms' => 'integer',
             'computed_at' => 'datetime',
         ];
     }

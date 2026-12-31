@@ -125,6 +125,26 @@ class TransactionalMailer
         $this->usage->increment($organization);
     }
 
+    public function sendSecurityAlert(User $user, string $title, string $message, ?string $ip = null): void
+    {
+        $locale = $user->preferred_locale ?: SupportedLocale::En->value;
+
+        [$subject, $html] = $this->withLocale($locale, function () use ($user, $title, $message, $ip, $locale): array {
+            $body = EmailHtml::heading('Security alert')
+                .EmailHtml::paragraph('Hi '.e($user->name).',')
+                .EmailHtml::paragraph(e($title).'. '.e($message))
+                .($ip !== null && $ip !== '' ? EmailHtml::muted('IP address: '.$ip) : '')
+                .EmailHtml::muted('If this wasn’t you, secure your account immediately.');
+
+            return [
+                'Authzio security alert: '.$title,
+                EmailHtml::wrap($body, (string) config('app.name', 'Authzio'), includeLogo: true, locale: $locale),
+            ];
+        });
+
+        $this->dispatchPlatform($user->email, $subject, $html, true);
+    }
+
     public function deliverPlatform(string $to, string $subject, string $html): void
     {
         Mail::html($html, function ($message) use ($to, $subject): void {

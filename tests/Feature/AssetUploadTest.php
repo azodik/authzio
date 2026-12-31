@@ -56,6 +56,35 @@ class AssetUploadTest extends TestCase
     }
 
     #[Test]
+    public function owner_can_upload_and_remove_application_background_image(): void
+    {
+        [$user, $organization] = $this->createOwnerWithOrganization();
+        $client = $this->makeOAuthClient($user, $organization->id);
+
+        $response = $this->actingAs($user)
+            ->post(
+                "/api/v1/organizations/{$organization->id}/applications/{$client->id}/background-image",
+                ['background_image' => UploadedFile::fake()->image('background.png', 800, 600)],
+            )
+            ->assertOk();
+
+        $backgroundUrl = $response->json('data.login_background_image_url');
+        $this->assertIsString($backgroundUrl);
+        $this->assertNotSame('', $backgroundUrl);
+
+        $path = app(AssetStorage::class)->pathFromPublicUrl($backgroundUrl);
+        $this->assertNotNull($path);
+        Storage::disk('public')->assertExists($path);
+
+        $this->actingAs($user)
+            ->deleteJson("/api/v1/organizations/{$organization->id}/applications/{$client->id}/background-image")
+            ->assertOk()
+            ->assertJsonPath('data.login_background_image_url', null);
+
+        Storage::disk('public')->assertMissing($path);
+    }
+
+    #[Test]
     public function user_can_upload_and_remove_avatar(): void
     {
         $user = User::factory()->create();

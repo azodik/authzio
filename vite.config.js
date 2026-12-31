@@ -3,7 +3,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -30,16 +29,6 @@ export default defineConfig({
                 'resources/js/console/main.tsx',
             ],
             refresh: true,
-            fonts: [
-                bunny('Syne', {
-                    weights: [500, 600, 700, 800],
-                    optimizedFallbacks: false,
-                }),
-                bunny('Source Sans 3', {
-                    weights: [400, 500, 600, 700],
-                    optimizedFallbacks: false,
-                }),
-            ],
         }),
         react({
             babel: {

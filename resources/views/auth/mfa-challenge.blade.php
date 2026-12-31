@@ -20,8 +20,9 @@
     ])
     <main class="main">
         <div class="form-wrap">
-            @include('auth.partials.locale-switcher')
             @include('auth.partials.hosted-mobile-brand')
+            @include('auth.partials.locale-switcher')
+            @include('auth.partials.hosted-app-context')
 
             <h1>{{ __('Authenticator code') }}</h1>
             <p class="lede">{{ __('Enter the 6-digit code from your authenticator app, or one of your recovery codes.') }}</p>
@@ -43,7 +44,9 @@
                 <button class="primary" type="submit">{{ __('Continue') }}</button>
             </form>
         </div>
+        @include('auth.partials.hosted-auth-footer')
     </main>
 </div>
+@include('auth.partials.hosted-auth-scripts')
 </body>
 </html>

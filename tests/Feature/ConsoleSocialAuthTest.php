@@ -286,4 +286,30 @@ class ConsoleSocialAuthTest extends TestCase
             UserIdentity::query()->where('user_id', $user->id)->where('provider', 'console_google')->exists(),
         );
     }
+
+    #[Test]
+    public function linked_accounts_lists_connected_provider(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'linked-accounts@example.com',
+        ]);
+        UserIdentity::query()->create([
+            'user_id' => $user->id,
+            'organization_id' => null,
+            'provider' => 'console_google',
+            'provider_user_id' => 'google-linked-1',
+            'provider_email' => 'linked-accounts@example.com',
+            'email_verified' => true,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->getJson('/api/v1/auth/linked-accounts')
+            ->assertOk()
+            ->assertJsonPath('providers.google', true);
+
+        $google = collect($response->json('accounts'))->firstWhere('provider', 'google');
+        $this->assertIsArray($google);
+        $this->assertTrue($google['linked']);
+        $this->assertSame('linked-accounts@example.com', $google['provider_email']);
+    }
 }

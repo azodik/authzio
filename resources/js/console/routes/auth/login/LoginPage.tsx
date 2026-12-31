@@ -190,6 +190,7 @@ export function LoginPage() {
 
                 <PasswordField
                     label={t('console.common.password')}
+                    name="password"
                     value={password}
                     onChange={setPassword}
                     autoComplete="current-password"

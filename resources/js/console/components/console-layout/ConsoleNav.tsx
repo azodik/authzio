@@ -1,6 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+    Activity,
+    ArrowDownUp,
     ArrowLeft,
+    Bot,
     Building2,
     CreditCard,
     FileText,
@@ -13,6 +16,7 @@ import {
     Shield,
     UserPlus,
     Users,
+    Webhook,
 } from 'lucide-react';
 import { Link, NavLink } from 'react-router';
 import { useI18n } from '../../hooks/useI18n';
@@ -140,6 +144,12 @@ export function OrganizationNav({ onNavigate }: { onNavigate?: () => void }) {
                 end: true,
             },
             {
+                to: paths.usage,
+                label: t('console.nav.usage'),
+                icon: Activity,
+                permission: 'usage.read',
+            },
+            {
                 to: paths.applications,
                 label: t('console.nav.applications'),
                 icon: KeyRound,
@@ -199,6 +209,24 @@ export function OrganizationNav({ onNavigate }: { onNavigate?: () => void }) {
                 icon: KeyRound,
                 permission: 'settings.write',
             },
+            {
+                to: paths.serviceAccounts,
+                label: t('console.nav.service_accounts'),
+                icon: Bot,
+                permission: 'settings.write',
+            },
+            {
+                to: paths.webhooks,
+                label: t('console.nav.webhooks'),
+                icon: Webhook,
+                permission: 'settings.write',
+            },
+            {
+                to: paths.importExport,
+                label: t('console.nav.import_export'),
+                icon: ArrowDownUp,
+                permission: 'settings.write',
+            },
         ],
         can,
     );
@@ -237,7 +265,81 @@ export function ApplicationNav({
     onNavigate?: () => void;
 }) {
     const paths = useWorkspacePaths();
+    const { can } = useWorkspace();
     const { t } = useI18n();
+
+    const appItems: NavItem[] = [
+        {
+            to: paths.appHome(appId),
+            label: t('console.nav.app_settings'),
+            icon: Settings,
+            end: true,
+        },
+        ...(can('end_users.read')
+            ? [
+                  {
+                      to: paths.appUsers(appId),
+                      label: t('console.nav.users'),
+                      icon: Users,
+                  },
+              ]
+            : []),
+        ...(can('usage.read')
+            ? [
+                  {
+                      to: paths.appUsage(appId),
+                      label: t('console.nav.usage'),
+                      icon: Activity,
+                  },
+              ]
+            : []),
+        ...(can('audit_logs.read')
+            ? [
+                  {
+                      to: paths.appAuditLogs(appId),
+                      label: t('console.nav.audit'),
+                      icon: FileText,
+                  },
+              ]
+            : []),
+        { to: paths.appOidc(appId), label: t('console.nav.oidc'), icon: Shield },
+    ];
+
+    const sharedItems: NavItem[] = filterByPermission(
+        [
+            {
+                to: paths.appSso(appId),
+                label: t('console.nav.sso'),
+                icon: Globe,
+                permission: 'sso.read',
+            },
+            {
+                to: paths.appSocialProviders(appId),
+                label: t('console.nav.social'),
+                icon: Users,
+                permission: 'social_providers.read',
+            },
+            {
+                to: paths.appEmailTemplates(appId),
+                label: t('console.nav.email_templates'),
+                icon: Mail,
+                permission: 'email_templates.read',
+            },
+            {
+                to: paths.appApiKeys(appId),
+                label: t('console.nav.api_keys'),
+                icon: KeyRound,
+                permission: 'settings.write',
+            },
+            {
+                to: paths.appWebhooks(appId),
+                label: t('console.nav.webhooks'),
+                icon: Webhook,
+                permission: 'settings.write',
+            },
+        ],
+        can,
+    );
 
     return (
         <div className="flex flex-col pb-4">
@@ -261,15 +363,12 @@ export function ApplicationNav({
 
             <NavSection
                 title={t('console.section.configure_app')}
-                items={[
-                    {
-                        to: paths.appHome(appId),
-                        label: t('console.nav.app_settings'),
-                        icon: Settings,
-                        end: true,
-                    },
-                    { to: paths.appOidc(appId), label: t('console.nav.oidc'), icon: Shield },
-                ]}
+                items={appItems}
+                onNavigate={onNavigate}
+            />
+            <NavSection
+                title={t('console.section.organization')}
+                items={sharedItems}
                 onNavigate={onNavigate}
             />
         </div>

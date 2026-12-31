@@ -24,7 +24,7 @@ export function OnboardingPage() {
     const createOrganization = useMutation({
         mutationFn: (payload: { name: string; slug: string }) =>
             apiPost<{ data: Organization }>('/api/v1/organizations', payload),
-        onError: (error) => toastError(error, 'Could not create organization.'),
+        onError: (error) => toastError(error, t('console.page.organizations.create_failed')),
     });
 
     useEffect(() => {
@@ -57,7 +57,7 @@ export function OnboardingPage() {
             await queryClient.invalidateQueries({ queryKey: queryKeys.account.organizations() });
             setOrganizationId(response.data.id);
             await refresh();
-            toastSuccess('Organization created.');
+            toastSuccess(t('console.page.organizations.created'));
             navigate(orgPath(response.data.id), { replace: true });
         } catch {
             // Mutation reports the error.
@@ -92,7 +92,7 @@ export function OnboardingPage() {
                         required
                         value={name}
                         onChange={(event) => setName(event.target.value)}
-                        placeholder="Acme Inc"
+                        placeholder={t('console.placeholder.org_name')}
                         className={cx(inputClass, 'mt-1.5 w-full px-3 py-2.5 text-sm')}
                     />
                 </label>
@@ -107,7 +107,7 @@ export function OnboardingPage() {
                             setSlugTouched(true);
                             setSlug(toOrgSlug(event.target.value));
                         }}
-                        placeholder="acme"
+                        placeholder={t('console.placeholder.org_slug')}
                         pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
                         minLength={2}
                         maxLength={63}

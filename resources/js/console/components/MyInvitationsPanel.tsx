@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { useI18n } from '../hooks/useI18n';
 import { ApiError, apiGet, apiPatch } from '../lib/api';
 import { orgPath } from '../lib/paths';
 import { btnPrimaryClass, cx } from '../lib/ui';
@@ -17,6 +18,7 @@ type MyInvitationsPanelProps = {
 
 export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelProps) {
     const navigate = useNavigate();
+    const { t, locale } = useI18n();
     const { refresh, setOrganizationId } = useWorkspace();
     const [invites, setInvites] = useState<OrganizationInvitation[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -31,13 +33,15 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
 
     useEffect(() => {
         void load().catch((err: unknown) => {
-            setError(err instanceof ApiError ? err.message : 'Failed to load invitations.');
+            setError(
+                err instanceof ApiError ? err.message : t('console.page.invitations.load_failed'),
+            );
         });
-    }, [load]);
+    }, [load, t]);
 
     async function onAccept(invite: OrganizationInvitation): Promise<void> {
         if (invite.token === undefined || invite.token === '') {
-            setError('Invitation link is missing. Open the email invite instead.');
+            setError(t('console.page.invitations.missing_link'));
             return;
         }
 
@@ -54,7 +58,9 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
             setInvites((current) => current.filter((row) => row.id !== invite.id));
             navigate(orgPath(response.organization_id), { replace: true });
         } catch (err) {
-            setError(err instanceof ApiError ? err.message : 'Failed to accept invitation.');
+            setError(
+                err instanceof ApiError ? err.message : t('console.page.invitations.accept_failed'),
+            );
         } finally {
             setAcceptingId(null);
         }
@@ -73,13 +79,20 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
                 >
                     <div className="text-sm">
                         <p className="font-medium text-ink">
-                            {invite.organization?.name ?? 'Organization'}
+                            {invite.organization?.name ??
+                                t('console.page.invitations.organization_fallback')}
                         </p>
                         <p className="mt-0.5 text-ink-soft/60">
-                            As {roleLabel(invite.role)}
-                            {invite.inviter?.name ? ` · invited by ${invite.inviter.name}` : ''}
-                            {' · expires '}
-                            {new Date(invite.expires_at).toLocaleDateString()}
+                            {t('console.page.invitations.meta_role', {
+                                role: roleLabel(invite.role),
+                            })}
+                            {invite.inviter?.name
+                                ? ` · ${t('console.page.invitations.meta_inviter', { name: invite.inviter.name })}`
+                                : ''}
+                            {' · '}
+                            {t('console.page.invitations.meta_expires', {
+                                date: new Date(invite.expires_at).toLocaleDateString(locale),
+                            })}
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -94,14 +107,16 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
                                 'px-3.5 py-2 text-sm font-semibold text-paper',
                             )}
                         >
-                            {acceptingId === invite.id ? 'Accepting…' : 'Accept'}
+                            {acceptingId === invite.id
+                                ? t('console.page.invitations.accepting')
+                                : t('console.page.invitations.accept')}
                         </button>
                         {invite.token ? (
                             <Link
                                 to={`/invites/${invite.token}`}
                                 className="rounded-lg border border-mist px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:border-teal hover:bg-fog"
                             >
-                                View
+                                {t('console.page.invitations.view')}
                             </Link>
                         ) : null}
                     </div>
@@ -113,7 +128,9 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
     if (variant === 'banner') {
         return (
             <div className="mb-6 rounded-xl border border-teal/30 bg-teal/5 p-4">
-                <p className="text-sm font-medium text-ink">You have organization invitations</p>
+                <p className="text-sm font-medium text-ink">
+                    {t('console.page.invitations.banner_title')}
+                </p>
                 {error !== null ? (
                     <p className="mt-2 text-sm text-danger" role="alert">
                         {error}
@@ -127,10 +144,10 @@ export function MyInvitationsPanel({ variant = 'section' }: MyInvitationsPanelPr
     return (
         <section className="mb-10">
             <h2 className="mb-3 font-display text-base font-semibold text-ink">
-                Invitations for you
+                {t('console.page.invitations.title')}
             </h2>
             <p className="mb-3 text-sm text-ink-soft/60">
-                Organizations you were invited to join. Accept here or open the email link.
+                {t('console.page.invitations.description')}
             </p>
             {error !== null ? (
                 <p className="mb-3 text-sm text-danger" role="alert">

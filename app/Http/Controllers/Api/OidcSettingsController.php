@@ -4,18 +4,22 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\AuditAction;
 use App\Enums\OrgPermission;
+use App\Enums\WebhookEvent;
 use App\Http\Controllers\Concerns\AuthorizesOrganization;
 use App\Http\Controllers\Concerns\HandlesDemoSoftMutations;
 use App\Http\Controllers\Controller;
 use App\Models\Organization;
+use App\Models\OrganizationSigningKey;
 use App\Services\AuditLogger;
 use App\Services\Billing\PlanEntitlements;
 use App\Services\Demo\DemoCapability;
 use App\Services\Oidc\IssuerResolver;
 use App\Services\Oidc\SigningKeyService;
+use App\Services\Webhooks\WebhookDispatcher;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 #[Group('OIDC settings', description: 'Signing keys and OpenID Connect issuer configuration.', weight: 130)]
 class OidcSettingsController extends Controller
@@ -28,6 +32,7 @@ class OidcSettingsController extends Controller
         private readonly IssuerResolver $issuerResolver,
         private readonly PlanEntitlements $entitlements,
         private readonly AuditLogger $auditLogger,
+        private readonly WebhookDispatcher $webhooks,
     ) {}
 
     /**
@@ -71,6 +76,7 @@ class OidcSettingsController extends Controller
         $validated = $request->validate([
             'private_key' => ['sometimes', 'nullable', 'string'],
             'kid' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9_\-]+$/'],
+            'alg' => ['nullable', Rule::in(['RS256', 'PS256', 'ES256'])],
         ]);
 
         if (filled($validated['private_key'] ?? null)) {
@@ -78,11 +84,13 @@ class OidcSettingsController extends Controller
                 $organization,
                 $validated['private_key'],
                 $validated['kid'] ?? null,
+                $validated['alg'] ?? null,
             );
             $message = 'Custom signing key imported and activated.';
         } else {
-            $key = $this->signingKeys->generate($organization, custom: false);
-            $message = 'New RS256 signing key activated.';
+            $alg = (string) ($validated['alg'] ?? 'RS256');
+            $key = $this->signingKeys->generate($organization, custom: false, alg: $alg);
+            $message = "New {$alg} signing key activated.";
         }
 
         $this->auditLogger->log(
@@ -93,6 +101,7 @@ class OidcSettingsController extends Controller
             (string) $key->id,
             ['kid' => $key->kid, 'imported' => filled($validated['private_key'] ?? null)],
         );
+        $this->webhooks->dispatch($organization, WebhookEvent::SigningKeyCreated->value, ['kid' => $key->kid, 'alg' => $key->alg]);
 
         return response()->json([
             'message' => $message,
@@ -106,5 +115,48 @@ class OidcSettingsController extends Controller
             ],
             'keys' => $this->signingKeys->listForConsole($organization),
         ], 201);
+    }
+
+    public function activateSigningKey(Request $request, Organization $org_id, OrganizationSigningKey $key_id): JsonResponse
+    {
+        $organization = $org_id;
+        $key = $key_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::OidcManage);
+
+        $activated = $this->signingKeys->activate($organization, $key);
+        $this->webhooks->dispatch($organization, WebhookEvent::SigningKeyCreated->value, ['kid' => $activated->kid, 'alg' => $activated->alg, 'action' => 'activated']);
+
+        return response()->json([
+            'message' => __('Signing key activated.'),
+            'key' => [
+                'id' => $activated->id,
+                'kid' => $activated->kid,
+                'alg' => $activated->alg,
+                'is_active' => $activated->is_active,
+            ],
+            'keys' => $this->signingKeys->listForConsole($organization),
+        ]);
+    }
+
+    public function deactivateSigningKey(Request $request, Organization $org_id, OrganizationSigningKey $key_id): JsonResponse
+    {
+        $organization = $org_id;
+        $key = $key_id;
+        $this->authorizeOrg($request, $organization, OrgPermission::OidcManage);
+
+        $deactivated = $this->signingKeys->deactivate($organization, $key);
+        $this->auditLogger->log(AuditAction::SigningKeyDeactivated, $request->user(), $organization, OrganizationSigningKey::class, (string) $deactivated->id, ['kid' => $deactivated->kid]);
+        $this->webhooks->dispatch($organization, WebhookEvent::SigningKeyDeactivated->value, ['kid' => $deactivated->kid, 'alg' => $deactivated->alg]);
+
+        return response()->json([
+            'message' => __('Signing key deactivated.'),
+            'key' => [
+                'id' => $deactivated->id,
+                'kid' => $deactivated->kid,
+                'alg' => $deactivated->alg,
+                'is_active' => $deactivated->is_active,
+            ],
+            'keys' => $this->signingKeys->listForConsole($organization),
+        ]);
     }
 }

@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router';
 import { AuthProvider } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { ConsoleLayout } from '@/components/console-layout/ConsoleLayout';
+import { useI18n } from '@/hooks/useI18n';
 import { WorkspaceProvider } from '@/workspace/WorkspaceContext';
 import { WorkspaceUrlSync } from '@/workspace/WorkspaceUrlSync';
 
@@ -111,21 +112,40 @@ const SsoPage = lazy(() =>
 const UsersPage = lazy(() =>
     import('@/routes/org/users/UsersPage').then((m) => ({ default: m.UsersPage })),
 );
-
-const routeFallback = (
-    <div
-        className="grid min-h-screen place-items-center bg-paper text-sm text-ink-soft"
-        role="status"
-        aria-live="polite"
-    >
-        Loading…
-    </div>
+const UsagePage = lazy(() =>
+    import('@/routes/org/usage/UsagePage').then((m) => ({ default: m.UsagePage })),
 );
+const ServiceAccountsPage = lazy(() =>
+    import('@/routes/org/service-accounts/ServiceAccountsPage').then((m) => ({
+        default: m.ServiceAccountsPage,
+    })),
+);
+const WebhooksPage = lazy(() =>
+    import('@/routes/org/webhooks/WebhooksPage').then((m) => ({ default: m.WebhooksPage })),
+);
+const ImportExportPage = lazy(() =>
+    import('@/routes/org/import-export/ImportExportPage').then((m) => ({
+        default: m.ImportExportPage,
+    })),
+);
+
+function RouteFallback() {
+    const { t } = useI18n();
+    return (
+        <div
+            className="grid min-h-screen place-items-center bg-paper text-sm text-ink-soft"
+            role="status"
+            aria-live="polite"
+        >
+            {t('console.common.loading')}
+        </div>
+    );
+}
 
 export function App() {
     return (
         <AuthProvider>
-            <Suspense fallback={routeFallback}>
+            <Suspense fallback={<RouteFallback />}>
                 <Routes>
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/mfa" element={<MfaChallengePage />} />
@@ -153,6 +173,24 @@ export function App() {
                                 <Route path="apps" element={<ApplicationsPage />} />
                                 <Route path="apps/:appId" element={<ApplicationDetailPage />} />
                                 <Route path="apps/:appId/oidc" element={<OidcPage />} />
+                                <Route path="apps/:appId/users" element={<UsersPage />} />
+                                <Route path="apps/:appId/usage" element={<UsagePage />} />
+                                <Route path="apps/:appId/audit-logs" element={<AuditLogsPage />} />
+                                <Route path="apps/:appId/sso" element={<SsoPage />} />
+                                <Route
+                                    path="apps/:appId/social-providers"
+                                    element={<SocialProvidersPage />}
+                                />
+                                <Route
+                                    path="apps/:appId/email-templates"
+                                    element={<EmailTemplatesPage />}
+                                />
+                                <Route
+                                    path="apps/:appId/email-provider"
+                                    element={<EmailProviderPage />}
+                                />
+                                <Route path="apps/:appId/api-keys" element={<ApiKeysPage />} />
+                                <Route path="apps/:appId/webhooks" element={<WebhooksPage />} />
                                 <Route path="members" element={<MembersPage />} />
                                 <Route path="roles" element={<RolesPage />} />
                                 <Route path="domains" element={<DomainsPage />} />
@@ -162,8 +200,12 @@ export function App() {
                                 <Route path="sso" element={<SsoPage />} />
                                 <Route path="billing" element={<BillingPage />} />
                                 <Route path="users" element={<UsersPage />} />
+                                <Route path="usage" element={<UsagePage />} />
                                 <Route path="audit-logs" element={<AuditLogsPage />} />
                                 <Route path="api-keys" element={<ApiKeysPage />} />
+                                <Route path="service-accounts" element={<ServiceAccountsPage />} />
+                                <Route path="webhooks" element={<WebhooksPage />} />
+                                <Route path="import-export" element={<ImportExportPage />} />
                                 <Route path="*" element={<NotFoundPage />} />
                             </Route>
                         </Route>

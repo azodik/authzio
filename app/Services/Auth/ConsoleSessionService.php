@@ -7,6 +7,7 @@ use App\Enums\SupportedLocale;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Billing\UsageTracker;
+use App\Services\Mail\TransactionalMailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,6 +17,7 @@ class ConsoleSessionService
         private readonly AuditLogger $auditLogger,
         private readonly UsageTracker $usageTracker,
         private readonly MfaService $mfa,
+        private readonly TransactionalMailer $mailer,
     ) {}
 
     /**
@@ -62,10 +64,22 @@ class ConsoleSessionService
             $authenticated->preferred_locale = $locale;
         }
 
+        $previousIp = $authenticated->last_login_ip;
+        $currentIp = $request->ip();
+
         $authenticated->forceFill([
             'last_login_at' => now(),
-            'last_login_ip' => $request->ip(),
+            'last_login_ip' => $currentIp,
         ])->save();
+
+        if (! $authenticated->isDemo() && $previousIp !== null && $previousIp !== $currentIp) {
+            $this->mailer->sendSecurityAlert(
+                $authenticated,
+                'New sign-in detected',
+                'Your account was signed in from a new IP address.',
+                $currentIp,
+            );
+        }
 
         $this->auditLogger->log(AuditAction::Login, $authenticated);
         $this->usageTracker->recordConsoleLogin($authenticated);

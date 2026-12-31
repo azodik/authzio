@@ -8,6 +8,7 @@ use App\Models\OAuthClient;
 use App\Models\User;
 use App\Services\Auth\LoginMethods;
 use App\Services\Demo\DemoCapability;
+use App\Services\Users\EndUserManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +30,35 @@ trait CompletesAuthorizeRequests
         $this->storeAuthorizeContext($request, $organization->id);
 
         $mode = (string) $request->input('mode', 'password');
+
+        if ($mode === 'signup') {
+            if (! $validated['client']->show_signup_link) {
+                return back()->withErrors(['email' => 'Self-service signup is disabled for this application.']);
+            }
+
+            $payload = $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'email' => ['required', 'email', 'max:255'],
+                'password' => ['required', 'string'],
+            ]);
+
+            if ($validated['client']->require_legal_accept && ! $request->boolean('accept_legal')) {
+                return back()
+                    ->withErrors(['accept_legal' => 'You must accept the terms to continue.'])
+                    ->withInput($request->except('password'));
+            }
+
+            $user = app(EndUserManager::class)->create($organization, $validated['client'], [
+                'name' => $payload['name'],
+                'email' => $payload['email'],
+                'password' => $payload['password'],
+                'email_verified' => false,
+            ]);
+
+            Auth::login($user);
+
+            return $this->afterIdentityResolved($request, $validated, $user, $methods, $user->email, false);
+        }
 
         if ($mode === 'password') {
             if (! $methods['password']) {
@@ -105,7 +135,7 @@ trait CompletesAuthorizeRequests
     }
 
     /**
-     * @param  array{client: OAuthClient, scopes: list<string>, redirect_uri: string, state: string|null, nonce: string|null, code_challenge: string|null, code_challenge_method: string|null}  $validated
+     * @param  array{client: OAuthClient, scopes: list<string>, redirect_uri: string, state: string|null, nonce: string|null, code_challenge: string|null, code_challenge_method: string|null, response_mode: string}  $validated
      * @param  array<string, bool>  $methods
      */
     private function afterIdentityResolved(
@@ -169,7 +199,7 @@ trait CompletesAuthorizeRequests
     }
 
     /**
-     * @param  array{client: OAuthClient, scopes: list<string>, redirect_uri: string, state: string|null, nonce: string|null, code_challenge: string|null, code_challenge_method: string|null}  $validated
+     * @param  array{client: OAuthClient, scopes: list<string>, redirect_uri: string, state: string|null, nonce: string|null, code_challenge: string|null, code_challenge_method: string|null, response_mode: string}  $validated
      */
     private function complete(Request $request, array $validated): RedirectResponse
     {
@@ -194,6 +224,16 @@ trait CompletesAuthorizeRequests
             'authzio_legal_accepted',
             'authzio_authorize_query',
         ]);
+
+        if ($validated['response_mode'] === 'jwt') {
+            return redirect()->away(
+                $this->authorization->redirectWithJwt(
+                    $validated['redirect_uri'],
+                    ['code' => $code->id, 'state' => $validated['state']],
+                    $validated['client'],
+                ),
+            );
+        }
 
         return redirect()->away(
             $this->authorization->redirectWithCode(

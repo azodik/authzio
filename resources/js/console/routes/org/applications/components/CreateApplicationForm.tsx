@@ -49,7 +49,7 @@ export function CreateApplicationForm({
                 orgApiPath(organizationId, 'applications'),
                 payload,
             ),
-        onError: (error) => toastError(error, 'Failed to create application.'),
+        onError: (error) => toastError(error, t('console.page.applications.create_failed')),
     });
 
     async function onCreate(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -115,7 +115,9 @@ export function CreateApplicationForm({
                         </span>
                         <span className="mt-1 block text-xs text-ink-soft/60">
                             {type.grant_types.join(' · ')}
-                            {type.is_confidential ? ' · confidential' : ' · public'}
+                            {type.is_confidential
+                                ? ` · ${t('console.page.applications.confidential')}`
+                                : ` · ${t('console.page.applications.public')}`}
                         </span>
                     </label>
                 ))}
@@ -131,25 +133,29 @@ export function CreateApplicationForm({
                         required
                         value={name}
                         onChange={(event) => setName(event.target.value)}
-                        placeholder="Acme Dashboard"
+                        placeholder={t('console.placeholder.application_name')}
                         className={cx(inputClass, 'w-full px-3 py-2.5')}
                     />
                 </label>
 
                 <label className="text-sm">
-                    <span className="mb-1.5 block font-medium text-ink">Description</span>
+                    <span className="mb-1.5 block font-medium text-ink">
+                        {t('console.common.description')}
+                    </span>
                     <input
                         name="description"
                         value={description}
                         onChange={(event) => setDescription(event.target.value)}
-                        placeholder="Optional"
+                        placeholder={t('console.placeholder.app_description')}
                         className={cx(inputClass, 'w-full px-3 py-2.5')}
                     />
                 </label>
 
                 {selectedType?.requires_redirect_uris && (
                     <label className="text-sm">
-                        <span className="mb-1.5 block font-medium text-ink">Redirect URIs</span>
+                        <span className="mb-1.5 block font-medium text-ink">
+                            {t('console.page.app_policy.redirect_uris')}
+                        </span>
                         <textarea
                             name="redirectUris"
                             required
@@ -168,14 +174,16 @@ export function CreateApplicationForm({
                     disabled={createApplication.isPending}
                     className={cx(btnPrimaryClass, 'px-4 py-2.5 text-sm font-semibold text-paper')}
                 >
-                    {createApplication.isPending ? 'Creating…' : 'Create application'}
+                    {createApplication.isPending
+                        ? t('console.common.creating')
+                        : t('console.switcher.create_app')}
                 </button>
                 <button
                     type="button"
                     onClick={onCancel}
                     className="rounded-lg px-4 py-2.5 text-sm text-ink-soft/70 transition-colors hover:bg-fog hover:text-ink"
                 >
-                    Cancel
+                    {t('console.common.cancel')}
                 </button>
             </div>
         </form>

@@ -30,6 +30,7 @@ return [
         'require_mixed_case' => (bool) env('AUTHZIO_PASSWORD_REQUIRE_MIXED_CASE', true),
         'require_numbers' => (bool) env('AUTHZIO_PASSWORD_REQUIRE_NUMBERS', true),
         'require_symbols' => (bool) env('AUTHZIO_PASSWORD_REQUIRE_SYMBOLS', true),
+        'check_breached' => (bool) env('AUTHZIO_CHECK_BREACHED_PASSWORDS', false),
     ],
 
     /*
@@ -98,12 +99,18 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    'metrics' => [
+        'token' => env('AUTHZIO_METRICS_TOKEN'),
+    ],
+
     'oidc' => [
-        'scopes_supported' => ['openid', 'profile', 'email', 'offline_access'],
+        'scopes_supported' => ['openid', 'profile', 'email', 'offline_access', 'roles', 'groups'],
         'access_token_ttl' => (int) env('AUTHZIO_ACCESS_TOKEN_TTL', 3600),
         'id_token_ttl' => (int) env('AUTHZIO_ID_TOKEN_TTL', 3600),
         'refresh_token_ttl' => (int) env('AUTHZIO_REFRESH_TOKEN_TTL', 2592000),
         'auth_code_ttl_minutes' => (int) env('AUTHZIO_AUTH_CODE_TTL_MINUTES', 10),
+        'mtls_enabled' => (bool) env('AUTHZIO_MTLS_ENABLED', false),
+        'registration_token' => env('AUTHZIO_DYNAMIC_REGISTRATION_TOKEN'),
     ],
 
     /*

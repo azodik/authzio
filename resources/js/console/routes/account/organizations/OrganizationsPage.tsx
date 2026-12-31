@@ -34,7 +34,7 @@ export function OrganizationsPage() {
     const createOrganization = useMutation({
         mutationFn: (payload: { name: string; slug: string }) =>
             apiPost<{ data: Organization }>('/api/v1/organizations', payload),
-        onError: (error) => toastError(error, 'Failed to create organization.'),
+        onError: (error) => toastError(error, t('console.page.organizations.create_failed')),
     });
     const updateOrganization = useMutation({
         mutationFn: (payload: { id: string; name: string; billing_email: string | null }) =>
@@ -42,11 +42,11 @@ export function OrganizationsPage() {
                 name: payload.name,
                 billing_email: payload.billing_email,
             }),
-        onError: (error) => toastError(error, 'Failed to update organization.'),
+        onError: (error) => toastError(error, t('console.page.organizations.update_failed')),
     });
     const deleteOrganization = useMutation({
         mutationFn: (id: string) => apiDelete(`/api/v1/organizations/${id}`),
-        onError: (error) => toastError(error, 'Failed to delete organization.'),
+        onError: (error) => toastError(error, t('console.page.organizations.delete_failed')),
     });
 
     async function onUpdate(payload: {
@@ -61,7 +61,7 @@ export function OrganizationsPage() {
             setEditingOrg(null);
             await queryClient.invalidateQueries({ queryKey: queryKeys.account.organizations() });
             await refresh();
-            toastSuccess('Organization updated.');
+            toastSuccess(t('console.page.organizations.updated'));
         } catch {
             // Mutation reports the error.
         }
@@ -80,7 +80,7 @@ export function OrganizationsPage() {
             if (organization?.id === target.id) {
                 navigate('/organizations');
             }
-            toastSuccess('Organization deleted.');
+            toastSuccess(t('console.page.organizations.deleted'));
         } catch {
             // Mutation reports the error.
         }
@@ -93,7 +93,7 @@ export function OrganizationsPage() {
             await queryClient.invalidateQueries({ queryKey: queryKeys.account.organizations() });
             setOrganizationId(response.data.id);
             await refresh();
-            toastSuccess('Organization created.');
+            toastSuccess(t('console.page.organizations.created'));
             navigate(orgPath(response.data.id));
         } catch {
             // Mutation reports the error.
@@ -122,7 +122,8 @@ export function OrganizationsPage() {
 
             {organizationsQuery.error && (
                 <p className="mb-4 text-sm text-danger" role="alert">
-                    {organizationsQuery.error.message || 'Failed to load organizations.'}
+                    {organizationsQuery.error.message ||
+                        t('console.page.organizations.load_failed')}
                 </p>
             )}
 
@@ -179,7 +180,7 @@ export function OrganizationsPage() {
 
             <ConfirmDeleteDialog
                 open={deleteTarget !== null}
-                title="Delete organization"
+                title={t('console.page.organizations.delete_title')}
                 description={`This will permanently delete ${deleteTarget?.name ?? 'this organization'}.`}
                 confirmLabel={t('console.common.delete')}
                 pending={deleteOrganization.isPending}

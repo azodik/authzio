@@ -16,6 +16,19 @@ class EnsureApiKeyScope
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $credential = $request->attributes->get('api_credential');
+        if (is_array($credential)) {
+            $routeOrganizationId = $this->routeModelId($request->route('org_id'));
+            $inputOrganizationId = $request->input('organization_id');
+            $organizationId = $routeOrganizationId ?? (is_string($inputOrganizationId) && $inputOrganizationId !== '' ? $inputOrganizationId : null);
+
+            if ($organizationId === null || (string) ($credential['organization_id'] ?? '') !== $organizationId) {
+                abort(403, __('This API credential is not allowed to access this organization.'));
+            }
+
+            return $next($request);
+        }
+
         $user = $request->user();
         $accessToken = $user?->currentAccessToken();
 
@@ -24,6 +37,13 @@ class EnsureApiKeyScope
         }
 
         $abilities = $accessToken->abilities ?? [];
+
+        if (in_array('api:read', $abilities, true)
+            && ! in_array('api:write', $abilities, true)
+            && ! $request->isMethodSafe()) {
+            abort(403, __('This API key is read-only.'));
+        }
+
         $organizationId = $this->routeModelId($request->route('org_id'));
         $inputOrganizationId = $request->input('organization_id');
 

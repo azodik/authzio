@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Concerns;
 
 use App\Enums\AuditAction;
+use App\Enums\WebhookEvent;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
@@ -54,6 +55,11 @@ trait HandlesAuthSessions
         $credentials = $request->safe()->only(['email', 'password']);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            $attempted = User::query()->whereRaw('LOWER(email) = ?', [strtolower((string) ($credentials['email'] ?? ''))])->first();
+            if ($attempted !== null) {
+                $this->dispatchAuthEvent($attempted, WebhookEvent::AuthLoginFailed, ['email' => $attempted->email]);
+            }
+
             throw ValidationException::withMessages([
                 'email' => [__('The provided credentials are incorrect.')],
             ]);
@@ -82,6 +88,8 @@ trait HandlesAuthSessions
                 'message' => __('Enter your authenticator or recovery code to continue.'),
             ]);
         }
+
+        $this->dispatchAuthEvent($user, WebhookEvent::AuthLoginSucceeded);
 
         return response()->json([
             'user' => $result['user'],
@@ -118,6 +126,20 @@ trait HandlesAuthSessions
         return response()->json([
             'message' => __('Logged out successfully.'),
         ]);
+    }
+
+    private function dispatchAuthEvent(User $user, WebhookEvent $event, array $payload = []): void
+    {
+        $memberships = $user->organizationMemberships()->with('organization')->get();
+        foreach ($memberships as $membership) {
+            if ($membership->organization !== null) {
+                $this->webhooks->dispatch($membership->organization, $event->value, [
+                    'user_id' => $user->uuid,
+                    'email' => $user->email,
+                    ...$payload,
+                ]);
+            }
+        }
     }
 
     /**

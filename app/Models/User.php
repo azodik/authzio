@@ -29,6 +29,7 @@ use Laravel\Sanctum\HasApiTokens;
     'email_verified_at',
     'preferred_locale',
     'theme',
+    'theme_preset',
 ])]
 #[Hidden(['password', 'remember_token', 'mfa_secret'])]
 class User extends Authenticatable
@@ -122,5 +123,13 @@ class User extends Authenticatable
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class, 'actor_user_id');
+    }
+
+    /**
+     * @return HasMany<ApplicationUser, $this>
+     */
+    public function applicationUsers(): HasMany
+    {
+        return $this->hasMany(ApplicationUser::class);
     }
 }

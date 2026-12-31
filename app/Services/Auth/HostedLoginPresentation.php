@@ -4,6 +4,7 @@ namespace App\Services\Auth;
 
 use App\Enums\LoginLayout;
 use App\Enums\LoginTheme;
+use App\Enums\LoginThemePreset;
 use App\Enums\SupportedLocale;
 use App\Models\OAuthClient;
 use Illuminate\Http\Request;
@@ -20,8 +21,10 @@ final class HostedLoginPresentation
      * @return array{
      *     login_layout: string,
      *     login_theme: string,
+     *     login_theme_preset: string,
      *     locale: string,
      *     allow_locale_switch: bool,
+     *     allow_theme_switch: bool,
      *     available_locales: list<string>,
      *     layout_class: string,
      *     theme_class: string
@@ -50,15 +53,19 @@ final class HostedLoginPresentation
             ?? LoginLayout::FormRight;
         $theme = LoginTheme::tryFrom((string) ($client->login_theme ?? LoginTheme::Light->value))
             ?? LoginTheme::Light;
+        $preset = LoginThemePreset::tryFrom((string) ($client->login_theme_preset ?? LoginThemePreset::Azodik->value))
+            ?? LoginThemePreset::Azodik;
 
         return [
             'login_layout' => $layout->value,
             'login_theme' => $theme->value,
+            'login_theme_preset' => $preset->value,
             'locale' => $locale,
             'allow_locale_switch' => (bool) $client->allow_locale_switch,
+            'allow_theme_switch' => (bool) ($client->allow_theme_switch ?? true),
             'available_locales' => SupportedLocale::values(),
             'layout_class' => 'layout layout--'.$layout->cssModifier(),
-            'theme_class' => 'theme-'.$theme->value,
+            'theme_class' => 'theme-'.$theme->value.' '.$preset->cssClass(),
         ];
     }
 

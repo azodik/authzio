@@ -127,4 +127,41 @@ class AuthRegistrationTest extends TestCase
         $issued = $service->issue($user);
         $service->verifyCode($user, $issued['code']);
     }
+
+    #[Test]
+    public function resend_confirmation_reissues_verification_email(): void
+    {
+        $user = User::factory()->unverified()->create([
+            'email' => 'resend-confirmation@example.com',
+        ]);
+
+        $mailer = \Mockery::mock(TransactionalMailer::class);
+        $mailer->shouldReceive('sendPlatform')
+            ->once()
+            ->withArgs(fn (string $to, EmailTemplateSlug $slug): bool => $to === 'resend-confirmation@example.com'
+                && $slug === EmailTemplateSlug::EmailVerification);
+        $this->app->instance(TransactionalMailer::class, $mailer);
+
+        $this->actingAs($user)
+            ->postJson('/api/v1/auth/email/resend-confirmation')
+            ->assertOk()
+            ->assertJsonPath('message', 'Confirmation email sent.');
+    }
+
+    #[Test]
+    public function resend_confirmation_skips_verified_users(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'verified-confirmation@example.com',
+        ]);
+
+        $mailer = \Mockery::mock(TransactionalMailer::class);
+        $mailer->shouldNotReceive('sendPlatform');
+        $this->app->instance(TransactionalMailer::class, $mailer);
+
+        $this->actingAs($user)
+            ->postJson('/api/v1/auth/email/resend-confirmation')
+            ->assertOk()
+            ->assertJsonPath('message', 'Email is already verified.');
+    }
 }
