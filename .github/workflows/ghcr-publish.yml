@@ -75,7 +75,7 @@ jobs:
             TAG="${INPUT_TAG}"
             # workflow_call from CI must build the triggering commit (main HEAD),
             # not an older commit that may already carry this SemVer tag.
-            if [ "$EVENT" != "workflow_call" ]; then
+            if [ "$EVENT" = "workflow_dispatch" ] || [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
               git fetch --tags --force
               git checkout "refs/tags/${TAG}" 2>/dev/null || git checkout "${TAG}"
             fi
