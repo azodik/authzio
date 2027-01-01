@@ -30,7 +30,7 @@ COPY public ./public
 COPY artisan VERSION ./
 RUN composer dump-autoload --optimize --no-dev --no-interaction
 
-FROM php:8.5-fpm-bookworm
+FROM php:8.6-fpm-bookworm
 
 ARG AUTHZIO_VERSION=0.0.0
 ARG AUTHZIO_BUILD=dev
